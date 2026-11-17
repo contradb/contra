@@ -18,56 +18,58 @@ type Props = {
 export function ProgramTable({ programs, viewer, returnTo, showUser = true }: Props) {
   if (programs.length < 1) return <p>zero programs</p>;
   return (
-    <table className="table table-striped table-bordered table-hover table-condensed contra-table-nonfluid">
-      <thead>
-        <tr>
-          <th colSpan={3}>Actions</th>
-          <th>Title</th>
-          {showUser && <th>User</th>}
-        </tr>
-      </thead>
-      <tbody>
-        {programs.map((program) => {
-          const mine = viewer?.id === program.userId;
-          return (
-            <tr key={program.id}>
-              <td>
-                <A href={`/programs/new?copy_program_id=${program.id}`}>
-                  <CopyIcon />
-                </A>
-              </td>
-              <td>
-                {mine && (
-                  <A href={`/programs/${program.id}/edit`}>
-                    <EditIcon />
-                  </A>
-                )}
-              </td>
-              <td>
-                {mine && (
-                  <ConfirmButton
-                    action={deleteProgram.bind(null, program.id, returnTo)}
-                    confirm={`Delete '${program.title}?'`}
-                    className="btn-link-plain"
-                  >
-                    <DeleteIcon />
-                  </ConfirmButton>
-                )}
-              </td>
-              <td>
-                <strong>
-                  <A href={`/programs/${program.id}`}>{program.title}</A>
-                </strong>
-              </td>
-              {showUser && (
+    <div className="table-responsive">
+      <table className="table table-striped table-bordered table-hover table-condensed contra-table-nonfluid">
+        <thead>
+          <tr>
+            <th colSpan={3}>Actions</th>
+            <th>Title</th>
+            {showUser && <th>User</th>}
+          </tr>
+        </thead>
+        <tbody>
+          {programs.map((program) => {
+            const mine = viewer?.id === program.userId;
+            return (
+              <tr key={program.id}>
                 <td>
-                  <A href={`/users/${program.userId}`}>{program.userName}</A>
+                  <A href={`/programs/new?copy_program_id=${program.id}`}>
+                    <CopyIcon />
+                  </A>
                 </td>
-              )}
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+                <td>
+                  {mine && (
+                    <A href={`/programs/${program.id}/edit`}>
+                      <EditIcon />
+                    </A>
+                  )}
+                </td>
+                <td>
+                  {mine && (
+                    <ConfirmButton
+                      action={deleteProgram.bind(null, program.id, returnTo)}
+                      confirm={`Delete '${program.title}?'`}
+                      className="btn-link-plain"
+                    >
+                      <DeleteIcon />
+                    </ConfirmButton>
+                  )}
+                </td>
+                <td>
+                  <strong>
+                    <A href={`/programs/${program.id}`}>{program.title}</A>
+                  </strong>
+                </td>
+                {showUser && (
+                  <td>
+                    <A href={`/users/${program.userId}`}>{program.userName}</A>
+                  </td>
+                )}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }

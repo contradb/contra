@@ -40,26 +40,29 @@ export default async function UsersPage() {
         </p>
       )}
 
-      <table className="table table-striped table-bordered table-hover table-condensed contra-table-nonfluid">
-        <thead>
-          <tr>
-            <th>Email</th>
-            <th>Dances</th>
-            <th>Programs</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((user) => (
-            <tr key={user.id}>
-              <td>
-                <A href={`/users/${user.id}`}>{user.name}</A>
-              </td>
-              <td className="text-right">{user.danceCount}</td>
-              <td className="text-right">{user.programCount}</td>
+      {/* a wide table scrolls by itself on a phone, rather than widening the page */}
+      <div className="table-responsive">
+        <table className="table table-striped table-bordered table-hover table-condensed contra-table-nonfluid">
+          <thead>
+            <tr>
+              <th>Email</th>
+              <th>Dances</th>
+              <th>Programs</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((user) => (
+              <tr key={user.id}>
+                <td>
+                  <A href={`/users/${user.id}`}>{user.name}</A>
+                </td>
+                <td className="text-right">{user.danceCount}</td>
+                <td className="text-right">{user.programCount}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </PageContent>
   );
 }
