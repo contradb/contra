@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Toggle } from "./toggle";
 
 /**
@@ -11,6 +11,13 @@ import { Toggle } from "./toggle";
  */
 export function ValidationToggle({ initiallyOn }: { initiallyOn: boolean }) {
   const [on, setOn] = useState(initiallyOn);
+  // The stylesheet already hides lingo lines from the server-rendered page;
+  // this class on <body> says the same thing to anything else that wants to
+  // know, as the Rails app's script did.
+  useEffect(() => {
+    document.body.classList.toggle("no-lingo-lines", !on);
+    return () => document.body.classList.remove("no-lingo-lines");
+  }, [on]);
   return (
     <div className="validation-toggle-partial" data-lingo-lines={on ? "on" : "off"}>
       <div>

@@ -69,6 +69,7 @@ export function Toggle({
       <input
         type="checkbox"
         name={name}
+        data-onstyle={onStyle}
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
         onClick={(event) => event.stopPropagation()}
