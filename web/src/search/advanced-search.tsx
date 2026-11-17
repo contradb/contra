@@ -7,6 +7,7 @@ import {
   SearchDancesJson,
 } from "./dance-table"
 import DialectContext from "./dialect-context"
+import SignedInContext, { SignedIn } from "./signed-in-context"
 import useFilter from "./use-filter"
 import { useBootstrap3Breakpoint, Breakpoint } from "./use-bootstrap3-breakpoint"
 import useSessionStorage from "./use-session-storage"
@@ -23,10 +24,12 @@ const searchExDefaultJson = SearchEx.default().toJson()
 
 export const AdvancedSearch = ({
   dialect,
-  tags,  
+  tags,
+  signedIn = null,
 }: {
   dialect: Dialect
   tags: string[]
+  signedIn?: SignedIn
 }): React.JSX.Element => {
   const [searchDancesJson, setSearchDancesJson] = useState({
     dances: [] as SearchDancesDanceJson[],
@@ -133,10 +136,11 @@ export const AdvancedSearch = ({
 
   if (breakpoint >= Breakpoint.Md) {
     const tabs = { filtersTab, figuresTab, dancesTab, programTab }
-    return provideDialect(dialect, <DesktopSearchWithSideTabs {...tabs} />)
+    return provideDialect(dialect, signedIn, <DesktopSearchWithSideTabs {...tabs} />)
   } else {
     return provideDialect(
       dialect,
+      signedIn,
       <SearchTabs
         initialIndex={2}
         tabs={[
@@ -152,9 +156,12 @@ export const AdvancedSearch = ({
 
 const provideDialect = (
   dialect: Dialect,
+  signedIn: SignedIn,
   component: React.JSX.Element
 ): React.JSX.Element => (
-  <DialectContext.Provider value={dialect}>{component}</DialectContext.Provider>
+  <DialectContext.Provider value={dialect}>
+    <SignedInContext.Provider value={signedIn}>{component}</SignedInContext.Provider>
+  </DialectContext.Provider>
 )
 
 export default AdvancedSearch

@@ -1,5 +1,5 @@
-import React, { useState } from "react"
-import Cookie from "js-cookie"
+import React, { useContext } from "react"
+import SignedInContext from "./signed-in-context"
 import EzTextFilter from "./ez-text-filter"
 import EzCheckboxFilter from "./ez-checkbox-filter"
 import ClearTabButton from "./clear-tab-button"
@@ -14,7 +14,7 @@ export const FiltersTab = ({
   clear: () => void
 }): React.JSX.Element => {
   const d = dictionary
-  const [signedIn] = useState(() => Cookie.get("signed_in"))
+  const signedIn = useContext(SignedInContext)
   const isAdmin = signedIn === "admin"
 
   return (
