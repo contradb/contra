@@ -1,7 +1,8 @@
-import React from "react"
-import { renderHook, act } from "@testing-library/react-hooks"
+// @vitest-environment jsdom
+import { describe, it, expect } from "vitest"
+import { renderHook, act } from "@testing-library/react"
 
-import useSessionStorage from "../../app/javascript/use-session-storage"
+import useSessionStorage from "./use-session-storage"
 
 const key = "testKeyWhatever"
 
@@ -27,7 +28,7 @@ describe("returned setter", () => {
 
     expect(result.current[0]).toBe("5")
     act(() => {
-      const [val, setVal] = result.current
+      const [, setVal] = result.current
       setVal("6")
     })
 
@@ -38,7 +39,7 @@ describe("returned setter", () => {
     const { result } = renderHook(() => useSessionStorage(key, "5"))
 
     act(() => {
-      const [val, setVal] = result.current
+      const [, setVal] = result.current
       setVal("6")
     })
 

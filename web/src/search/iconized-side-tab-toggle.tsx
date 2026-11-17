@@ -6,7 +6,7 @@ export const IconizedSideTab = ({
 }: {
   label: "program" | "filters"
   onToggle: () => void
-}): JSX.Element => {
+}): React.JSX.Element => {
   const onRightSide = label === "program"
   const sideClass = onRightSide
     ? "side-panel-toggle-iconized-right"

@@ -4,7 +4,7 @@ import { useState } from "react"
 export type SearchTab = {
   name: string
   loading?: boolean
-  body: JSX.Element
+  body: React.JSX.Element
   margin?: boolean
 }
 
@@ -14,7 +14,7 @@ export const SearchTabs = ({
 }: {
   tabs: SearchTab[]
   initialIndex: number
-}): JSX.Element => {
+}): React.JSX.Element => {
   const [selectedIndex, setSelectedIndex] = useState(initialIndex)
   return (
     <>

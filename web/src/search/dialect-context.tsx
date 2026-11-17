@@ -1,5 +1,5 @@
 import { createContext } from "react"
-import LibFigure from "libfigure/libfigure"
+import * as LibFigure from "@/libfigure"
 
 const DialectContext = createContext(LibFigure.defaultDialect)
 

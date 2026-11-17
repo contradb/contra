@@ -1,6 +1,10 @@
 import * as React from "react"
 import { useEffect } from "react"
 import { useTable, usePagination, useSortBy } from "react-table"
+
+// react-table hands back props with a `key` among them; React 19 wants the
+// key passed on its own, not inside a spread.
+const withoutKey = ({ key, ...props }: any): any => props  
 import { NaturalNumberEditor } from "./natural-number-editor"
 import Filter from "./filter"
 import { Breakpoint } from "./use-bootstrap3-breakpoint"
@@ -16,7 +20,7 @@ const dancePath = (danceId: number): string => {
   return "/dances/" + danceId
 }
 
-const ChoreographerCell = (props: any): JSX.Element => {
+const ChoreographerCell = (props: any): React.JSX.Element => {
   const values: SearchDancesDanceJson = props.row.original // shouldn't I be looking at props.row.values? It only has the accessor'd field in the column definition.
   return (
     <a href={choreographerPath(values.choreographer_id)}>
@@ -25,28 +29,28 @@ const ChoreographerCell = (props: any): JSX.Element => {
   )
 }
 
-const UserCell = (props: any): JSX.Element => {
+const UserCell = (props: any): React.JSX.Element => {
   const values: SearchDancesDanceJson = props.row.original // shouldn't I be looking at props.row.values? It only has the accessor'd field in the column definition.
   return <a href={userPath(values.user_id)}>{values.user_name}</a>
 }
 
-const DanceTitleCell = (props: any): JSX.Element => {
+const DanceTitleCell = (props: any): React.JSX.Element => {
   const values: SearchDancesDanceJson = props.row.original // shouldn't I be looking at props.row.values? It only has the accessor'd field in the column definition.
   return <a href={dancePath(values.id)}>{values.title}</a>
 }
 
 // time looks like: '2019-10-13T06:22:08.818Z'
-const DateCell = (time: string): JSX.Element => (
+const DateCell = (time: string): React.JSX.Element => (
   <>{new Date(time).toLocaleDateString()}</>
 )
 
-const CreatedAtDateCell = (props: any /* Cell */): JSX.Element =>
+const CreatedAtDateCell = (props: any /* Cell */): React.JSX.Element =>
   DateCell(props.row.values.created_at)
 
-const UpdatedAtDateCell = (props: any /* Cell */): JSX.Element =>
+const UpdatedAtDateCell = (props: any /* Cell */): React.JSX.Element =>
   DateCell(props.row.values.updated_at)
 
-const MatchingFiguresHtmlCell = (props: any /* Cell */): JSX.Element => (
+const MatchingFiguresHtmlCell = (props: any /* Cell */): React.JSX.Element => (
   <div
     dangerouslySetInnerHTML={{
       __html: props.row.values.matching_figures_html,
@@ -57,7 +61,7 @@ const MatchingFiguresHtmlCell = (props: any /* Cell */): JSX.Element => (
 type ColumnDefinition = {
   Header: string
   accessor: string
-  Cell?: (props: any) => JSX.Element
+  Cell?: (props: any) => React.JSX.Element
   show: Breakpoint.Xs | Breakpoint.Md | false
   disableSortBy?: boolean
 }
@@ -115,7 +119,7 @@ function PaginationSentence({
   pageCount: number
   matchCount: number
   isFiltered: boolean
-}): JSX.Element {
+}): React.JSX.Element {
   return (
     <span>
       Showing {pageOffset + 1} to {pageOffset + pageCount} of {matchCount}{" "}
@@ -128,10 +132,10 @@ function DanceTableTh({
   column,
 }: {
   column: any // ColumnInstance<SearchDancesDanceJson>
-}): JSX.Element {
+}): React.JSX.Element {
   return (
     <th
-      {...column.getHeaderProps(column.getSortByToggleProps())}
+      {...withoutKey(column.getHeaderProps(column.getSortByToggleProps()))}
       className={"dance-table-th"}
     >
       <div>
@@ -197,7 +201,7 @@ export function DanceTable({
   initialSortBy?: any // SortBy
   visibleColumns: boolean[]
   setVisibleColumns: (val: boolean[]) => void
-}): JSX.Element {
+}): React.JSX.Element {
   // const tableState = useTableState({ pageIndex: 0 })
   // const [{ pageIndex, pageSize }] = tableState
 
@@ -211,7 +215,7 @@ export function DanceTable({
     initialState: { sortBy: initialSortBy },
   }
   const {
-    flatColumns: columns,
+    allColumns: columns,
     getTableProps,
     headerGroups,
     prepareRow,
@@ -259,10 +263,10 @@ export function DanceTable({
       >
         <thead>
           {headerGroups.map((headerGroup: any) => (
-            // eslint-disable-next-line react/jsx-key
-            <tr {...headerGroup.getHeaderGroupProps()}>
+             
+            <tr key={headerGroup.getHeaderGroupProps().key} {...withoutKey(headerGroup.getHeaderGroupProps())}>
               {headerGroup.headers.map((column: any) => (
-                <DanceTableTh column={column} key={column.index} />
+                <DanceTableTh column={column} key={column.id} />
               ))}
             </tr>
           ))}
@@ -271,11 +275,11 @@ export function DanceTable({
           {rows.map((row: any) => {
             prepareRow(row)
             return (
-              // eslint-disable-next-line react/jsx-key
-              <tr {...row.getRowProps()}>
+               
+              <tr key={row.getRowProps().key} {...withoutKey(row.getRowProps())}>
                 {row.cells.map((cell: any) => (
-                  // eslint-disable-next-line react/jsx-key
-                  <td {...cell.getCellProps()}>{cell.render("Cell")}</td>
+                   
+                  <td key={cell.getCellProps().key} {...withoutKey(cell.getCellProps())}>{cell.render("Cell")}</td>
                 ))}
               </tr>
             )
@@ -368,7 +372,7 @@ function TurnPageButton({
   isDisabled?: boolean
   // glyphicon: string
   // iconIsFlipped?: boolean
-}): JSX.Element {
+}): React.JSX.Element {
   let glyphicon: string
   if (label === "<<") glyphicon = "glyphicon-fast-backward"
   else if (label === "<" || label === ">") glyphicon = "glyphicon-play"
@@ -417,7 +421,7 @@ const ColumnVisToggles = ({
   columns: any[]
   visibleColumns: boolean[]
   setVisibleColumns: (val: boolean[]) => void
-}): JSX.Element => {
+}): React.JSX.Element => {
   return (
     <div className="table-column-vis-wrap">
       <label>Show columns </label>
@@ -447,7 +451,7 @@ const ColumnVisToggle = ({
   column: any
   visible: boolean
   setVisible: (vis: boolean) => void
-}): JSX.Element => {
+}): React.JSX.Element => {
   const toggleVisClass = visible ? "toggle-vis-active" : "toggle-vis-inactive"
   const className = "btn btn-xs " + toggleVisClass
   return (

@@ -1,7 +1,9 @@
+// @vitest-environment jsdom
+import { describe, it, expect, beforeEach, vi } from "vitest"
 import React from "react"
 import { render, fireEvent } from "@testing-library/react"
 
-import NaturalNumberEditor from "../../app/javascript/natural-number-editor"
+import NaturalNumberEditor from "./natural-number-editor"
 
 describe("NaturalNumberEditor", () => {
   let value: number
@@ -9,7 +11,7 @@ describe("NaturalNumberEditor", () => {
 
   beforeEach(() => {
     value = 250624
-    setValue = jest.fn((x: number) => {
+    setValue = vi.fn((x: number) => {
       value = x
     })
   })

@@ -31,6 +31,16 @@ const eslintConfig = defineConfig([
       "@typescript-eslint/no-unused-expressions": "off",
     },
   },
+  {
+    // The search page's code also predates this app. It leans on `any` where
+    // libfigure used to be untyped, and writes `condition && effect()`.
+    files: ["src/search/**"],
+    rules: {
+      "@typescript-eslint/no-explicit-any": "off",
+      "@typescript-eslint/no-unused-expressions": "off",
+      "@typescript-eslint/no-unused-vars": ["warn", { args: "none" }],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

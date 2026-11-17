@@ -1,5 +1,5 @@
-// run with `yarn test`
-import { SearchEx, FigureSearchEx } from "search-ex"
+import { describe, it, test, expect } from "vitest"
+import { SearchEx, FigureSearchEx } from "./search-ex"
 
 describe("x = toLisp of fromLisp of x", () => {
   ;[

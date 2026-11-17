@@ -8,11 +8,11 @@ export const DesktopSearchWithSideTabs = ({
   dancesTab,
   programTab,
 }: {
-  filtersTab: JSX.Element
-  figuresTab: JSX.Element
-  dancesTab: JSX.Element
-  programTab: JSX.Element
-}): JSX.Element => {
+  filtersTab: React.JSX.Element
+  figuresTab: React.JSX.Element
+  dancesTab: React.JSX.Element
+  programTab: React.JSX.Element
+}): React.JSX.Element => {
   const [filtersVisible, setFiltersVisible] = useState<boolean>(true)
   const [programVisible, setProgramVisible] = useState<boolean>(false)
   const onProgramToggle = useCallback(

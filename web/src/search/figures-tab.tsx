@@ -21,7 +21,7 @@ export const FiguresTab = ({
   setSearchEx: (se: SearchEx) => void
   isClear: boolean
   clear: () => void
-}): JSX.Element => (
+}): React.JSX.Element => (
   <>
     <div className="text-align-center">
       <ClearTabButton name="Search" clear={clear} isClear={isClear} />

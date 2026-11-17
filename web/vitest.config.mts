@@ -11,6 +11,7 @@ export default defineConfig({
     },
   },
   test: {
-    include: ["src/**/*.test.{ts,tsx}"],
+    include: ["src/**/*.test.{ts,tsx,js}"],
+    setupFiles: ["./src/test/setup.ts"],
   },
 });

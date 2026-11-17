@@ -12,7 +12,7 @@ export const FiltersTab = ({
   dictionary: any
   isClear: boolean
   clear: () => void
-}): JSX.Element => {
+}): React.JSX.Element => {
   const d = dictionary
   const [signedIn] = useState(() => Cookie.get("signed_in"))
   const isAdmin = signedIn === "admin"

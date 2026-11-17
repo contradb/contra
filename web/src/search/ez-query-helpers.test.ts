@@ -1,9 +1,10 @@
+import { describe, it, expect } from "vitest"
 import {
   getVerifiedFilter,
   getPublishFilter,
   matchNothing,
   matchEverything,
-} from "../../app/javascript/ez-query-helpers"
+} from "./ez-query-helpers"
 
 describe("getVerifiedFilter", () => {
   const offs = { v: false, nv: false, vbm: false, nvbm: false }

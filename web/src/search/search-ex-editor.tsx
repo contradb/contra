@@ -12,7 +12,7 @@ import { copy, paste } from "./search-ex-clipboard"
 const makeOpOption = (
   op: string | { label: string; searchEx: string },
   i: number
-): JSX.Element => {
+): React.JSX.Element => {
   if (op === "____")
     return (
       <option key={i} style={{ backgroundColor: "white" }} disabled>
@@ -67,7 +67,7 @@ export const SearchExEditor = ({
   setSearchEx: (se: SearchEx) => void
   removeSearchEx: null | ((se: SearchEx) => void)
   id?: string
-}): JSX.Element => {
+}): React.JSX.Element => {
   const hasEnoughChildrenToRemoveOne =
     searchEx.subexpressions.length > searchEx.minSubexpressions()
   const subexpressionRemoveFn = hasEnoughChildrenToRemoveOne
@@ -228,7 +228,7 @@ const EditorExtras = ({
 }: {
   searchEx: SearchEx
   setSearchEx: (se: SearchEx) => void
-}): JSX.Element | null => {
+}): React.JSX.Element | null => {
   if (isFigureSearchEx(searchEx)) {
     return (
       <FigureSearchExEditorExtras
@@ -256,7 +256,7 @@ const InfixSelect = ({
   value: string
   setValue: (s: string) => void
   options: string[]
-}): JSX.Element => (
+}): React.JSX.Element => (
   <div className="search-ex-infix-centerer">
     <select
       className="form-control search-ex-infix"

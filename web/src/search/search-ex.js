@@ -1,4 +1,4 @@
-import LibFigure from "libfigure/libfigure.js"
+import * as LibFigure from "@/libfigure"
 
 // search node class heirarchy goes here
 export class SearchEx {
@@ -133,7 +133,7 @@ export class SearchEx {
   }
 }
 
-function registerSearchEx(className, ...props) {
+function registerSearchEx(constructor, className, ...props) {
   var op = className
   op = op.replace(/SearchEx$/, "")
   op = op.replace(/NumericEx$/, "")
@@ -142,10 +142,6 @@ function registerSearchEx(className, ...props) {
   op = op.replace(/ProgressWith/, "progress-with")
   op = op.toLowerCase()
   constructorNameToOp[className] = op
-  const constructor = eval(className)
-  if (!constructor) {
-    throw new Error("class name " + className + " not found")
-  }
   opToConstructor[op] = constructor
   constructor.name2 = className
   for (let prop of props) {
@@ -159,7 +155,7 @@ const opToConstructor = {}
 const constructorNameToOp = {}
 const allProps = []
 
-registerSearchEx("SearchEx", "subexpressions")
+registerSearchEx(SearchEx, "SearchEx", "subexpressions")
 
 function errorMissingParameter(name) {
   throw new Error('missing parameter "' + name + '"')
@@ -357,7 +353,7 @@ export class FigureSearchEx extends nullaryMixin(SearchEx) {
     return this._ellipsis
   }
 }
-registerSearchEx("FigureSearchEx", "move", "parameters", "ellipsis")
+registerSearchEx(FigureSearchEx, "FigureSearchEx", "move", "parameters", "ellipsis")
 
 class FormationSearchEx extends nullaryMixin(SearchEx) {
   constructor(args) {
@@ -379,7 +375,7 @@ class FormationSearchEx extends nullaryMixin(SearchEx) {
     return new this({ formation: "improper" })
   }
 }
-registerSearchEx("FormationSearchEx", "formation")
+registerSearchEx(FormationSearchEx, "FormationSearchEx", "formation")
 
 class SimpleUnarySearchEx extends unaryMixin(SearchEx) {
   toLisp() {
@@ -405,25 +401,25 @@ class SimpleBinaryishSearchEx extends binaryishMixin(SearchEx) {
 }
 
 class NoSearchEx extends SimpleUnarySearchEx {}
-registerSearchEx("NoSearchEx")
+registerSearchEx(NoSearchEx, "NoSearchEx")
 
 class NotSearchEx extends SimpleUnarySearchEx {}
-registerSearchEx("NotSearchEx")
+registerSearchEx(NotSearchEx, "NotSearchEx")
 
 class AllSearchEx extends SimpleUnarySearchEx {}
-registerSearchEx("AllSearchEx")
+registerSearchEx(AllSearchEx, "AllSearchEx")
 
 class AndSearchEx extends SimpleBinaryishSearchEx {}
-registerSearchEx("AndSearchEx")
+registerSearchEx(AndSearchEx, "AndSearchEx")
 
 class OrSearchEx extends SimpleBinaryishSearchEx {}
-registerSearchEx("OrSearchEx")
+registerSearchEx(OrSearchEx, "OrSearchEx")
 
 class FigurewiseAndSearchEx extends SimpleBinaryishSearchEx {}
-registerSearchEx("FigurewiseAndSearchEx")
+registerSearchEx(FigurewiseAndSearchEx, "FigurewiseAndSearchEx")
 
 class ThenSearchEx extends SimpleBinaryishSearchEx {}
-registerSearchEx("ThenSearchEx")
+registerSearchEx(ThenSearchEx, "ThenSearchEx")
 
 const comparisons = ["=", "≠", ">", "<", "≥", "≤"]
 
@@ -459,7 +455,7 @@ export class CompareSearchEx extends SearchEx {
   }
 
   static fromLispHelper(constructor, lisp) {
-    const [_op, left, comparison, right] = lisp
+    const [, left, comparison, right] = lisp
     return new constructor({
       comparison: comparison,
       subexpressions: [SearchEx.fromLisp(left), SearchEx.fromLisp(right)],
@@ -488,7 +484,7 @@ export class CompareSearchEx extends SearchEx {
     return 2
   }
 }
-registerSearchEx("CompareSearchEx", "comparison")
+registerSearchEx(CompareSearchEx, "CompareSearchEx", "comparison")
 
 export class NumericEx extends SearchEx {
   isNumeric() {
@@ -533,7 +529,7 @@ export class ConstantNumericEx extends NumericEx {
     return 0
   }
 }
-registerSearchEx("ConstantNumericEx", "number")
+registerSearchEx(ConstantNumericEx, "ConstantNumericEx", "number")
 
 class TagNumericEx extends NumericEx {
   constructor(args) {
@@ -566,7 +562,7 @@ class TagNumericEx extends NumericEx {
     return 0
   }
 }
-registerSearchEx("TagNumericEx", "tag")
+registerSearchEx(TagNumericEx, "TagNumericEx", "tag")
 
 class CountMatchesNumericEx extends unaryMixin(NumericEx) {
   static fromLispHelper(constructor, lisp) {
@@ -581,9 +577,9 @@ class CountMatchesNumericEx extends unaryMixin(NumericEx) {
     return new this({ subexpressions: [SearchEx.default()] })
   }
 }
-registerSearchEx("CountMatchesNumericEx")
+registerSearchEx(CountMatchesNumericEx, "CountMatchesNumericEx")
 
 class ProgressWithSearchEx extends SimpleUnarySearchEx {}
-registerSearchEx("ProgressWithSearchEx")
+registerSearchEx(ProgressWithSearchEx, "ProgressWithSearchEx")
 
 const defaultSearchEx = SearchEx.fromLisp(["figure", "*"])

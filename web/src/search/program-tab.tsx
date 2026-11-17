@@ -1,3 +1,3 @@
 import * as React from "react"
-export const ProgramTab = (): JSX.Element => <div>Coming Eventually!</div>
+export const ProgramTab = (): React.JSX.Element => <div>Coming Eventually!</div>
 export default ProgramTab

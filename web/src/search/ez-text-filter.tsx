@@ -14,7 +14,7 @@ export const EzTextFilter = ({
   value,
   setValue,
   toolTip,
-}: Props): JSX.Element => (
+}: Props): React.JSX.Element => (
   <>
     <h4>{name}:</h4>
     <input

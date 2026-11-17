@@ -1,3 +1,4 @@
+import type { Dialect } from "@/libfigure"
 import React, { useState, useCallback, useMemo, useRef } from "react"
 import {
   FetchDataFn,
@@ -6,8 +7,8 @@ import {
   SearchDancesJson,
 } from "./dance-table"
 import DialectContext from "./dialect-context"
-import useFilter from "use-filter"
-import { useBootstrap3Breakpoint, Breakpoint } from "use-bootstrap3-breakpoint"
+import useFilter from "./use-filter"
+import { useBootstrap3Breakpoint, Breakpoint } from "./use-bootstrap3-breakpoint"
 import useSessionStorage from "./use-session-storage"
 import SearchTabs from "./search-tabs"
 import DesktopSearchWithSideTabs from "./desktop-search-with-side-tabs"
@@ -22,11 +23,11 @@ const searchExDefaultJson = SearchEx.default().toJson()
 
 export const AdvancedSearch = ({
   dialect,
-  tags, // eslint-disable-line @typescript-eslint/no-unused-vars
+  tags,  
 }: {
   dialect: Dialect
   tags: string[]
-}): JSX.Element => {
+}): React.JSX.Element => {
   const [searchDancesJson, setSearchDancesJson] = useState({
     dances: [] as SearchDancesDanceJson[],
     numberSearched: 0,
@@ -52,7 +53,7 @@ export const AdvancedSearch = ({
         const body = JSON.stringify({
           count: pageSize,
           offset: offset,
-          sort_by: sort, // eslint-disable-line @typescript-eslint/camelcase
+          sort_by: sort,
           filter: filter,
         })
         const response = await fetch(url, { method: "POST", headers, body })
@@ -151,8 +152,8 @@ export const AdvancedSearch = ({
 
 const provideDialect = (
   dialect: Dialect,
-  component: JSX.Element
-): JSX.Element => (
+  component: React.JSX.Element
+): React.JSX.Element => (
   <DialectContext.Provider value={dialect}>{component}</DialectContext.Provider>
 )
 

@@ -16,27 +16,45 @@
     "bootstrap-toggle": "^2.2.2",
     "drizzle-orm": "^0.45.4",
     "iron-session": "^9.1.0",
+    "js-cookie": "^3.0.8",
     "markdown-it": "^15.0.3",
     "next": "16.4.6",
     "nodemailer": "^10.6.0",
     "pg": "^8.23.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "react-table": "^7.8.0",
     "sanitize-html": "^2.18.2",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "use-breakpoint": "^4.0.10"
   },
   "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/react": "^16.3.3",
+    "@types/js-cookie": "^3.0.6",
     "@types/markdown-it": "^14.2.0",
     "@types/node": "^24.19.2",
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/react-table": "^7.7.20",
     "@types/sanitize-html": "^2.16.2",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "jsdom": "^29.1.1",
     "sass": "^1.108.2",
     "typescript": "^5",
     "vitest": "^5.1.0"
+  },
+  "overrides": {
+    "react-table": {
+      "react": "$react"
+    },
+    "use-breakpoint": {
+      "react": "$react",
+      "react-dom": "$react-dom"
+    }
   }
 }
