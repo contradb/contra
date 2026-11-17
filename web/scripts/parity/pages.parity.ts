@@ -5,11 +5,14 @@
 //
 // with Rails on RAILS_URL (default http://localhost:3000) and this app on
 // NEXT_URL (default http://localhost:3001), both on the same database.
-// PATHS narrows the run: PATHS=/about,/dances/12
+// PATHS narrows the run to a list (PATHS=/help,/dances/12), ONLY to a
+// pattern (ONLY='^/programs').
 import { writeFileSync } from "node:fs";
 import { Parser } from "htmlparser2";
 import { Pool } from "pg";
 import { expect, test } from "vitest";
+import { moves } from "@/libfigure";
+import { slugifyMove } from "@/lib/moves";
 
 const RAILS = process.env.RAILS_URL ?? "http://localhost:3000";
 const NEXT = process.env.NEXT_URL ?? "http://localhost:3001";
@@ -18,7 +21,7 @@ const enabled = Boolean(process.env.PAGES);
 type Snapshot = { status: number; title: string; text: string; links: string[] };
 
 /** What a visitor gets from a page: words, link targets, title. Markup details don't count. */
-function snapshot(status: number, html: string): Snapshot {
+function snapshot(path: string, status: number, html: string): Snapshot {
   let title = "";
   let text = "";
   const links: string[] = [];
@@ -37,7 +40,10 @@ function snapshot(status: number, html: string): Snapshot {
         if (skip > 0 || unread) skip++;
         const isContent = /-content\b/.test(attrs.class ?? "");
         if (content > 0 || isContent) content++;
-        if (content > 0 && name === "a" && attrs.href && !attrs.href.startsWith("mailto:")) links.push(attrs.href);
+        if (content > 0 && name === "a" && attrs.href && !attrs.href.startsWith("mailto:")) {
+          // "#here" and "/this/page#here" are the same link
+          links.push(attrs.href.startsWith("#") ? path + attrs.href : attrs.href);
+        }
         if (content > 0 && /^(p|div|br|tr|li|h\d|td|th|dt|dd)$/.test(name)) text += " ";
       },
       ontext(chunk) {
@@ -60,7 +66,19 @@ function snapshot(status: number, html: string): Snapshot {
 
 async function fetchSnapshot(base: string, path: string): Promise<Snapshot> {
   const response = await fetch(base + path, { redirect: "manual" });
-  return snapshot(response.status, await response.text());
+  return snapshot(path, response.status, await response.text());
+}
+
+/** Users who have made something, and a few who haven't. Most accounts are empty. */
+async function userIdsWorthChecking(pool: Pool): Promise<number[]> {
+  const { rows } = await pool.query(`
+    (select id from users u
+      where exists (select 1 from dances d where d.user_id = u.id)
+         or exists (select 1 from programs p where p.user_id = u.id))
+    union
+    (select id from users order by id limit 50)
+    order by id`);
+  return rows.map((row) => row.id as number);
 }
 
 async function allPaths(): Promise<string[]> {
@@ -68,11 +86,19 @@ async function allPaths(): Promise<string[]> {
   const pool = new Pool({ connectionString: process.env.DATABASE_URL });
   const ids = async (table: string) =>
     (await pool.query(`select id from ${table} order by id`)).rows.map((row) => row.id as number);
+  const slugs = moves().map(slugifyMove);
   const paths = [
-    "/about",
     "/help",
+    "/choreographers",
+    "/users",
+    "/programs",
+    "/figures",
+    ...slugs.map((slug) => `/figures/${slug}`),
+    ...(await ids("choreographers")).map((id) => `/choreographers/${id}`),
+    ...(await ids("programs")).map((id) => `/programs/${id}`),
+    ...(await userIdsWorthChecking(pool)).map((id) => `/users/${id}`),
     ...(await ids("dances")).map((id) => `/dances/${id}`),
-  ];
+  ].filter((path) => !process.env.ONLY || new RegExp(process.env.ONLY).test(path));
   await pool.end();
   return paths;
 }
