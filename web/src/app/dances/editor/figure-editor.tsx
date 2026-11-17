@@ -171,8 +171,9 @@ function FigureRows({ state, index, dialect, moveChoices, moveSelect, act }: Row
                   value={figure.alias ?? ""}
                   onChange={(event) => act((s) => setMove(s, index, event.target.value))}
                 >
-                  {moveChoices.map(({ term, substitution }) => (
-                    <option key={term} value={term}>
+                  {/* the menu lists the common moves twice, first and again in order */}
+                  {moveChoices.map(({ term, substitution }, i) => (
+                    <option key={i} value={term}>
                       {substitution}
                     </option>
                   ))}

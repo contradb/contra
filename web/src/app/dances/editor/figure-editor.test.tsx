@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { defaultDialect } from "@/libfigure";
 import { FigureEditor } from "./figure-editor";
 
@@ -12,6 +12,15 @@ function figuresJson(container: HTMLElement): unknown[] {
 }
 
 describe("FigureEditor", () => {
+  it("draws an open figure without React complaining (duplicate keys, say)", () => {
+    const complaint = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { container } = render(<FigureEditor figures={[]} dialect={dialect} />);
+    fireEvent.click(container.querySelector("#figure-0")!);
+    expect(container.querySelector("#move-0")).toBeInTheDocument();
+    expect(complaint).not.toHaveBeenCalled();
+    complaint.mockRestore();
+  });
+
   it("shows a new dance as eight stand-stills, the last a progression", () => {
     const { container } = render(<FigureEditor figures={[]} dialect={dialect} />);
     expect(container.querySelectorAll(".figure-view")).toHaveLength(8);
