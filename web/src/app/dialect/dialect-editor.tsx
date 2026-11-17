@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Glyphicon } from "@/components/icons";
 import {
   type IdiomRecord,
@@ -37,17 +37,20 @@ function StatusIcon({ row }: { row: Row }) {
   return <Glyphicon name="ok" label="saved" />;
 }
 
-export function DialectEditor({ initialIdioms }: { initialIdioms: IdiomRecord[] }) {
-  const nextKey = useRef(0);
-  const rowOfIdiom = ({ id, term, substitution }: IdiomRecord): Row => ({
-    key: nextKey.current++,
-    id,
-    term,
-    value: substitution,
-    serverValue: substitution,
-    busy: null,
-  });
+// React needs a key for each row, and a row's term or id can change under it.
+let lastRowKey = 0;
+const newRowKey = () => ++lastRowKey;
 
+const rowOfIdiom = ({ id, term, substitution }: IdiomRecord): Row => ({
+  key: newRowKey(),
+  id,
+  term,
+  value: substitution,
+  serverValue: substitution,
+  busy: null,
+});
+
+export function DialectEditor({ initialIdioms }: { initialIdioms: IdiomRecord[] }) {
   const [rows, setRows] = useState<Row[]>(() => initialIdioms.map(rowOfIdiom));
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [gyreDialogOpen, setGyreDialogOpen] = useState(false);
@@ -105,7 +108,7 @@ export function DialectEditor({ initialIdioms }: { initialIdioms: IdiomRecord[] 
 
   function addNewIdiom(term: string) {
     if (!term || termsInUse.has(term)) return;
-    setRows((current) => [...current, { key: nextKey.current++, id: null, term, value: term, serverValue: term, busy: null }]);
+    setRows((current) => [...current, { key: newRowKey(), id: null, term, value: term, serverValue: term, busy: null }]);
   }
 
   const termMenu = (terms: string[], className: string, placeholder: string) => (
