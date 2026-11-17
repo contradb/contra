@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // The Rails app's yarn.lock in the parent directory is not ours.
   turbopack: { root: path.resolve(__dirname) },
+  // Load these with Node's own require instead of bundling them.
+  serverExternalPackages: ["bcryptjs"],
   sassOptions: {
     loadPaths: ["node_modules"],
     // Bootstrap 3's Sass predates the module system.

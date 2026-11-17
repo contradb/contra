@@ -65,8 +65,16 @@ function snapshot(path: string, status: number, html: string): Snapshot {
 }
 
 async function fetchSnapshot(base: string, path: string): Promise<Snapshot> {
-  const response = await fetch(base + path, { redirect: "manual" });
-  return snapshot(path, response.status, await response.text());
+  // A development server now and then drops a connection; ask again.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const response = await fetch(base + path, { redirect: "manual" });
+      return snapshot(path, response.status, await response.text());
+    } catch (error) {
+      if (attempt === 4) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 500 * attempt));
+    }
+  }
 }
 
 /** Users who have made something, and a few who haven't. Most accounts are empty. */
