@@ -1,8 +1,8 @@
 "use server";
 
-import { and, count, eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
-import { activities, dances, db, duts } from "@/db";
+import { dances, db, duts } from "@/db";
 import { deny, isLocalPath } from "@/lib/access";
 import { isReadable, isWritable } from "@/lib/dances";
 import { setFlash } from "@/lib/flash";
@@ -15,16 +15,9 @@ export async function deleteDance(danceId: number, returnTo: string): Promise<vo
   if (!dance) redirect(isLocalPath(returnTo) ? returnTo : "/");
   if (!isWritable(dance, user)) deny(user ? "not-yours" : "login", `/dances/${danceId}`);
 
-  // Programs refer to the dances in them, and the database won't let a
-  // dance go while one does.
-  const [{ uses }] = await db.select({ uses: count() }).from(activities).where(eq(activities.danceId, danceId));
-  if (uses > 0) {
-    await setFlash({
-      alert: `'${dance.title}' is in ${uses === 1 ? "a program" : `${uses} programs`}, so it can't be deleted.`,
-    });
-    redirect(`/dances/${danceId}`);
-  }
-
+  // Programs refer to the dances in them. As in Rails, deleting a dance that
+  // is in a program is left to the database's foreign key to refuse; what to
+  // do about that gracefully is a question for later.
   await db.transaction(async (tx) => {
     await tx.delete(duts).where(eq(duts.danceId, danceId));
     await tx.delete(dances).where(eq(dances.id, danceId));
