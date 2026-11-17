@@ -10,7 +10,7 @@ describe 'login and logout', js: true do
     click_button 'Login'
     expect(page).to have_content('Signed in successfully.')
     click_link(user.name)
-    click_link('logout')
+    click_on('logout') # a link in Rails, a button in Next.js
     expect(page).to have_content('Signed out successfully.')
   end
 end

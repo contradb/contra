@@ -10,7 +10,7 @@ describe 'page layout - tested against root page', js: true do
       expect(page).to have_link('account', href: edit_user_registration_path)
       expect(page).to have_link('dialect', href: dialect_path)
       expect(page).to have_link('contributions', href: user_path(user))
-      expect(page).to have_link('logout', href: destroy_user_session_path)
+      expect(page).to have_selector(:link_or_button, 'logout') # a link in Rails, a button in Next.js
       expect(page).to_not have_link('sign up')
       expect(page).to_not have_link('login')
     end

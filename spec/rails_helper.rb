@@ -86,7 +86,18 @@ RSpec.configure do |config|
   # config.fixture_path = "#{::Rails.root}/spec/fixtures"
 
 
-  config.use_transactional_fixtures = true
+  # When APP_HOST is set the specs drive some other server (e.g. the Next.js
+  # app) over HTTP. That server can't see uncommitted rows, so skip the
+  # transaction and truncate after each example instead.
+  config.use_transactional_fixtures = ENV['APP_HOST'].nil?
+  if ENV['APP_HOST']
+    Capybara.run_server = false
+    Capybara.app_host = ENV['APP_HOST']
+    config.after(:each) do
+      tables = ActiveRecord::Base.connection.tables - %w(schema_migrations ar_internal_metadata)
+      ActiveRecord::Base.connection.execute("TRUNCATE #{tables.join(',')} RESTART IDENTITY CASCADE")
+    end
+  end
 
 
   # RSpec Rails can automatically mix in different behaviours to your tests

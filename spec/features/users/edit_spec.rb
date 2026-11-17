@@ -37,7 +37,7 @@ describe 'Editing user' do
       click_button('Update Notifications')
       user.reload
       expect(page).to have_text('Preferences updated.')
-      expect(current_url).to eq(root_url)
+      expect(URI(current_url).path).to eq(root_path)
       expect(user.moderation).to eq('hermit')
       expect(user.news_email?).to eq(false)
     end
