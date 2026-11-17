@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from "react"
+import React, { useRef, useState } from "react"
+import { useDismiss } from "@/components/use-dismiss"
 
 /**
  * Bootstrap's dropdown markup, opened and closed by React instead of by
@@ -18,21 +19,7 @@ export const Dropdown = ({
 }): React.JSX.Element => {
   const [open, setOpen] = useState(false)
   const group = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (!open) return
-    const close = (e: Event) => {
-      if (e.type === "keydown" && (e as KeyboardEvent).key !== "Escape") return
-      if (e.type === "click" && group.current?.contains(e.target as Node))
-        return
-      setOpen(false)
-    }
-    document.addEventListener("click", close)
-    document.addEventListener("keydown", close)
-    return () => {
-      document.removeEventListener("click", close)
-      document.removeEventListener("keydown", close)
-    }
-  }, [open])
+  useDismiss(open, () => setOpen(false), group)
   return (
     <div className={"btn-group" + (open ? " open" : "")} ref={group}>
       <button
