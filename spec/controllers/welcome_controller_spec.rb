@@ -21,9 +21,9 @@ require 'rails_helper'
 RSpec.describe WelcomeController, type: :controller do
   let (:dances) {[FactoryGirl.create(:dance), FactoryGirl.create(:box_the_gnat_contra, publish: false)]}
 
-  describe "GET #index" do
+  describe "GET #search" do
     it "assigns user dialect as @dialect" do
-      get :index, params: {}
+      get :search, params: {}
       expect(assigns(:dialect_json)).to eq(JSLibFigure.default_dialect.to_json)
     end
   end
