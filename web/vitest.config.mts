@@ -1,9 +1,14 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
+const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
+
 export default defineConfig({
   resolve: {
-    alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+    alias: {
+      "@": here("./src"),
+      "server-only": here("./src/test/server-only.ts"),
+    },
   },
   test: {
     include: ["src/**/*.test.{ts,tsx}"],
