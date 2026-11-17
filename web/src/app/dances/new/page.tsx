@@ -7,8 +7,9 @@ import { deny, requireUser } from "@/lib/access";
 import { isReadable } from "@/lib/dances";
 import { DanceForm, type DanceFormInitial } from "../dance-form";
 import { choreographerNameOf, danceFormSupport, formInitialFromDance } from "../form-data";
+import { isRecordId } from "@/lib/ids";
 
-const asId = (param: string | string[] | undefined) => (/^\d+$/.test(String(param)) ? Number(param) : null);
+const asId = (param: string | string[] | undefined) => (isRecordId(String(param)) ? Number(param) : null);
 
 // The title the Rails app gave this page: the dance's, which for a new dance
 // is "New Dance", or "<original> variation" for a copy.

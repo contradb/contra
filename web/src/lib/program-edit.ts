@@ -1,5 +1,6 @@
 // What it takes to turn a submitted program form into a program that can be
 // saved, and the dance menu the editor picks from. Pure, so testable.
+import { isRecordId } from "./ids";
 
 export type ProgramFormValues = {
   title: string;
@@ -18,7 +19,7 @@ export function programFormValues(form: FormData): ProgramFormValues {
     const index = Number(match[1]);
     const row = rows.get(index) ?? { text: "", danceId: null };
     if (match[2] === "text") row.text = value;
-    else row.danceId = /^\d+$/.test(value) ? Number(value) : null;
+    else row.danceId = isRecordId(value) ? Number(value) : null;
     rows.set(index, row);
   }
   const activities = [...rows.entries()]

@@ -6,9 +6,10 @@ import { db, programs } from "@/db";
 import { deny, requireUser } from "@/lib/access";
 import { ProgramForm } from "../../program-form";
 import { activitiesOfProgram, danceChoicesForProgramEditor } from "../../form-data";
+import { isRecordId } from "@/lib/ids";
 
 const loadProgram = async (id: string) =>
-  /^\d+$/.test(id) ? (await db.select().from(programs).where(eq(programs.id, Number(id))).limit(1))[0] : undefined;
+  isRecordId(id) ? (await db.select().from(programs).where(eq(programs.id, Number(id))).limit(1))[0] : undefined;
 
 export async function generateMetadata({ params }: PageProps<"/programs/[id]/edit">): Promise<Metadata> {
   const program = await loadProgram((await params).id);

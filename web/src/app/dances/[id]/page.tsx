@@ -20,6 +20,7 @@ import { tagDocumentation } from "@/lib/tags";
 import { getDialect } from "@/lib/user-dialect";
 import { lingoLineWords, stringInDialect } from "@/libfigure";
 import { deleteDance } from "../actions";
+import { isRecordId } from "@/lib/ids";
 
 const BUTTON = "btn btn-default btn-md contra-btn-midpage";
 
@@ -35,7 +36,7 @@ const loadDance = cache(async (id: number) => {
   return row;
 });
 
-const idOf = (param: string) => (/^\d+$/.test(param) ? Number(param) : NaN);
+const idOf = (param: string) => (isRecordId(param) ? Number(param) : NaN);
 
 export async function generateMetadata({ params }: PageProps<"/dances/[id]">): Promise<Metadata> {
   const row = await loadDance(idOf((await params).id));

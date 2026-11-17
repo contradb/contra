@@ -11,11 +11,12 @@ import { DANCE_PUBLISH, type DancePublish, dances, db, programs, users } from "@
 import { danceTableRows } from "@/lib/dance-rows";
 import { searchableBy } from "@/lib/dances";
 import { getCurrentUser } from "@/lib/session";
+import { isRecordId } from "@/lib/ids";
 
 const BUTTON = "btn btn-default btn-md contra-btn-midpage";
 
 const loadUser = cache(async (param: string) => {
-  if (!/^\d+$/.test(param)) return undefined;
+  if (!isRecordId(param)) return undefined;
   const [user] = await db.select().from(users).where(eq(users.id, Number(param))).limit(1);
   return user;
 });

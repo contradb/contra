@@ -6,6 +6,7 @@ import { db, programs } from "@/db";
 import { requireUser } from "@/lib/access";
 import { ProgramForm } from "../program-form";
 import { activitiesOfProgram, danceChoicesForProgramEditor } from "../form-data";
+import { isRecordId } from "@/lib/ids";
 
 export const metadata: Metadata = { title: "Program" };
 
@@ -17,7 +18,7 @@ export default async function NewProgramPage({ searchParams }: PageProps<"/progr
   let title = "";
   let activities = Array.from({ length: 3 }, () => ({ text: "", danceId: null as number | null }));
   if (copyParam !== undefined) {
-    const copyId = /^\d+$/.test(String(copyParam)) ? Number(copyParam) : null;
+    const copyId = isRecordId(String(copyParam)) ? Number(copyParam) : null;
     const [original] = copyId === null ? [] : await db.select().from(programs).where(eq(programs.id, copyId)).limit(1);
     if (!original) notFound();
     title = `${original.title} copy`;

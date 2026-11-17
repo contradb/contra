@@ -16,11 +16,12 @@ import { renderMarkdown, renderMarkdownInlineNoLinks } from "@/lib/markdown";
 import { getCurrentUser } from "@/lib/session";
 import { getDialect } from "@/lib/user-dialect";
 import { deleteProgram } from "../actions";
+import { isRecordId } from "@/lib/ids";
 
 const BUTTON = "btn btn-default btn-md contra-btn-midpage";
 
 const loadProgram = cache(async (param: string) => {
-  if (!/^\d+$/.test(param)) return undefined;
+  if (!isRecordId(param)) return undefined;
   const [row] = await db
     .select({ program: programs, owner: users })
     .from(programs)
