@@ -3,7 +3,14 @@ import { cache } from "react";
 import { asc, eq } from "drizzle-orm";
 import { db, idioms, IDIOM_DANCER, IDIOM_MOVE } from "@/db";
 import { defaultDialect, type Dialect } from "@/libfigure";
+import type { IdiomRecord } from "./dialect-editor";
 import { getCurrentUser } from "./session";
+
+/** The renames a user has stored, oldest first. */
+export async function idiomsOfUser(userId: number): Promise<IdiomRecord[]> {
+  const rows = await db.select().from(idioms).where(eq(idioms.userId, userId)).orderBy(asc(idioms.id));
+  return rows.map(({ id, term, substitution }) => ({ id, term, substitution }));
+}
 
 /** A user's renames of moves and dancers, gathered into a dialect. */
 export async function dialectOfUser(userId: number): Promise<Dialect> {
