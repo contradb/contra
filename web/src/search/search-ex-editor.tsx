@@ -7,6 +7,7 @@ import {
 } from "./search-ex"
 import FigureSearchExEditorExtras from "./figure-search-ex-editor-extras"
 import ConstantNumericExEditorExtras from "./constant-numeric-ex-editor-extras"
+import Dropdown from "./dropdown"
 import { copy, paste } from "./search-ex-clipboard"
 
 const makeOpOption = (
@@ -98,17 +99,13 @@ export const SearchExEditor = ({
                 </select>
               </td>
               <td>
-                <div className="btn-group">
-                  <button
-                    type="button"
-                    className="btn btn-default dropdown-toggle search-ex-menu-toggle"
-                    data-toggle="dropdown"
-                    aria-haspopup="true"
-                    aria-expanded="false"
-                  >
+                <Dropdown
+                  toggleClassName="search-ex-menu-toggle"
+                  toggleContent={
                     <span className="glyphicon glyphicon-option-vertical"></span>
-                  </button>
-                  <ul className="dropdown-menu search-ex-menu-entries">
+                  }
+                  menuClassName="search-ex-menu-entries"
+                >
                     {searchEx.subexpressions.length <
                       searchEx.maxSubexpressions() && (
                       <li>
@@ -173,8 +170,7 @@ export const SearchExEditor = ({
                         </li>
                       </>
                     )}
-                  </ul>
-                </div>
+                  </Dropdown>
               </td>
             </tr>
             <EditorExtras searchEx={searchEx} setSearchEx={setSearchEx} />
