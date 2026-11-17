@@ -13,6 +13,7 @@
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "bootstrap-sass": "^3.4.3",
+    "bootstrap-toggle": "^2.2.2",
     "drizzle-orm": "^0.45.4",
     "iron-session": "^9.1.0",
     "markdown-it": "^15.0.3",

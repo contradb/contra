@@ -2,6 +2,7 @@
 
 $icon-font-path: "/fonts/bootstrap/";
 @import "bootstrap-sass/assets/stylesheets/bootstrap";
+@import "bootstrap-toggle/css/bootstrap-toggle";
 
 $contra-bg: #faf7e0;
 $contra-grey: #F0F0EA;
@@ -173,7 +174,10 @@ s {
   text-decoration-color: #D00;
 }
 
-.no-lingo-lines {
+// "Lingo lines" underline dance terms in free text, and strike through
+// terms the reader's dialect has replaced. They show only while the page's
+// validation toggle is on.
+body:has(.validation-toggle-partial[data-lingo-lines="off"]) {
   s, u {
     text-decoration: none;
   }
@@ -191,8 +195,6 @@ s {
   .col-print-12 { width: 100% }
 }
 
-/* turn off bootstrap toggle animation in testing  */
-.rails-env-test .toggle-group { transition: none; -webkit-transition: none; }
 
 /* panel headings aren't really designed to be anywhere but the top of a panel in bootstrap 3, and I need them mid-panel */
 .panel-heading.panel-heading-mid-panel-hack {
@@ -249,5 +251,16 @@ s {
   &:hover, &:focus {
     color: $dropdown-link-hover-color;
     background-color: $dropdown-link-hover-bg;
+  }
+}
+
+// A form button that should look like the icon links beside it.
+.btn-link-plain {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: $link-color;
+  &:hover, &:focus {
+    color: $link-hover-color;
   }
 }
