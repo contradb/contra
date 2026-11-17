@@ -24,7 +24,7 @@ export default async function UsersPage() {
   // Admins get a link that starts a newsletter to everyone who wants one.
   let newsletter: string | null = null;
   if (viewer?.admin) {
-    const subscribers = await db.select({ email: users.email }).from(users).where(eq(users.newsEmail, true));
+    const subscribers = await db.select({ email: users.email }).from(users).where(eq(users.newsEmail, true)).orderBy(sql`lower(${users.name})`);
     newsletter = `mailto:${viewer.email}?bcc=${subscribers.map((s) => s.email).join(",")}`;
   }
 
