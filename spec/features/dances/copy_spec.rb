@@ -41,7 +41,7 @@ describe 'Copying dances', js: true do
   it 'applies dialect' do
     with_login do |user|
       dance = FactoryGirl.create(:box_the_gnat_contra, user: user, preamble: "gyre<allemande>gentlespoons")
-      allow_any_instance_of(User).to receive(:dialect).and_return(JSLibFigure.test_dialect)
+      give_dialect(user, JSLibFigure.test_dialect)
       visit new_dance_path copy_dance_id: dance.id
       expect(page).to have_text('ravens almond right 1½')
       expect(page.find('#dance_preamble').value).to eq('darcy<almond>larks')
@@ -61,17 +61,17 @@ describe 'Copying dances', js: true do
       click_on('figure-2')
 
       # why 'swing:string' and not 'swing'? Must be some angular thing
-      expect(find('#move-2').value).to eq('string:swing')
+      expect(select_value(find('#move-2'))).to eq('swing')
 
       figure_value_setters = find_all('.figure-value-setter-div')
       expect(figure_value_setters.length).to eq(5)
 
       _move, who, prefix, beats, note = figure_value_setters.to_a
-      expect(who.find('select').value).to eq('string:neighbors')
+      expect(select_value(who.find('select'))).to eq('neighbors')
       expect(prefix.find("input[value=none]")).to_not be_checked
       expect(prefix.find("input[value=balance]")).to be_checked
       expect(prefix.find("input[value=meltdown]")).to_not be_checked
-      expect(beats.find('select').value).to eq('number:16')
+      expect(select_value(beats.find('select'))).to eq('16')
       expect(note.find('input').value).to eq('this is a swing')
     end
   end

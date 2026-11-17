@@ -224,7 +224,9 @@ describe 'advanced search component', js: true do
       end
 
       it 'matches print in dialect' do
-        allow_any_instance_of(Api::V1::DancesController).to receive(:dialect).and_return(JSLibFigure.test_dialect)
+        user = FactoryGirl.create(:user)
+        give_dialect(user, JSLibFigure.test_dialect)
+        log_in(user)
         dances
         tag_all_dances
         visit(search_path)
@@ -235,8 +237,8 @@ describe 'advanced search component', js: true do
     end
 
     it "hook column is in dialect" do
-      with_login do
-        allow_any_instance_of(User).to receive(:dialect).and_return(JSLibFigure.test_dialect)
+      with_login do |user|
+        give_dialect(user, JSLibFigure.test_dialect)
         dances
         dances.first.update!(hook: 'dreary gyre daytime')
         tag_all_dances
@@ -428,7 +430,7 @@ describe 'advanced search component', js: true do
         lark_dance = FactoryGirl.create(:dance, hook: "gentlespoons can go fish", title: "abcde")
         wombat_dance = FactoryGirl.create(:dance, hook: "wombats can go fish", title: "tuvwxyz")
         tag_all_dances
-        allow_any_instance_of(User).to receive(:dialect).and_return(JSLibFigure.test_dialect)
+        give_dialect(user, JSLibFigure.test_dialect)
         with_login(user: user) do
           visit(search_path)
           with_filters_excursion { find('.ez-hook-filter').fill_in(with: "larks") }

@@ -185,11 +185,11 @@ describe 'Creating dances', js: true do
     it 'is greyed out when there is no selection' do
       with_login do
         visit '/dances/new'
-        expect(page).to have_css('.delete-figure[disabled=disabled]')
+        expect(page).to have_css('.delete-figure[disabled]')
         find('#figure-1').click
-        expect(page).to_not have_css('.delete-figure[disabled=disabled]')
+        expect(page).to_not have_css('.delete-figure[disabled]')
         find('#figure-1').click
-        expect(page).to have_css('.delete-figure[disabled=disabled]')
+        expect(page).to have_css('.delete-figure[disabled]')
       end
     end
 
@@ -228,11 +228,11 @@ describe 'Creating dances', js: true do
         expect(page).to have_css('#figure-7')
         find('#figure-7').click
         8.times do
-          expect(page).to_not have_css('.delete-figure[disabled=disabled]')
+          expect(page).to_not have_css('.delete-figure[disabled]')
           expect(page).to have_css('label', text: 'move') # something is selected
           click_button('Remove')
         end
-        expect(page).to have_css('.delete-figure[disabled=disabled]')
+        expect(page).to have_css('.delete-figure[disabled]')
         expect(page).to_not have_css('label', text: 'move') # something isn't selected
       end
     end
@@ -289,7 +289,7 @@ describe 'Creating dances', js: true do
 
   it 'users type text in their dialect and the db saves in using the default terms' do
     with_login do |user|
-      allow_any_instance_of(User).to receive(:dialect).and_return(JSLibFigure.test_dialect)
+      give_dialect(user, JSLibFigure.test_dialect)
       text_in_dialect = 'darcy ravens'
       text_in_canon = 'gyre ladles'
       visit new_dance_path
@@ -317,7 +317,7 @@ describe 'Creating dances', js: true do
 
   it 'users type text in their dialect and validation failures do not corrupt it' do
     with_login do |user|
-      allow_any_instance_of(User).to receive(:dialect).and_return(JSLibFigure.test_dialect)
+      give_dialect(user, JSLibFigure.test_dialect)
       text_in_dialect = 'darcy ravens'
       text_in_canon = 'gyre ladles'
       visit new_dance_path

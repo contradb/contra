@@ -17,7 +17,7 @@ describe 'figures show' do
 
     it 'with dialect' do
       with_login do |user|
-        allow_any_instance_of(User).to receive(:dialect).and_return(JSLibFigure.test_dialect)
+        give_dialect(user, JSLibFigure.test_dialect)
         box
         visit figure_path('allemande')
         expect(page).to have_title("Almond | Figure | Contra")
@@ -28,7 +28,7 @@ describe 'figures show' do
 
     it 'with dialect 2' do
       with_login do |user|
-        allow_any_instance_of(User).to receive(:dialect).and_return(JSLibFigure.test_dialect)
+        give_dialect(user, JSLibFigure.test_dialect)
         box
         visit figure_path('see saw')
         expect(page).to have_title("Do Si Do Left Shoulder | Figure | Contra")

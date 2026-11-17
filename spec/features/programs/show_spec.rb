@@ -129,7 +129,9 @@ https://www.youtube.com/watch?v=jbeDG5jmKvE
     it "translates newly introduced figure terms to substitutions as they appear in the program" do
       setup_rang_tang(program)
       setup_box_the_gnat(program)
-      expect_any_instance_of(ProgramsController).to receive(:dialect).and_return(JSLibFigure.test_dialect)
+      user = FactoryGirl.create(:user)
+      give_dialect(user, JSLibFigure.test_dialect)
+      log_in(user)
 
       visit program_path(program)
 

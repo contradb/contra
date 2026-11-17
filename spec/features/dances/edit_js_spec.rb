@@ -11,7 +11,7 @@ describe 'Editing dances', js: true do
       expect(page.body).to include(dance.start_type)
       expect(page.body).to include(dance.hook)
       expect(page.body).to include(dance.preamble)
-      expect(page.body).to_not match(/Becket/i)
+      expect(find('#start-type-autocomplete').value).to eq(dance.start_type)
       expect(page).to have_text('neighbors balance & swing')
       expect(page).to have_text('ladles allemande right 1½')
       expect(page.body).to include dance.notes
@@ -74,17 +74,17 @@ describe 'Editing dances', js: true do
       click_on('figure-2')
 
       # why 'swing:string' and not 'swing'? Must be some angular thing
-      expect(find('#move-2').value).to eq('string:swing')
+      expect(select_value(find('#move-2'))).to eq('swing')
 
       figure_value_setters = find_all('.figure-value-setter-div')
       expect(figure_value_setters.length).to eq(5)
 
       _move, who, prefix, beats, note = figure_value_setters.to_a
-      expect(who.find('select').value).to eq('string:neighbors')
+      expect(select_value(who.find('select'))).to eq('neighbors')
       expect(prefix.find("input[value=none]")).to_not be_checked
       expect(prefix.find("input[value=balance]")).to be_checked
       expect(prefix.find("input[value=meltdown]")).to_not be_checked
-      expect(beats.find('select').value).to eq('number:16')
+      expect(select_value(beats.find('select'))).to eq('16')
       expect(note.find('input').value).to eq('this is a swing')
     end
   end
@@ -218,7 +218,7 @@ describe 'Editing dances', js: true do
                                    hook: 'hook allemande hook',
                                    notes: 'dance-notes allemande dance-notes')
         figure = dance.figures.first
-        allow_any_instance_of(User).to receive(:dialect).and_return(dialect)
+        give_dialect(user, dialect)
         visit edit_dance_path(dance)
 
         dance_in_dialect = Dance.find(dance.id).set_text_to_dialect(dialect)
@@ -251,7 +251,7 @@ describe 'Editing dances', js: true do
       with_login do |user|
         custom_text = 'fluffy'
         dance = FactoryGirl.create(:dance_with_a_custom, custom_text: custom_text, user: user)
-        allow_any_instance_of(User).to receive(:dialect).and_return(JSLibFigure.test_dialect)
+        give_dialect(user, JSLibFigure.test_dialect)
         visit edit_dance_path(dance)
         expect(page).to have_link(custom_text)
         click_on(custom_text)
@@ -279,7 +279,7 @@ describe 'Editing dances', js: true do
         custom_text = 'custom ladle custom'
         custom_text_in_dialect = 'custom raven custom'
         dance = FactoryGirl.create(:dance_with_a_custom, custom_text: custom_text, user: user)
-        allow_any_instance_of(User).to receive(:dialect).and_return(JSLibFigure.test_dialect)
+        give_dialect(user, JSLibFigure.test_dialect)
         visit edit_dance_path(dance)
         expect(page).to have_link(custom_text_in_dialect)
         fill_in 'dance_title', with: '' # too short to pass validation
@@ -306,7 +306,7 @@ describe 'Editing dances', js: true do
     it "strikethrough bogusterms and idiom'ed terms" do
       with_login do |user|
         dance = FactoryGirl.create(:dance_with_a_custom, custom_text: 'click this!', user: user)
-        allow_any_instance_of(User).to receive(:dialect).and_return(JSLibFigure.test_dialect)
+        give_dialect(user, JSLibFigure.test_dialect)
         visit edit_dance_path(dance)
         click_link('click this!')
         custom = "men ramen noodles gentlespoons (men)men- Men men"
@@ -329,7 +329,7 @@ describe 'Editing dances', js: true do
     it "underline substitutions and non-idiom'ed terms" do
       with_login do |user|
         dance = FactoryGirl.create(:dance_with_a_custom, custom_text: "larks Larks lArks california twirl California twirl Rory O'More rory O'more do si do left shoulder", figure_note: 'ravens swing', user: user)
-        allow_any_instance_of(User).to receive(:dialect).and_return(JSLibFigure.test_dialect)
+        give_dialect(user, JSLibFigure.test_dialect)
         visit edit_dance_path(dance)
         # custom figure text
         expect(page).to_not have_css('u', text: 'laRKS')

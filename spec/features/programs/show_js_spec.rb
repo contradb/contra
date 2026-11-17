@@ -8,7 +8,9 @@ describe 'Showing programs', js: true do
   
   it "renders stored values" do
     program.append_new_activity(dance: dance)
-    expect(JSLibFigure).to receive(:default_dialect).at_least(:once).and_return(JSLibFigure.test_dialect)
+    user = FactoryGirl.create(:user)
+    give_dialect(user, JSLibFigure.test_dialect)
+    log_in(user)
     visit program_path(program)
     expect(page).to have_css('.no-lingo-lines u', text: 'almond')
     find('.validation-toggle-partial label', text: 'Off').click

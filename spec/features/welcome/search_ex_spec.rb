@@ -653,7 +653,9 @@ describe "SearchExEditors", js: true do
 
   describe 'dialect' do
     it 'figure filter move' do
-      expect_any_instance_of(WelcomeController).to receive(:dialect).and_return(JSLibFigure.test_dialect)
+      user = FactoryGirl.create(:user)
+      give_dialect(user, JSLibFigure.test_dialect)
+      log_in(user)
       visit search_path
       dances
 
@@ -671,7 +673,9 @@ describe "SearchExEditors", js: true do
     end
 
     it 'figure filter dancers' do
-      expect_any_instance_of(WelcomeController).to receive(:dialect).and_return(JSLibFigure.test_dialect)
+      user = FactoryGirl.create(:user)
+      give_dialect(user, JSLibFigure.test_dialect)
+      log_in(user)
       allemande = FactoryGirl.create(:dance_with_a_gentlespoons_allemande_left_once)
       dances
       visit search_path
