@@ -2,7 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import { A } from "@/components/link";
 import { PageContent } from "@/components/page-content";
-import { dances, db, programs, users } from "@/db";
+import { db, users } from "@/db";
 import { getCurrentUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "User" };
@@ -13,8 +13,10 @@ export default async function UsersPage() {
     .select({
       id: users.id,
       name: users.name,
-      danceCount: sql<number>`(select count(*) from ${dances} where ${dances.userId} = ${users.id})`.mapWith(Number),
-      programCount: sql<number>`(select count(*) from ${programs} where ${programs.userId} = ${users.id})`.mapWith(Number),
+      // Spelled out in full: drizzle writes bare column names in a query on
+      // one table, and a bare "id" in here would mean the subquery's own.
+      danceCount: sql<number>`(select count(*) from dances where dances.user_id = users.id)`.mapWith(Number),
+      programCount: sql<number>`(select count(*) from programs where programs.user_id = users.id)`.mapWith(Number),
     })
     .from(users)
     .orderBy(sql`lower(${users.name})`);
