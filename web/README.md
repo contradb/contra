@@ -7,8 +7,8 @@ database, so they can run side by side while the port is checked.
 Everything a visitor can do is ported: browsing and searching dances,
 programs, choreographers, figures and users; logging in, signing up and
 resetting passwords; the dance, program and dialect editors; account
-settings. Still to do: the 404/500 error pages, deployment, and retiring the
-Rails code (see [What's left](#whats-left)).
+settings, and the 404 and 500 pages. Still to do: deployment, and retiring
+the Rails code (see [What's left](#whats-left)).
 
 ## Setup
 
@@ -59,6 +59,13 @@ the server's console.
   (`src/lib/markdown.ts`), so only formatting survives.
 - **Search** is the React search page in `src/search`, talking to
   `POST /api/v1/dances` (`src/lib/search`).
+- **Errors**: `not-found.tsx` and `error.tsx` show the Rails app's 404 and
+  500 wording inside the site's layout; `global-error.tsx` is the bare page for
+  when the layout itself breaks, say because the database is down. Next sends
+  the right status (404, 500), but for a page that calls `notFound()` the
+  document is an empty shell that the browser fills in, so someone with
+  JavaScript off sees nothing. An id too big for the database is a 404, not an
+  error (`src/lib/ids.ts`).
 - **Styles** are the Rails app's Sass, in `src/styles`, with Bootstrap 3.
   Bootstrap's JavaScript is not loaded; the few things that needed it
   (dropdowns, the gyre dialog, toggles) are React.
@@ -144,7 +151,6 @@ whose owner is missing from the data) and some are deliberate (below).
 
 ## What's left
 
-- 404 and 500 pages.
 - Deployment. The Terraform in `../terraform` and the instructions in the
   wiki are for the Rails app and haven't been touched. Don't deploy this, or
   point it at production data, without the project owner's say-so.
