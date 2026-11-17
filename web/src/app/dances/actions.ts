@@ -4,7 +4,7 @@ import { and, eq } from "drizzle-orm";
 import { notFound, redirect } from "next/navigation";
 import { DANCE_PUBLISH, choreographers, dances, db, duts } from "@/db";
 import { deny, isLocalPath, requireUser } from "@/lib/access";
-import { type DanceFormValues, canonicalDanceText, danceErrors, danceFormValues, newChoreographerErrors } from "@/lib/dance-edit";
+import { canonicalDanceText, danceErrors, danceFormValues, newChoreographerErrors } from "@/lib/dance-edit";
 import { isReadable, isWritable } from "@/lib/dances";
 import { setFlash } from "@/lib/flash";
 import { getCurrentUser } from "@/lib/session";
@@ -49,7 +49,7 @@ export async function setDanceTag(danceId: number, tagId: number, on: boolean): 
 }
 
 /** What the dance form hands back when the dance couldn't be saved. */
-export type DanceFormState = { errors: string[]; values?: DanceFormValues };
+export type DanceFormState = { errors: string[] };
 
 /**
  * Create a dance, or with an id, update one. The dance's text arrives in the
@@ -72,7 +72,7 @@ export async function saveDance(danceId: number | null, _previous: DanceFormStat
     .where(eq(choreographers.name, values.choreographerName))
     .limit(1);
   const errors = [...danceErrors(values), ...(choreographer ? [] : newChoreographerErrors(values.choreographerName))];
-  if (errors.length) return { errors, values };
+  if (errors.length) return { errors };
 
   const text = canonicalDanceText(values, await dialectOfUser(user.id));
   const now = new Date();
