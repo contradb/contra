@@ -19,17 +19,25 @@ function takeFlash(cookieName: string): Flash {
 /**
  * Shows a flash message once. On each page the visitor lands on, it takes
  * the message out of the cookie, so the following page won't repeat it.
+ *
+ * An action can also redirect to the very page the visitor is already on
+ * (logging out from the front page, say). The location doesn't change then,
+ * but the server renders the layout again with the new message in `initial`.
  */
 export function FlashMessages({ cookieName, initial }: { cookieName: string; initial: Flash }) {
   const [flash, setFlash] = useState(initial);
   const location = `${usePathname()}?${useSearchParams()}`;
-  const handled = useRef<string | null>(null);
+  const handledLocation = useRef<string | null>(null);
+  const handledInitial = useRef(initial);
 
   useEffect(() => {
-    if (handled.current === location) return;
-    handled.current = location;
-    setFlash(takeFlash(cookieName));
-  }, [cookieName, location]);
+    const serverSentNewFlash = initial !== handledInitial.current;
+    if (!serverSentNewFlash && handledLocation.current === location) return;
+    handledInitial.current = initial;
+    handledLocation.current = location;
+    const fromCookie = takeFlash(cookieName);
+    setFlash(serverSentNewFlash ? initial : fromCookie);
+  }, [cookieName, location, initial]);
 
   return (
     <>
