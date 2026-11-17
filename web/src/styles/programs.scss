@@ -92,3 +92,36 @@ h2.activity-breakdown-empty-activity {
 .dance-body-in-program .dance-show-formation {
   font-size: 125%;
 }
+
+// The dance box of a program row, and the dances it suggests as you type.
+// The suggestions open under the box, which is the middle half of the row.
+.angucomplete-holder {
+  position: relative;
+}
+
+.angucomplete-dropdown {
+  position: absolute;
+  top: 32px;
+  left: 25%;
+  width: 50%;
+  min-width: 250px;
+  max-width: 100%;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  z-index: 9999;
+  cursor: pointer;
+  background-color: #fff;
+  border: 1px solid #ececec;
+  border-radius: 2px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+
+  .angucomplete-row {
+    clear: both;
+    padding: 2px 4px;
+  }
+
+  .angucomplete-selected-row {
+    background-color: #d6e9f8;
+  }
+}
