@@ -9,6 +9,14 @@ create, edit, update, and delete dances, as well as copying and
 viewing other users' dances. Users can create programs of dances and
 call them from their phone or print outs.
 
+## The Next.js port
+
+A port of the whole site to Next.js and React lives in [web/](web/README.md).
+It reads and writes the same database as the Rails app, and the Rails
+feature specs can be run against it. See [web/README.md](web/README.md) to run
+it, and for how far along it is. Until it takes over, the instructions below
+are still how you run the real site.
+
 ## COPYING
 
 This library is released under the AGPL, see COPYING for details.
@@ -145,6 +153,8 @@ Libfigure is the js code that understands contra figures. It runs both on the cl
 
 To change things correctly edit the code that lives in `app/javascript`. Then run `bin/rake libfigure:compile` to copy the code into asset pipeline.
 
+The Next.js port in `web/` has its own copy, in `web/src/libfigure`. Until Rails is retired, change both; `web/README.md` explains the parity check that catches drift.
+
 ## Deployment
 
 [Deployment instructions](https://github.com/contradb/contra/wiki/Installing-new-git-version-onto-production-server) are in the wiki.
@@ -161,7 +171,7 @@ IIRC you don't seed the test db, individual tests create any setup they rely on.
 bin/rspec
 ```
 
-will run lots of ruby tests.
+will run lots of ruby tests. To run the feature specs against the Next.js port instead, see [web/README.md](web/README.md#the-rails-feature-specs-run-against-this-app).
 
 ```
 yarn test
