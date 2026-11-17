@@ -26,6 +26,9 @@
 
   h2 {
     display: inline;
-    white-space: nowrap;
+    // keep a move's words together, unless the screen is too narrow for that
+    @media (min-width: 768px) {
+      white-space: nowrap;
+    }
   }
 }

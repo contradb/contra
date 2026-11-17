@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Fragment } from "react";
 import { MoveLink } from "@/components/move-link";
 import { PageContent } from "@/components/page-content";
 import { moveTable } from "@/lib/move-tables";
@@ -20,10 +21,15 @@ export default async function FiguresPage() {
         <div className="figures-link-cloud">
           {moveTermsAndSubstitutions(dialect).map(({ term }) => {
             const fontSize = Math.round(13 + 2.7 * Math.sqrt(table.get(term)?.length ?? 0));
+            // The space after each lets the cloud wrap; without it every
+            // move would be one unbreakable word. And on a phone, even the
+            // biggest word has to fit across the screen.
             return (
-              <h2 key={term} style={{ fontSize: `${fontSize}px` }}>
-                <MoveLink move={term} dialect={dialect} />
-              </h2>
+              <Fragment key={term}>
+                <h2 style={{ fontSize: `min(${fontSize}px, 18vw)` }}>
+                  <MoveLink move={term} dialect={dialect} />
+                </h2>{" "}
+              </Fragment>
             );
           })}
         </div>
