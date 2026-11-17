@@ -1,0 +1,72 @@
+// these are react-based search expressions, not the old bootstrap or vue styles for search expressions.
+
+.search-ex {
+  &:not(:first-child) {
+    margin-left: 0.5em;
+  }
+  &:not(:last-child) {
+    margin-right: 0.5em;
+  }
+  &:first-child:last-child {
+    margin-left: 0em;
+    margin-right: 0em;
+  }
+  display: flex;
+  justify-content: center;
+}
+
+.search-ex-well {
+  margin-top: 0.25em;
+  padding: 0.5em;
+  border: 1px solid #CCC;
+  border-radius: 1em;
+  > table {
+    border-spacing: 0.5em;
+    border-collapse: separate;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+.search-ex-subexpressions {
+  display: flex;
+  justify-content: space-evenly;
+  flex-wrap: wrap;
+  margin-top: 0em;
+  margin-left: 0.5em;           // plus padding on search-ex-well
+  margin-right: 0.5em;          // plus padding on search-ex-well
+  margin-bottom: 0.5em;         // plus padding on search-ex-well
+  > .search-ex-infix-centerer {
+    display: flex;
+    align-items: center;
+  }
+}
+
+
+
+// https://stackoverflow.com/questions/21651215/how-make-bootstrap-class-form-inline-work-on-resolutions-768px
+@media (max-width: 767px) {
+  .form-inline.form-inline-even-when-small .form-control {
+    display: inline-block;
+    width: auto;
+    vertical-align: middle;
+  }
+}
+@media (max-width: 767px) {
+  .form-inline.form-inline-even-when-small .form-group {
+    display: inline-block;
+    margin-bottom: 0;
+    vertical-align: middle;
+  }
+}
+
+.chooser-radio-container {
+  display: flex;
+  align-items: baseline;
+  label input {
+    margin-right: 0.5em;
+  }
+  label + label {
+    margin-left: 1em;
+  }
+}

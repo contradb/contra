@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -8,6 +9,14 @@ const nextConfig: NextConfig = {
   // instead; adopting it is a separate project.
   cacheComponents: false,
   poweredByHeader: false,
+  // The Rails app's yarn.lock in the parent directory is not ours.
+  turbopack: { root: path.resolve(__dirname) },
+  sassOptions: {
+    loadPaths: ["node_modules"],
+    // Bootstrap 3's Sass predates the module system.
+    quietDeps: true,
+    silenceDeprecations: ["import", "global-builtin", "color-functions", "slash-div"],
+  },
 };
 
 export default nextConfig;

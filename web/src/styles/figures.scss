@@ -1,0 +1,31 @@
+// Place all the styles related to the Figures controller here.
+// They will automatically be included in application.css.
+// You can use Sass (SCSS) here: http://sass-lang.com/
+
+
+.figures-show-content {
+  margin-left: 15px;
+  margin-right: 15px;
+}
+
+.figure-nobullets ul {
+  list-style: none;
+  padding-left: 0px;
+}
+
+.figure-table-striping {
+  background-color: #f9f9f9;    /* try to match bootstrap */
+}
+
+.figures-link-cloud {
+  text-align: justify;
+
+  a {
+    margin-right: 10px;
+  }
+
+  h2 {
+    display: inline;
+    white-space: nowrap;
+  }
+}
