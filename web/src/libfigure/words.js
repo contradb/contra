@@ -2,11 +2,12 @@ import {
   longestFirstSortFn,
   PUNCTUATION_CHARSET_STRING,
   regExpEscape,
-} from "./util"
-import { dancers } from "./chooser"
-import { moves } from "./define-figure"
+} from "./util.js"
+import { dancers } from "./chooser.js"
+import { moves } from "./define-figure.js"
+import { throw_up } from "./util.js"
 
-function Words(arr) {
+export function Words(arr) {
   this.arr = arr
 }
 

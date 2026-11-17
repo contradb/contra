@@ -7,10 +7,13 @@
 // language construct for defining dance moves
 // and related support functions for dealing with figures
 
-import { libfigureObjectCopy, throw_up } from "./util"
+import { libfigureObjectCopy, throw_up } from "./util.js"
+import { FLATTEN_FORMAT_HTML, FLATTEN_FORMAT_SAFE_TEXT, FLATTEN_FORMAT_UNSAFE_TEXT, Words, lingoLineWords, words } from "./words.js"
+import { formalParamIsDancers } from "./param.js"
+import { PUNCTUATION_CHARSET_STRING, longestFirstSortFn, parseHeyLength, regExpEscape, textInDialect } from "./util.js"
 
 // always freshly allocated
-function newFigure(optional_progression) {
+export function newFigure(optional_progression) {
   var m = { move: "stand still", parameter_values: [8] }
   if (optional_progression) {
     m.progression = 1
@@ -18,14 +21,14 @@ function newFigure(optional_progression) {
   return m
 }
 
-function figureBeats(f) {
+export function figureBeats(f) {
   var defaultBeats = 8
   if (!f.move) return defaultBeats
   var idx = find_parameter_index_by_name("beats", parameters(f.move))
   return idx < 0 ? defaultBeats : f.parameter_values[idx]
 }
 
-function sumBeats(figures, optional_limit) {
+export function sumBeats(figures, optional_limit) {
   var acc = 0
   var n = Number.isInteger(optional_limit) ? optional_limit : figures.length
   for (var i = 0; i < n; i++) {
@@ -38,11 +41,11 @@ export const figureToHtml = (f, dialect) => {
   return figureFlatten(f, dialect, FLATTEN_FORMAT_HTML)
 }
 
-function figureToUnsafeText(f, dialect) {
+export function figureToUnsafeText(f, dialect) {
   return figureFlatten(f, dialect, FLATTEN_FORMAT_UNSAFE_TEXT)
 }
 
-function figureToSafeText(f, dialect) {
+export function figureToSafeText(f, dialect) {
   return figureFlatten(f, dialect, FLATTEN_FORMAT_SAFE_TEXT)
 }
 
@@ -106,11 +109,11 @@ function find_parameter_index_by_name(name, parameters) {
 
 // ================
 
-function parameter_strings(move, parameter_values, dialect) {
+export function parameter_strings(move, parameter_values, dialect) {
   return parameter_strings_or_words(move, parameter_values, dialect, false)
 }
 
-function parameter_words(move, parameter_values, dialect) {
+export function parameter_words(move, parameter_values, dialect) {
   return parameter_strings_or_words(move, parameter_values, dialect, true)
 }
 
@@ -145,7 +148,7 @@ function parameterSubstitution(formal_parameter, actual_parameter, dialect) {
 }
 
 // called when we do know the parameter is a dancer
-function dancerSubstitution(dancer_term, dialect) {
+export function dancerSubstitution(dancer_term, dialect) {
   return dialect.dancers[dancer_term] || dancer_term
 }
 
@@ -173,12 +176,12 @@ function heyLengthSubstitution(hey_length, dialect) {
 
 var moveSubstitutionPercentSRegexp = / *%S */g
 
-function moveSubstitution(move_term, dialect) {
+export function moveSubstitution(move_term, dialect) {
   var sub = moveSubstitutionWithEscape(move_term, dialect)
   return sub.replace(moveSubstitutionPercentSRegexp, " ").trim()
 }
 
-function moveSubstitutionWithEscape(move_term, dialect) {
+export function moveSubstitutionWithEscape(move_term, dialect) {
   return dialect.moves[move_term] || move_term
 }
 
@@ -193,7 +196,7 @@ function moveSubstitutionWithEscape(move_term, dialect) {
 // Oh hey, the word 'form' and the word 'a' are both entered by the
 // user, and so are optional.
 // Check the specs for lots of examples.
-function moveSubstitutionWithoutForm(
+export function moveSubstitutionWithoutForm(
   move_term,
   dialect,
   add_article,
@@ -233,7 +236,7 @@ export const defineRelatedMove2Way = (from, to) => {
   defineRelatedMove1Way(to, from)
 }
 
-function relatedMoves(move) {
+export function relatedMoves(move) {
   return _relatedMoves[move] || []
 }
 
@@ -299,13 +302,13 @@ function move(figure) {
   return figure.move
 }
 
-function alias(figure) {
+export function alias(figure) {
   var fn = moveProp(figure.move, "alias", move)
   return fn(figure)
 }
 
 // does not include itself
-function aliases(move) {
+export function aliases(move) {
   // loop through defined_events, returning all keys where value.name == move
   var acc = []
   Object.keys(defined_events).forEach(function(key) {
@@ -334,7 +337,7 @@ export const moves = () => {
   return Object.keys(defined_events)
 }
 
-function moveTermsAndSubstitutions(dialect) {
+export function moveTermsAndSubstitutions(dialect) {
   if (!dialect) {
     throw_up("must specify dialect to moveTermsAndSubstitutions")
   }
@@ -555,7 +558,7 @@ function goodBeatsWithContext(figures, index) {
   }
 }
 
-function goodBeats(figure) {
+export function goodBeats(figure) {
   var fn = moveProp(figure.move, "goodBeats", defaultGoodBeats)
   return fn(figure)
 }

@@ -5,8 +5,8 @@
 // /_/   \_\_|     |_| |_____|_| \_\    |_|   |___\____|\___/|_| \_\_____(_)/ |___/
 //                                                                        |__/
 
-import { moves, parameters, defineRelatedMove2Way } from "./define-figure"
-import { param } from "./param"
+import { moves, parameters, defineRelatedMove2Way } from "./define-figure.js"
+import { param } from "./param.js"
 
 // all moves with a balance are related to the move 'balance'
 moves().forEach(function(move) {

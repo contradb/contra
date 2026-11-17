@@ -10,8 +10,13 @@
 // figures have a subject telling who's acted on by the figure.
 //
 
-import { throw_up } from "./util"
-import { chooser } from "./chooser"
+import { throw_up } from "./util.js"
+import { chooser } from "./chooser.js"
+import { degreesToPlaces, degreesToRotations, moveCaresAboutPlaces, moveCaresAboutRotations } from "./move.js"
+import { dancerMenuForChooser } from "./chooser.js"
+import { lingoLineWords } from "./words.js"
+import { dancerSubstitution, stringInDialect } from "./define-figure.js"
+import { parseHeyLength } from "./util.js"
 
 const __params = {}
 
@@ -190,13 +195,13 @@ var stringParamClock = makeTurnStringParam(
   "____"
 )
 var stringParamLeftRight = makeTurnStringParam("left", "right", "*", "____")
-var stringParamShoulders = makeTurnStringParam(
+export var stringParamShoulders = makeTurnStringParam(
   "right shoulders",
   "left shoulders",
   "* shoulders",
   "____"
 )
-var stringParamShouldersTerse = makeTurnStringParam(
+export var stringParamShouldersTerse = makeTurnStringParam(
   "rights",
   "lefts",
   "* shoulders",
@@ -208,7 +213,7 @@ var stringParamHandStarHand = makeTurnStringParam(
   "* hand",
   "____"
 )
-var stringParamHand = makeTurnStringParam("right", "left", "*", "____")
+export var stringParamHand = makeTurnStringParam("right", "left", "*", "____")
 
 // spin = clockwise | ccw | undefined
 defineParam("spin", {
@@ -453,7 +458,7 @@ defineParam("lead_dancer_l1", {
   ui: "chooser_dancer",
 })
 
-function formalParamIsDancers(param) {
+export function formalParamIsDancers(param) {
   // harder to maintain implementation:
   // return ['who', 'who2', 'whom', 'lead'].indexOf(param.name) >= 0;
   return !!dancerMenuForChooser(param.ui)

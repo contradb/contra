@@ -1,3 +1,8 @@
+import { peek } from "./words.js"
+import { moves, parameters } from "./define-figure.js"
+import { chooser, dancerMenuForChooser, dancers } from "./chooser.js"
+import { formalParamIsDancers } from "./param.js"
+
 export const PUNCTUATION_CHARSET_STRING =
   "[\u2000-\u206F\u2E00-\u2E7F'!\"#$%&()*+,/:;<=>?@\\[\\]^_`{|}~\\.-]"
 
@@ -11,7 +16,7 @@ export const throw_up = str => {
 }
 
 // a little weird that this takes a Words now, not a string
-function indefiniteArticleFor(w) {
+export function indefiniteArticleFor(w) {
   var str = peek(w)
   return /[aeiou]/.test(str) ? "an" : "a"
 }
@@ -41,11 +46,11 @@ export const testDialect = {
 
 // ________________________________________________________________
 
-function dialectIsOneToOne(dialect) {
+export function dialectIsOneToOne(dialect) {
   return isEmpty(dialectOverloadedSubstitutions(dialect))
 }
 
-function dialectOverloadedSubstitutions(dialect) {
+export function dialectOverloadedSubstitutions(dialect) {
   var substitutions = {}
   var remember_as_itself = function(x) {
     substitutions[x] = (substitutions[x] || []).concat([x])
@@ -81,7 +86,7 @@ export const longestFirstSortFn = function(a, b) {
 
 // ________________________________________________________________
 
-function dialectForFigures(dialect, figures) {
+export function dialectForFigures(dialect, figures) {
   var new_dialect = copyDialect(dialect)
   if (figuresUseDancers(figures, "3rd neighbors")) {
     new_dialect.dancers["neighbors"] = "1st neighbors"
@@ -93,7 +98,7 @@ function dialectForFigures(dialect, figures) {
   return new_dialect
 }
 
-function copyDialect(dialect) {
+export function copyDialect(dialect) {
   return {
     dancers: libfigureObjectCopy(dialect.dancers),
     moves: libfigureObjectCopy(dialect.moves),
@@ -101,7 +106,7 @@ function copyDialect(dialect) {
   }
 }
 
-function textInDialect(dialect) {
+export function textInDialect(dialect) {
   // see also ruby-side implementation
   return !!dialect.text_in_dialect
 }
@@ -115,7 +120,7 @@ export const libfigureObjectCopy = hash => {
   return o
 }
 
-function libfigureUniq(array) {
+export function libfigureUniq(array) {
   // suboptimal O(n^2)
   var output = []
   for (var i = 0; i < array.length; i++) {
@@ -157,7 +162,7 @@ function figuresUseDancers(figures, dancers_term) {
 }
 
 // unpacks a hey length into a pair, [dancer, meeting_count] or ['full', meeting_count]
-function parseHeyLength(hey_length) {
+export function parseHeyLength(hey_length) {
   if (hey_length === "full" || hey_length === "between half and full") {
     return [hey_length, 2]
   } else if (hey_length === "half" || hey_length === "less than half") {
@@ -175,16 +180,16 @@ function parseHeyLength(hey_length) {
   throw_up("unparseable hey length - " + hey_length)
 }
 
-function heyLengthMeetTimes(hey_length) {
+export function heyLengthMeetTimes(hey_length) {
   return parseHeyLength(hey_length)[1]
 }
 
-function dancerIsPair(dancer) {
+export function dancerIsPair(dancer) {
   return dancerMenuForChooser(chooser("chooser_pair")).indexOf(dancer) >= 0
 }
 
 // see also the similar ruby-side function slugify_move
-function slugifyTerm(term) {
+export function slugifyTerm(term) {
   return term
     .toLowerCase()
     .replace(/&/g, "and")

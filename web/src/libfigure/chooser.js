@@ -1,3 +1,5 @@
+import { libfigureUniq, throw_up } from "./util.js"
+
 //        ____ _   _  ___   ___  ____  _____ ____
 //       / ___| | | |/ _ \ / _ \/ ___|| ____|  _ \
 //      | |   | |_| | | | | | | \___ \|  _| | |_) |
@@ -176,7 +178,7 @@ defineDancerChooser(
 )
 
 // nb: this hash is also accessed from ruby.
-var dancersCategoryHash = {
+export var dancersCategoryHash = {
   // '1st shadows': 'shadows', // not sure if this needs to be included or not - for now: no
   "2nd shadows": "shadows",
   "prev neighbors": "neighbors",

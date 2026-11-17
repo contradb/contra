@@ -14,6 +14,11 @@ import {
   goodBeatsMinMaxFn,
   goodBeatsMinFn,
 } from "./define-figure.js"
+import { moveSubstitution, moveSubstitutionWithEscape, moveSubstitutionWithoutForm, parameter_strings, parameter_words } from "./define-figure.js"
+import { comma, words } from "./words.js"
+import { invertPair } from "./dance.js"
+import { stringParamHand, stringParamShoulders, stringParamShouldersTerse } from "./param.js"
+import { dancerIsPair, heyLengthMeetTimes, indefiniteArticleFor, parseHeyLength, throw_up } from "./util.js"
 
 ////////////////////////////////////////////////
 // ALLEMANDE                                  //
