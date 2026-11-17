@@ -5,6 +5,17 @@
 import MarkdownIt from "markdown-it";
 import sanitizeHtml from "sanitize-html";
 
+/**
+ * One of markdown-it's own rules, so that a replacement can defer to it.
+ * markdown-it doesn't hand these out by name, hence the look inside.
+ */
+function ruleNamed<Rule>(ruler: { getRules(chain: string): Rule[] }, name: string): Rule {
+  const rules = (ruler as unknown as { __rules__: { name: string; fn: Rule }[] }).__rules__;
+  const rule = rules?.find((candidate) => candidate.name === name);
+  if (!rule) throw new Error(`markdown-it has no rule named ${name}`);
+  return rule.fn;
+}
+
 // The Rails app rendered markdown with Redcarpet, which predates the
 // CommonMark standard that markdown-it follows. Years of dance notes were
 // written against Redcarpet's behaviour, so where the two disagree on text
@@ -15,7 +26,7 @@ function engine(options: { html: boolean; links: boolean }) {
 
   // "1)" doesn't start a list, only "1." does; and a list needs a blank line
   // before it, so "notes:\n* like this" stays one paragraph.
-  const listRule = md.block.ruler.getRules("").find((rule) => rule.name === "list")!;
+  const listRule = ruleNamed(md.block.ruler, "list");
   md.block.ruler.at(
     "list",
     (state, startLine, endLine, silent) => {
@@ -33,7 +44,7 @@ function engine(options: { html: boolean; links: boolean }) {
   );
 
   // A backslash at the end of a line is just a backslash.
-  const escapeRule = md.inline.ruler.getRules("").find((rule) => rule.name === "escape")!;
+  const escapeRule = ruleNamed(md.inline.ruler, "escape");
   md.inline.ruler.at("escape", (state, silent) => {
     if (state.src.charCodeAt(state.pos + 1) === 0x0a) return false;
     return escapeRule(state, silent);
