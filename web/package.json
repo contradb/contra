@@ -11,16 +11,24 @@
     "parity": "vitest run --config vitest.parity.config.mts"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "bootstrap-sass": "^3.4.3",
+    "drizzle-orm": "^0.45.4",
+    "iron-session": "^9.1.0",
     "next": "16.4.6",
+    "pg": "^8.23.1",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "sass": "^1.108.2",
     "typescript": "^5",
     "vitest": "^5.1.0"
   }
