@@ -160,7 +160,7 @@ export const dancerMenuLabel = function(dancer_term, dialect) {
   }
 }
 
-function heyLengthSubstitution(hey_length, dialect) {
+export function heyLengthSubstitution(hey_length, dialect) {
   var hey_arr = parseHeyLength(hey_length)
   var hey0 = hey_arr[0]
   if (hey0 === "full" || hey0 === "half") {
@@ -546,7 +546,7 @@ function dialectRegExp(dialect) {
 
 ////
 
-function goodBeatsWithContext(figures, index) {
+export function goodBeatsWithContext(figures, index) {
   var figure = figures[index]
   if (
     0 !==
@@ -584,3 +584,32 @@ export const goodBeatsEqualFn = beats => {
 }
 
 export const defaultGoodBeats = goodBeatsEqualFn(8)
+
+// ________________________________________________________________
+// What the editor does when the user changes a figure.
+
+// The user changed one of the figure's parameters. Some moves react by
+// changing other parameters, or by becoming a different alias.
+export function userChangedParameter(figure, index) {
+  var fig_def = defined_events[figure.move]
+  if (!fig_def || !fig_def.props) {
+    return
+  }
+  if (fig_def.props.change) {
+    fig_def.props.change(figure, index)
+  }
+  if (fig_def.props.alias) {
+    figure.alias = fig_def.props.alias(figure)
+  }
+}
+
+// The user picked a move (maybe an alias) from the menu: the figure takes
+// on that move's default parameters.
+export function userChangedMove(figure) {
+  figure.move = deAliasMove(figure.alias)
+  var params = parameters(figure.alias)
+  figure.parameter_values = []
+  for (var i = 0; i < params.length; i++) {
+    figure.parameter_values[i] = params[i].value
+  }
+}

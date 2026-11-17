@@ -110,3 +110,17 @@ export function isAlias(move: string): boolean;
 export function alias(figure: Figure): string;
 export function aliases(move: string): string[];
 export function aliasFilter(moveAlias: string): FigureFilter;
+
+export function heyLengthSubstitution(heyLength: string, dialect: Dialect): string;
+export const heyLengthMenu: string[];
+/** Do the beats of figures[index] add up, given where it falls in the dance? */
+export function goodBeatsWithContext(figures: Figure[], index: number): boolean;
+export function degreesToRotations(degrees: number): string;
+export function degreesToPlaces(degrees: number): string;
+export function libfigureObjectCopy<T extends object>(object: T): T;
+/** The editor's figure: a figure plus the alias (e.g. "see saw") the menu shows for it. */
+export type EditorFigure = Figure & { alias?: string };
+/** Call after the user changes a parameter: some moves adjust other parameters in response. */
+export function userChangedParameter(figure: EditorFigure, index: number): void;
+/** Call after setting figure.alias from the move menu: resets the move and parameters. */
+export function userChangedMove(figure: EditorFigure): void;
