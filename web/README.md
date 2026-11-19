@@ -20,6 +20,13 @@ cp .env.example .env.local   # then edit; the comments say what each setting is
 npm run dev -- --port 3001   # Rails keeps port 3000
 ```
 
+If `npm run dev` dies with `Cannot find module 'node:events'`, you're on an
+old Node (the Rails app's `.nvmrc` in the parent directory asks for 14, and
+direnv's `use node` applies it in here too). Check with `node --version`, then
+`nvm use` in this directory, or put a `web/.envrc` with `source_up` and
+`use node` in it and run `direnv allow` there, so that `web/.nvmrc` wins.
+`npm install` refuses to run on a Node that is too old.
+
 `DATABASE_URL` is the same database Rails uses (percent-encode the password:
 `+` is `%2B`). The server refuses to start if a required setting is missing.
 Development needs only `DATABASE_URL` and `SESSION_SECRET`; production needs
