@@ -55,6 +55,7 @@ end
 group :test do
   gem 'capybara'
   gem 'capybara-selenium'
+  gem 'simplecov', '~> 0.21.2', require: false
 end
 
 # Babel JS cross-compiler http://nandovieira.com/using-es2015-with-asset-pipeline-on-ruby-on-rails
