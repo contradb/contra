@@ -127,7 +127,6 @@ Rails via `lib/jslibfigure.rb`, which strips imports and evaluates the files in
 | `lib/jslibfigure.rb` | Ruby ↔ libfigure bridge via MiniRacer |
 | `lib/dialect_reverser.rb` | user dialect → canonical text |
 | `lib/email_vault.rb` | credential lookup with dev/test fallback |
-| `app/datatables/dance_datatable.rb` | legacy AJAX table for `/old-search` |
 | `doc/search.md` | search operator semantics |
 
 Key relationships:
@@ -176,7 +175,6 @@ create their own data (including the id-1 choreographer when needed).
 | Controllers | `spec/controllers` |
 | End-to-end / Capybara | `spec/features` |
 | Request/routing/views | `spec/requests`, `spec/routing`, `spec/views` |
-| Search table | `spec/datatables` |
 | JS/TS (Jest) | `spec/javascript` |
 
 - Feature specs tagged `js: true` drive headless Chrome via Selenium
@@ -184,9 +182,8 @@ create their own data (including the id-1 choreographer when needed).
   image does not include them. Run those in CI or on a host with Chrome.
 - `spec/features/smoke_spec.rb` is the fast critical-path suite, tagged
   `:smoke`. Keep it small and non-JS.
-- `flaky.txt` lists known-flaky search/browser examples. Do not add new
-  `with_retries` (used only by `spec/features/welcome/index_spec.rb`); prefer
-  explicit Capybara waits and fix the underlying race.
+- `flaky.txt` lists known-flaky search/browser examples. Prefer explicit
+  Capybara waits and fix the underlying race rather than adding retries.
 - CI (`.github/workflows/test.yml`) runs `yarn test` and the full RSpec suite
   with `COVERAGE=true`.
 
