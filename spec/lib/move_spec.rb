@@ -4,7 +4,23 @@ require 'rails_helper'
 RSpec.describe Move do
   let (:dialect) { JSLibFigure.default_dialect }
 
-  pending 'tests for coappearing_mdtab'
+  describe '.coappearing_mdtab' do
+    it 'finds the other moves in dances that contain the move' do
+      dance = FactoryGirl.build(:box_the_gnat_contra)
+      expected = {
+        'allemande' => Set.new([dance]),
+        'box the gnat' => Set.new([dance]),
+        'chain' => Set.new([dance]),
+        'right left through' => Set.new([dance]),
+        'swat the flea' => Set.new([dance])
+      }
+      expect(Move.coappearing_mdtab([dance], 'swing', dialect)).to eq(expected)
+    end
+
+    it 'is empty when no dance contains the move' do
+      expect(Move.coappearing_mdtab([FactoryGirl.build(:dance_with_zero_figures)], 'swing', dialect)).to eq({})
+    end
+  end
 
   describe ".mdtab" do
     it 'returns a hash' do
