@@ -8,6 +8,7 @@ storage
 tmp
 log
 vendor/bundle
+coverage
 terraform
 spec
 smoke-tests

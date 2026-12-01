@@ -194,6 +194,21 @@ bin/rspec
 
 will run lots of ruby tests.
 
+The critical-path smoke checks are tagged, so you can run just those quickly:
+
+```
+bin/rspec --tag smoke
+```
+
+To measure coverage locally:
+
+```
+COVERAGE=true bin/rspec spec
+```
+
+and open `coverage/index.html`. CI sets `COVERAGE=true` and enforces the
+minimum configured in `spec/spec_helper.rb`.
+
 ```
 yarn test
 ```
