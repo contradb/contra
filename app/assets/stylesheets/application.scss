@@ -24,7 +24,6 @@
 
 @import "jquery-ui/autocomplete";
 @import "angucomplete-alt";
-@import "dataTables/bootstrap/3/jquery.dataTables.bootstrap";
 
 ///////////////// SCSS GLOBALS (unsuccessfully*) REFERENCED IN OTHER FILES (*as of rails 5.2)
 $contra-bg: #faf7e0;
@@ -58,7 +57,7 @@ body {
   color: $contra-fg;
 }
 
-#dances-table, #dances-table-vue, .dances-table-react {
+#dances-table-vue, .dances-table-react {
   background-color: white;
 }
 
