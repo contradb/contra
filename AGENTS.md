@@ -210,6 +210,48 @@ docker compose run --rm --no-deps --user root \
 (On PowerShell, use `${PWD}` instead of `$PWD`.) Rebuild the image first if app
 code changed, or mount `app/` as well.
 
+### Long Docker commands: stream, don't poll
+
+A build or `bundle install` can run for minutes. Start it in the background (the
+shell returns at once with an output-file path and notifies on completion), read
+that file while it runs, and give foreground commands a long timeout. Do not
+loop on `docker ps` / `docker images` to detect completion.
+
+Three things make Docker look silent, and all three are avoidable:
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| no output until the command exits | `\| Select-Object -Last N` or `\| tail -n N` buffers the whole stream | drop the filter, or redirect to a file and read it |
+| `bash -c 'echo "step 1"; ...'` prints `step` | single quotes are not preserved through PowerShell to `docker` | double-quote and escape `$` (``"for i in 1 2 3; do echo `$i; done"``), or bind-mount a script (`-v "${PWD}/x.sh:/x.sh"`, `sh /x.sh`) |
+| a build prints nothing for minutes | BuildKit output for a cache-missing step, or `-q` | `docker build --progress=plain`; never `-q` while watching |
+
+Prefer `docker compose run --rm` over rebuilding an image per command, and keep
+`BUNDLE_PATH` on a named volume so reruns take seconds.
+
+### Docker Desktop will not start (Windows)
+
+`Error response from daemon: Docker Desktop is unable to start`, many stale
+`Docker Desktop` / `com.docker.backend` processes, `HTTP 503` on `_ping`, and
+`/run/guest-services/socketforwarder-receive-fds.sock: does not exist yet` in
+`%LOCALAPPDATA%\Docker\log\host\com.docker.backend.exe.log` mean a wedged stack,
+usually after the host disk filled (`ENOSPC` in
+`%LOCALAPPDATA%\Docker\log\host\electron-*.log`). Restarting the distro alone is
+not enough: the engine data disk (`docker_data.vhdx`) never re-attaches. Reset
+the WSL utility VM instead; this needs no logout:
+
+```powershell
+docker desktop stop
+wsl --shutdown      # stops other distros too; they restart on next use
+Start-Process "$env:LOCALAPPDATA\Programs\DockerDesktop\Docker Desktop.exe"
+```
+
+The app lives at `%LOCALAPPDATA%\Programs\DockerDesktop\Docker Desktop.exe`, not
+under `C:\Program Files`. Confirm recovery with `docker ps -a` and a
+`rspec --tag smoke` run, not just `docker info` (it answers before the engine is
+ready). `docker_data.vhdx` grows dynamically (~18 GB once this repo's images and
+build cache are present), and this daemon is often shared with other projects,
+so prune only what you created.
+
 ## Conventions
 
 - Match the surrounding style; this is a long-lived Rails 5.2 app, not a greenfield.
