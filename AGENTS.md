@@ -17,17 +17,17 @@ Read these first when relevant:
 | --- | --- |
 | Ruby | 2.7.8 (`.ruby-version`, `.tool-versions`) |
 | Rails | 5.2.4.4 |
-| Node | 14.15.3 (`.nvmrc`) |
+| Node | 26.14.0 (`.nvmrc`) |
 | Yarn | 1.22.x |
-| Webpacker | 4.3.0 |
+| Build | esbuild 0.28 + dart-sass 1.108 (`yarn build`) |
 | PostgreSQL | 12 in Docker, 11.6 in CI |
-| React | 16 + TypeScript 3.7 |
-| Bootstrap/jQuery/Angular | legacy asset-pipeline pages |
+| React | 19.3 + TanStack Table 9 + TypeScript 7 |
+| Bootstrap/jQuery/Angular | legacy esbuild bundle |
 
-**Do not bump Ruby, Node, Rails, or Webpacker casually.** Ruby 2.7 needs the
-bullseye-era toolchain (`pg 0.18`, `mini_racer`/`libv8`), and webpack 4 fails on
-Node 17+ (removed `md4`). Update dependencies as a deliberate project, with the
-full suite (including browser specs) as the safety net.
+**Do not bump Ruby, Node, Rails, or the bundler casually.** Ruby 2.7 needs the
+bullseye-era toolchain (`pg 0.18`, `mini_racer`/`libv8`), and the esbuild/@swc
+native binaries are tied to the Node major. Update dependencies as a deliberate
+project, with the full suite (including browser specs) as the safety net.
 
 ## Running it
 
@@ -54,35 +54,39 @@ Use Docker/WSL2 or Linux/macOS.
 
 ### Native / CI-style
 
-Install Ruby 2.7.8, Node 14.15.3, Yarn, PostgreSQL 12, and build tools
+Install Ruby 2.7.8, Node 26.14.0, Yarn, PostgreSQL 12, and build tools
 (`gcc`, `g++`, `make`, `libpq-dev`, OpenSSL 1.1-era headers). Then:
 
 ```bash
 bundle install
 yarn install --check-files
+yarn build                        # esbuild bundles + application.css
 export CONTRADB_DATABASE_HOST=localhost   # when Postgres is reached over TCP
 bin/rails db:create db:schema:load db:seed
 bin/rails s
-# optional, separate terminal:
-bin/webpack-dev-server
+# optional, separate terminals while editing JS/CSS:
+yarn watch:js
+yarn watch:css
 ```
 
-Without the dev server, Webpacker compiles the pack on demand. Production
-precompiles assets; development does not.
+Sprockets serves `app/assets/builds`; nothing is compiled on demand, so run
+`yarn build` after checking out and after editing `app/javascript/` or the
+stylesheets. Production precompiles assets from the same directory.
 
 ## Commands
 
 ```bash
 bin/rails s                       # :3000
 bin/rails console
-bin/webpack-dev-server            # :3035, optional
-bin/rake libfigure:compile        # after editing app/javascript/libfigure/*
+yarn build                        # esbuild: legacy.js + search_page.js, dart-sass: application.css
+yarn watch:js                     # esbuild --watch, separate terminal, optional
+yarn watch:css                    # dart-sass --watch, separate terminal, optional
+yarn typecheck                    # tsc --noEmit
 bin/rspec                         # Ruby suite
 bin/rspec spec/models/dance_spec.rb:12
 bin/rspec --tag smoke             # critical paths only
 yarn test                         # Jest (jsdom, no browser)
 yarn test spec/javascript/use-filter.spec.ts
-yarn eslint app/javascript/dance-table.tsx
 COVERAGE=true bin/rspec spec      # full suite only; writes coverage/index.html
 ```
 
@@ -91,12 +95,13 @@ for a subset of specs.
 
 ## Two JavaScript worlds
 
-1. **Modern React/TypeScript** — `app/javascript/`, built by Webpacker. There is
-   exactly one pack: `app/javascript/packs/search_page.tsx`. It mounts
-   `AdvancedSearch` into `#root` on the search page. Hooks and components live
-   next to it.
-2. **Legacy jQuery/Angular pages** — `app/assets/javascripts/`, served by
-   Sprockets for the dance editor/view, programs, dialects, etc.
+1. **Modern React/TypeScript** — `app/javascript/`, built by esbuild from
+   `app/javascript/entrypoints/search_page.tsx`. It mounts `AdvancedSearch` into
+   `#root` on the search page. Hooks and components live next to it.
+2. **Legacy jQuery/Angular pages** — `app/assets/javascripts/`, bundled by
+   esbuild from `app/javascript/entrypoints/legacy.js` (jQuery globals, jQuery
+   plugins, AngularJS, libfigure globals, then the page controllers). Sprockets
+   no longer concatenates these files and only serves the bundle.
 
 ### libfigure is shared with Ruby
 
@@ -106,9 +111,12 @@ Rails via `lib/jslibfigure.rb`, which strips imports and evaluates the files in
 `mini_racer`.
 
 - Edit `app/javascript/libfigure/*.js`.
-- Run `bin/rake libfigure:compile` to regenerate
+- There is no generated copy any more: the legacy entrypoint imports the ESM
+  files directly, and the deleted `libfigure:compile` rake task used to produce
   `app/assets/javascripts/libfigure/*.es6` for Sprockets.
-- **Never edit the generated `.es6` files directly.**
+- Keep the imports one line and the exports `export function`/`export const`:
+  `JSLibFigure.strip_import_and_export` is two regexes, and `spec/lib/jslibfigure_spec.rb`
+  is what proves the mini_racer path still evaluates.
 
 ## Code map
 
@@ -184,8 +192,8 @@ create their own data (including the id-1 choreographer when needed).
   `:smoke`. Keep it small and non-JS.
 - `flaky.txt` lists known-flaky search/browser examples. Prefer explicit
   Capybara waits and fix the underlying race rather than adding retries.
-- CI (`.github/workflows/test.yml`) runs `yarn test` and the full RSpec suite
-  with `COVERAGE=true`.
+- CI (`.github/workflows/test.yml`) runs `yarn test`, `yarn build`, and the full
+  RSpec suite with `COVERAGE=true`.
 
 ### Running Ruby tests in Docker
 
@@ -201,8 +209,11 @@ docker compose run --rm --no-deps --user root \
 docker compose run --rm --no-deps --user root \
   -v "$PWD/spec:/app/spec" \
   --entrypoint /bin/bash web \
-  -lc "cd /app && RAILS_ENV=test NODE_ENV=test bin/webpack >/dev/null && PGUSER=contra RAILS_ENV=test bundle exec rspec spec"
+  -lc "cd /app && PGUSER=contra RAILS_ENV=test bundle exec rspec spec"
 ```
+
+The image already contains `app/assets/builds` from its `yarn build`, so the
+test pack compile step is gone; if you mount `app/`, run `yarn build` first.
 
 (On PowerShell, use `${PWD}` instead of `$PWD`.) Rebuild the image first if app
 code changed, or mount `app/` as well.
@@ -255,8 +266,11 @@ so prune only what you created.
 - Commit messages are short and lowercase (e.g. `fix probable bug in search ...`).
 - Ruby: `FactoryGirl` in specs; `Arel.sql` for `lower(...)` ordering; enums with
   `_prefix` where present.
-- JS/TS: Prettier is configured for **no semicolons** and `trailingComma: es5`;
-  TypeScript is strict; React function components/hooks live in `app/javascript`.
+- JS/TS: Prettier 3 is a devDependency (`yarn prettier`), configured for **no
+  semicolons** and `trailingComma: es5`; TypeScript 7 is strict; React function
+  components/hooks live in `app/javascript`. There is no lint step: ESLint and
+  `eslint-loader` were webpack-only and went with it, and the table is TanStack
+  Table 9.
 - Prefer model/request/controller specs for logic. Add JS tests for hooks and
   pure components. Reserve `js: true` for behavior that truly needs a browser.
 - New search behavior needs a `filter_dances` spec and a `doc/search.md` update.
@@ -277,9 +291,8 @@ so prune only what you created.
   secret is not functional by default; production resets are manual.
 - **Dev is strict:** `action_on_unpermitted_parameters = :raise`. Strong
   parameters must be updated when adding form fields.
-- **Generated files:** `public/packs`, `public/packs-test`, `public/assets`,
-  `coverage/`, `spec/examples.txt`, and `log/` are generated/ignored. The
-  `libfigure/*.es6` files are generated too.
+- **Generated files:** `app/assets/builds` (`yarn build`), `public/assets`,
+  `coverage/`, `spec/examples.txt`, and `log/` are generated/ignored.
 - **Docker image excludes** `spec/`, `terraform/`, `smoke-tests/`, `mockup/`,
   and `config/master.key`.
 - **Test DB:** do not run `db:seed` against it; tests create their own rows.
@@ -287,11 +300,15 @@ so prune only what you created.
   associations, seeds, or destruction callbacks.
 - **API CSRF:** `Api::V1::DancesController` skips CSRF intentionally.
 - **Node tooling:** use `yarn install --check-files` for the lockfile and
-  `bin/webpack` to compile. `rails webpacker:compile` shells out through Yarn and
-  is brittle in bind-mounted setups where `node_modules` is hidden.
-- **Two test pack dirs:** test Webpacker output is `public/packs-test`, separate
-  from development `public/packs`. Feature specs that render the search page
-  need `RAILS_ENV=test bin/webpack` once.
+  `yarn build` to compile. Sprockets only serves `app/assets/builds`, so pages
+  need `yarn build` to have run (the Docker image and CI both do it). There is
+  no dev server; `yarn watch:js`/`yarn watch:css` replace it with a browser
+  refresh.
+- **Sprockets still serves assets:** `app/assets/builds` is prepended to
+  `config.assets.paths` so the built `application.css` wins over its
+  `app/assets/stylesheets/application.scss` source. Do not link the
+  stylesheets directory from `app/assets/config/manifest.js` or Sprockets will
+  try (and fail) to compile the dart-sass source.
 - **Deployment helper:** `bin/with-provisioned-env` sources `../../rails-env.sh`
   from outside the repo; it is for provisioned production hosts.
 
@@ -301,3 +318,5 @@ so prune only what you created.
 PostgreSQL; see `terraform/README.md` and `REDEPLOY.md`. Production expects
 `CONTRADB_DOMAIN`, a master key, and a Redis URL (Action Cable). Active Storage
 uses local disk (`storage/`). The production Puma config binds a Unix socket.
+`bin/rails assets:precompile` runs `yarn build` first (it used to be Webpacker's
+hook), so the deploy needs Node 26 and a writable `app/assets/builds`.

@@ -1,29 +1,29 @@
 /*
- * This is a manifest file that'll be compiled into application.css, which will include all the files
- * listed below.
+ * Dart Sass entry point for the app stylesheet. `yarn build:css` compiles this
+ * to app/assets/builds/application.css; Sprockets only serves the output (it no
+ * longer compiles Sass itself).
  *
- * Any CSS and SCSS file within this directory, lib/assets/stylesheets, vendor/assets/stylesheets,
- * or any plugin's vendor/assets/stylesheets directory can be referenced here using a relative path.
- *
- * You're free to add application-wide styles to this file and they'll appear at the bottom of the
- * compiled file so the styles you add here take precedence over styles defined in any styles
- * defined in the other CSS/SCSS files in this directory. It is generally better to create a new
- * file per style scope.
+ * The partials below are still @import-ed in one compilation because they rely
+ * on the $contra-* globals defined further down (a Rails 5.2-era workaround).
  */
 
+@use "sass:meta";
+
 ///////////////// LIBRARIES
-// "bootstrap-sprockets" must be imported before "bootstrap" and "bootstrap/variables"
-@import "bootstrap-sprockets";
-@import "bootstrap";
-@import "bootstrap-toggle";
+// Bootstrap 3 and the jQuery plugins come from npm now (they were Sprockets
+// gems before). bootstrap-sass (npm) is the SCSS port of Bootstrap 3; the npm
+// `bootstrap` package only ships LESS, so it is still required for Phase 4.
+$icon-font-path: "bootstrap/";
+@import "bootstrap-sass/assets/stylesheets/bootstrap";
+@include meta.load-css("bootstrap-toggle/css/bootstrap-toggle");
 
-// these three should be auto-included by jquery-ui/autocomplete ... but they're not. Not sure why. Need 'em
-@import "jquery-ui/core";
-@import "jquery-ui/menu";
-@import "jquery-ui/theme";
-
-@import "jquery-ui/autocomplete";
-@import "angucomplete-alt";
+// jquery-ui and the other jQuery plugins ship plain CSS only; meta.load-css
+// inlines it into this stylesheet so no node_modules paths leak to the browser.
+@include meta.load-css("jquery-ui/themes/base/core");
+@include meta.load-css("jquery-ui/themes/base/menu");
+@include meta.load-css("jquery-ui/themes/base/theme");
+@include meta.load-css("jquery-ui/themes/base/autocomplete");
+@include meta.load-css("angucomplete-alt/angucomplete-alt");
 
 ///////////////// SCSS GLOBALS (unsuccessfully*) REFERENCED IN OTHER FILES (*as of rails 5.2)
 $contra-bg: #faf7e0;

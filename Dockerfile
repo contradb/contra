@@ -1,22 +1,23 @@
 # Development-server image for ContraDB.
 #
-# The app is pinned to Ruby 2.7.8 (Rails 5.2) and Node 14.15.3 (Webpacker 4 /
-# webpack 4), so this image follows README.md and .tool-versions. Ruby 2.7.8
-# and the pinned pg 0.18 / mini_racer 0.2 gems need a Debian 11 (bullseye) era
-# toolchain, hence that base image.
+# The app is pinned to Ruby 2.7.8 and Node 26 LTS (esbuild), so this image
+# follows README.md and .tool-versions. Ruby 2.7.8 and the pinned pg 0.18 /
+# mini_racer 0.2 gems need a Debian 11 (bullseye) era toolchain, hence that
+# base image.
 FROM ruby:2.7.8-bullseye
 
 ENV LANG=C.UTF-8 \
     RAILS_ENV=development \
     NODE_ENV=development \
-    NODE_VERSION=14.15.3 \
+    NODE_VERSION=26.14.0 \
     YARN_VERSION=1.22.22 \
     BUNDLE_JOBS=4 \
     BUNDLE_RETRY=3 \
     CONTRADB_DATABASE_HOST=db
 
-# Node 14 + Yarn 1. webpack 4 (Webpacker 4) fails on Node 17+ because of the
-# removed md4 hash, which is why .nvmrc pins 14.15.3.
+# Node 26 LTS + Yarn 1. esbuild and @swc/core need a modern Node (>= 18); the
+# old 14.15.3 pin was for Webpacker 4, whose webpack build cannot run past
+# Node 16 anyway. .nvmrc and CI pin the same version.
 RUN curl -fsSLo /tmp/node.tar.xz "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz" \
  && tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 \
  && rm /tmp/node.tar.xz \
@@ -45,13 +46,13 @@ COPY . .
 RUN sed -i 's/\r$//' bin/*
 
 # Rails needs tmp/ (bootsnap cache, dev secret) and log/ to exist at boot.
-RUN mkdir -p tmp log storage public/packs \
+RUN mkdir -p tmp log storage \
  && yarn install --frozen-lockfile --check-files \
+ && yarn build \
  && yarn cache clean
 
-# Compile the Webpacker pack once; otherwise the first request would trigger a
-# slow on-demand webpack build inside the running container.
-RUN bin/webpack
+# `yarn build` above writes the two esbuild bundles and application.css into
+# app/assets/builds; there is no on-demand build at request time.
 
 RUN useradd --create-home --uid 1000 contra \
  && chown -R contra:contra /app

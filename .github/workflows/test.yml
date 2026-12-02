@@ -41,7 +41,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 14.15.3
+          node-version: 26.14.0
 
       - name: install yarn
         run: npm install --global yarn@1.22.22
@@ -61,6 +61,9 @@ jobs:
 
       - name: jest tests
         run: yarn test
+
+      - name: build javascript and css
+        run: yarn build
 
       - name: install postgres client
         run: |
