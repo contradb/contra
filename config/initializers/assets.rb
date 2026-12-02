@@ -4,24 +4,22 @@
 Rails.application.config.assets.version = '1.0'
 
 # esbuild writes the JavaScript bundles and dart-sass writes application.css
-# here (`yarn build`), and Sprockets only serves those outputs. The unshift
-# matters: app/assets/builds/application.css must win over the Sass source of
-# the same logical path, because Sprockets must not compile the Sass any more
-# (it is dart-sass now, and the source uses `@use`/`meta.load-css`).
+# here (`yarn build`). The unshift matters: app/assets/builds/application.css
+# must win over the Sass source of the same logical path.
 Rails.application.config.assets.paths.unshift Rails.root.join('app/assets/builds')
 
-# Add Yarn node_modules folder to the asset load path.
-Rails.application.config.assets.paths << Rails.root.join('node_modules')
+# The two families of url() in application.css (Bootstrap glyphicons and the
+# jQuery UI theme images) point at npm packages. Propshaft resolves each url()
+# relative to the stylesheet's logical path, so these two directories expose
+# `bootstrap/*` and `images/*` exactly as the stylesheet spells them; without
+# them the digests would be missing and the fonts/images would 404.
+Rails.application.config.assets.paths << Rails.root.join('node_modules/bootstrap-sass/assets/fonts')
+Rails.application.config.assets.paths << Rails.root.join('node_modules/jquery-ui/themes/base')
 
-# dart-sass writes plain relative url()s into the stylesheet (bootstrap fonts,
-# jQuery UI theme images). Rewrite them to digested asset URLs and precompile
-# the files they point at.
-require Rails.root.join('lib/bundle_asset_url_processor')
-Rails.application.config.assets.configure do |environment|
-  environment.register_postprocessor 'text/css', BundleAssetUrlProcessor
-end
-
-# Precompile additional assets.
-# application.js, application.css, and all non-JS/CSS in the app/assets
-# folder are already added.
-# Rails.application.config.assets.precompile += %w( admin.js admin.css )
+# The Sass and legacy page-controller sources are build inputs, not served
+# assets: dart-sass compiles app/assets/stylesheets/*.scss and esbuild bundles
+# app/assets/javascripts/*.js into app/assets/builds.
+Rails.application.config.assets.excluded_paths = [
+  Rails.root.join('app/assets/stylesheets'),
+  Rails.root.join('app/assets/javascripts'),
+]

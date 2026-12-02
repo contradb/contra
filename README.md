@@ -150,7 +150,7 @@ Edit the code in `app/javascript/libfigure`; the legacy bundle imports those fil
 
 ### Bundles
 
-`yarn build` runs esbuild twice (React search page, legacy jQuery/Angular entrypoint) and dart-sass once, writing to `app/assets/builds`. Sprockets serves that directory. `yarn watch:js` and `yarn watch:css` are the development loop; there is no Webpacker dev server any more. Run `yarn build` after checking out or before running feature specs.
+`yarn build` runs esbuild twice (React search page, legacy jQuery/Angular entrypoint) and dart-sass once, writing to `app/assets/builds`. Propshaft serves and digests that directory. `yarn watch:js` and `yarn watch:css` are the development loop; there is no Webpacker dev server any more. Run `yarn build` after checking out or before running feature specs.
 
 ## Docker
 

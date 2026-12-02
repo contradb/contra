@@ -12,9 +12,10 @@ gem 'pg'
 gem 'puma', '~> 6.6'
 gem 'sd_notify'
 
-# Sass for the stylesheet that dart-sass does not compile (i.e. nothing today;
-# kept for the Sprockets engine until Phase 5 removes Sprockets).
-gem 'sassc-rails'
+# esbuild and dart-sass write the bundles to app/assets/builds; Propshaft
+# serves and digests them. Sprockets and sassc-rails are gone with the old
+# asset pipeline.
+gem 'propshaft'
 
 gem 'mini_racer'   # 0.19+ ships libv8-node; the old mini_racer 0.2/libv8 6.7 pair cannot build on Ruby 3.x
 
@@ -57,10 +58,6 @@ group :test do
   gem 'capybara-selenium'
   gem 'simplecov', '~> 0.21.2', require: false
 end
-
-# Sprockets still serves the esbuild/dart-sass outputs from app/assets/builds.
-gem 'sprockets'
-gem 'sprockets-rails'
 
 gem 'devise'
 

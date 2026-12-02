@@ -19,7 +19,7 @@ Read these first when relevant:
 | Rails | 8.1.4.1 |
 | Node | 26.14.0 (`.nvmrc`) |
 | Yarn | 1.22.x |
-| Build | esbuild 0.28 + dart-sass 1.108 (`yarn build`) |
+| Build | esbuild 0.28 + dart-sass 1.108 (`yarn build`), Propshaft 1.3 |
 | PostgreSQL | 12 in Docker, 11.6 in CI |
 | React | 19.3 + TanStack Table 9 + TypeScript 7 |
 | Bootstrap/jQuery/Angular | legacy esbuild bundle |
@@ -71,7 +71,7 @@ yarn watch:js
 yarn watch:css
 ```
 
-Sprockets serves `app/assets/builds`; nothing is compiled on demand, so run
+Propshaft serves `app/assets/builds`; nothing is compiled on demand, so run
 `yarn build` after checking out and after editing `app/javascript/` or the
 stylesheets. Production precompiles assets from the same directory.
 
@@ -102,8 +102,8 @@ for a subset of specs.
    `#root` on the search page. Hooks and components live next to it.
 2. **Legacy jQuery/Angular pages** — `app/assets/javascripts/`, bundled by
    esbuild from `app/javascript/entrypoints/legacy.js` (jQuery globals, jQuery
-   plugins, AngularJS, libfigure globals, then the page controllers). Sprockets
-   no longer concatenates these files and only serves the bundle.
+   plugins, AngularJS, libfigure globals, then the page controllers). Propshaft
+   does not concatenate these files and only serves the bundle.
 
 ### libfigure is shared with Ruby
 
@@ -302,15 +302,17 @@ so prune only what you created.
   associations, seeds, or destruction callbacks.
 - **API CSRF:** `Api::V1::DancesController` skips CSRF intentionally.
 - **Node tooling:** use `yarn install --check-files` for the lockfile and
-  `yarn build` to compile. Sprockets only serves `app/assets/builds`, so pages
+  `yarn build` to compile. Propshaft only serves `app/assets/builds`, so pages
   need `yarn build` to have run (the Docker image and CI both do it). There is
   no dev server; `yarn watch:js`/`yarn watch:css` replace it with a browser
   refresh.
-- **Sprockets still serves assets:** `app/assets/builds` is prepended to
+- **Propshaft serves assets:** `app/assets/builds` is prepended to
   `config.assets.paths` so the built `application.css` wins over its
-  `app/assets/stylesheets/application.scss` source. Do not link the
-  stylesheets directory from `app/assets/config/manifest.js` or Sprockets will
-  try (and fail) to compile the dart-sass source.
+  `app/assets/stylesheets/application.scss` source, and the two npm directories
+  holding the Bootstrap fonts and jQuery UI images are on the path so the
+  stylesheet's `url()` references resolve. The Sass and page-controller source
+  directories are in `config.assets.excluded_paths`; there is no Sprockets
+  manifest any more.
 - **Deployment helper:** `bin/with-provisioned-env` sources `../../rails-env.sh`
   from outside the repo; it is for provisioned production hosts.
 
