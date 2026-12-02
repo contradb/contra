@@ -1,31 +1,25 @@
 source 'https://rubygems.org'
-source 'https://rails-assets.org' do
-  gem 'rails-assets-angucomplete-alt'
-  gem 'rails-assets-angular'   # dependency of angucomplete-alt; listed here so Bundler fetches it from rails-assets.org
-end
 
 gem 'bootsnap'
 gem 'listen'
 
-gem 'angularjs-rails', '~> 1.4', '>= 1.4.7'
-
 # Bundle edge Rails instead: gem 'rails', github: 'rails/rails'
-gem 'rails', '~> 5.2.0'
+gem 'rails', '~> 7.1.6'
 
 gem 'pg'
-gem 'puma'
+# 5.6 is the security-fixed 5.x line, but only puma 6.6+ builds on Ruby 3.4.
+# Puma 8/systemd is a separate step of the deployment ladder.
+gem 'puma', '~> 6.6'
 gem 'sd_notify'
 
-# Use SCSS for stylesheets
+# Sass for the stylesheet that dart-sass does not compile (i.e. nothing today;
+# kept for the Sprockets engine until Phase 5 removes Sprockets).
 gem 'sassc-rails'
-# Use Uglifier as compressor for JavaScript assets
-gem 'uglifier', '>= 1.3.0'
 
-gem 'mini_racer'
+gem 'mini_racer'   # 0.19+ ships libv8-node; the old mini_racer 0.2/libv8 6.7 pair cannot build on Ruby 3.x
 
-# Use jquery as the JavaScript library
-gem 'jquery-rails'
-gem 'jquery-ui-rails'
+# jQuery, jQuery UI, AngularJS, Bootstrap and friends are npm packages now and
+# are bundled by esbuild; the asset-pipeline gems for them are gone.
 
 # Turbolinks is more hassle than it's worth right now
 # gem 'turbolinks' '~> 5.x'
@@ -45,30 +39,28 @@ group :development do
 end
 
 group :development, :test do
-  gem 'rspec-rails'             # we need it in develop for it's generators
-  gem 'factory_girl_rails'
+  # 4.0.2 sets the deprecated `fixture_path=`, which Rails 7.1 warns about and
+  # 7.2 removes. 6.1 is the release that supports Rails 7.1.
+  gem 'rspec-rails', '~> 6.1'   # we need it in develop for it's generators
+  gem 'factory_bot_rails'
   gem 'pry'
   gem 'pry-doc'
-  gem 'pry-stack_explorer', '~> 0.4.9.3'
+  # The old 0.4.9 pin pulled pry 0.12/binding_of_caller 0.8, which do not load
+  # on Ruby 3.4 (`=~` was removed from Module in 3.2).
+  gem 'pry-stack_explorer'
 end
 
 group :test do
-  gem 'capybara'
+  # 3.33 required the `matrix` stdlib, which stopped being a default gem in
+  # Ruby 3.1 and is absent from 3.4. 3.40 drops it and still supports Ruby 2.7+.
+  gem 'capybara', '~> 3.40'
   gem 'capybara-selenium'
+  gem 'simplecov', '~> 0.21.2', require: false
 end
 
-# Babel JS cross-compiler http://nandovieira.com/using-es2015-with-asset-pipeline-on-ruby-on-rails
-# gem 'sprockets', '~> 4.x'
-# gem 'sprockets-es6'
-# gem 'babel-schmooze-sprockets'
+# Sprockets still serves the esbuild/dart-sass outputs from app/assets/builds.
 gem 'sprockets'
-gem 'sprockets-es6'
-
-
-# Helpers for Twitter Bootstrap
-gem 'bootstrap-sass', '>= 3.4.1'
-gem 'bootstrap-toggle-rails'
-gem 'sprockets-rails' # , '~> 2.3.2'
+gem 'sprockets-rails'
 
 gem 'devise'
 
@@ -76,9 +68,4 @@ gem 'redcarpet'
 
 gem 'rails-controller-testing'
 
-gem 'jquery-datatables-rails', git: 'https://github.com/contradb/jquery-datatables-rails.git'
-gem 'ajax-datatables-rails'
-
 gem 'actionview-encoded_mail_to'
-
-gem 'webpacker', '~> 4.x'

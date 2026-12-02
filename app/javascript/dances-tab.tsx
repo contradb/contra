@@ -19,7 +19,7 @@ export const DancesTab = ({
   pageCount: number
   visibleColumns: boolean[]
   setVisibleColumns: (val: boolean[]) => void
-}): JSX.Element => (
+}): React.JSX.Element => (
   <>
     {loading && <div className="floating-loading-indicator">loading...</div>}
     <DanceTable

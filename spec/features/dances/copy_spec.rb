@@ -4,7 +4,7 @@ require 'rails_helper'
 describe 'Copying dances', js: true do
   it 'displays attributes of an existing dance' do
     with_login do |user|
-      dance = FactoryGirl.create(:box_the_gnat_contra, user: user)
+      dance = FactoryBot.create(:box_the_gnat_contra, user: user)
       visit new_dance_path copy_dance_id: dance.id
       expect(page).to have_content("Composing a variation of #{dance.title}")
       expect(page.body).to include(dance.title)
@@ -23,7 +23,7 @@ describe 'Copying dances', js: true do
 
   it 'editing a dance passes it\'s information through unchanged' do
     with_login do |user|
-      dance1 = FactoryGirl.create(:box_the_gnat_contra, user: user)
+      dance1 = FactoryBot.create(:box_the_gnat_contra, user: user)
       visit new_dance_path copy_dance_id: dance1.id
       click_button 'Save Dance'
 
@@ -40,7 +40,7 @@ describe 'Copying dances', js: true do
 
   it 'applies dialect' do
     with_login do |user|
-      dance = FactoryGirl.create(:box_the_gnat_contra, user: user, preamble: "gyre<allemande>gentlespoons")
+      dance = FactoryBot.create(:box_the_gnat_contra, user: user, preamble: "gyre<allemande>gentlespoons")
       allow_any_instance_of(User).to receive(:dialect).and_return(JSLibFigure.test_dialect)
       visit new_dance_path copy_dance_id: dance.id
       expect(page).to have_text('ravens almond right 1½')
@@ -50,7 +50,7 @@ describe 'Copying dances', js: true do
 
   it 'figure inputs prefill' do
     with_login do |user|
-      dance = FactoryGirl.create(:box_the_gnat_contra, user: user)
+      dance = FactoryBot.create(:box_the_gnat_contra, user: user)
 
       # give the swing a note
       figures = dance.figures
@@ -78,7 +78,7 @@ describe 'Copying dances', js: true do
 
   it 'figure inputs save' do
     with_login do |user|
-      original = FactoryGirl.create(:box_the_gnat_contra, user: user)
+      original = FactoryBot.create(:box_the_gnat_contra, user: user)
       old_dance_count = Dance.all.length
 
       visit new_dance_path copy_dance_id: original.id
