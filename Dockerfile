@@ -46,13 +46,13 @@ COPY . .
 RUN sed -i 's/\r$//' bin/*
 
 # Rails needs tmp/ (bootsnap cache, dev secret) and log/ to exist at boot.
-RUN mkdir -p tmp log storage public/packs \
+RUN mkdir -p tmp log storage \
  && yarn install --frozen-lockfile --check-files \
+ && yarn build \
  && yarn cache clean
 
-# Compile the Webpacker pack once; otherwise the first request would trigger a
-# slow on-demand webpack build inside the running container.
-RUN bin/webpack
+# `yarn build` above writes the two esbuild bundles and application.css into
+# app/assets/builds; there is no on-demand build at request time.
 
 RUN useradd --create-home --uid 1000 contra \
  && chown -R contra:contra /app

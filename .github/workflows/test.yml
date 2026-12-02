@@ -43,6 +43,9 @@ jobs:
       - name: jest tests
         run: yarn test
 
+      - name: build javascript and css
+        run: yarn build
+
       - name: install postgres client
         run: |
           sudo apt-get update

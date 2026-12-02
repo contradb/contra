@@ -1,9 +1,8 @@
 .git
 .github
 node_modules
-public/packs
-public/packs-test
 public/assets
+app/assets/builds
 storage
 tmp
 log
