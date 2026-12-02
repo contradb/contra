@@ -204,8 +204,8 @@ create their own data (including the id-1 choreographer when needed).
   image does not include them. Run those in CI or on a host with Chrome.
 - `spec/features/smoke_spec.rb` is the fast critical-path suite, tagged
   `:smoke`. Keep it small and non-JS.
-- `flaky.txt` lists known-flaky search/browser examples. Prefer explicit
-  Capybara waits and fix the underlying race rather than adding retries.
+- Browser specs are expected to be deterministic. Prefer explicit Capybara
+  waits and fix races rather than adding retries.
 - CI (`.github/workflows/test.yml`) runs `yarn test`, `yarn build`, and the full
   RSpec suite with `COVERAGE=true`.
 
