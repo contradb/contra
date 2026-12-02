@@ -17,7 +17,7 @@ Read these first when relevant:
 | --- | --- |
 | Ruby | 2.6.6 (`.ruby-version`, `.tool-versions`) |
 | Rails | 5.2.4.4 |
-| Node | 14.15.3 (`.nvmrc`) |
+| Node | 26.14.0 (`.nvmrc`) |
 | Yarn | 1.22.x |
 | Webpacker | 4.3.0 |
 | PostgreSQL | 12 in Docker, 11.6 in CI |
@@ -54,7 +54,7 @@ Use Docker/WSL2 or Linux/macOS.
 
 ### Native / CI-style
 
-Install Ruby 2.6.6, Node 14.15.3, Yarn, PostgreSQL 12, and build tools
+Install Ruby 2.6.6, Node 26.14.0, Yarn, PostgreSQL 12, and build tools
 (`gcc`, `g++`, `make`, `libpq-dev`, OpenSSL 1.1-era headers). Then:
 
 ```bash

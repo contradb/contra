@@ -109,7 +109,7 @@ This is a janky setup depending on both nvm and direnv. Probably better to just 
 
 I had to go install node and yarn to get this to work. I already had `nvm` installed, so 
 ```
-nvm install 14.15.3
+nvm install 26.14.0
 nvm use # references .nvmrc version
 npm install -g yarn@1.22.22
 yarn install --check-files
@@ -157,7 +157,7 @@ Then open http://localhost:3000.
 
 The image is built from `Dockerfile`: Ruby 2.6.6 on Debian buster (the pinned
 `pg 0.18` and `mini_racer`/`libv8` gems need that old toolchain) plus Node
-14.15.3 and Yarn. It installs the gems and npm packages, precompiles the
+26.14.0 and Yarn. It installs the gems and npm packages, precompiles the
 Webpacker pack, and runs as the non-root `contra` user. The code is copied into
 the image, so rebuild after changing it; there is no bind mount.
 

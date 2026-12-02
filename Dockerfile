@@ -1,22 +1,23 @@
 # Development-server image for ContraDB.
 #
-# The app is pinned to Ruby 2.6.6 (Rails 5.2) and Node 14.15.3 (Webpacker 4 /
-# webpack 4), so this image follows README.md and .tool-versions. Ruby 2.6.6
-# and the pinned pg 0.18 / mini_racer 0.2 gems need a Debian 10 (buster) era
-# toolchain, hence the old base image.
+# The app is pinned to Ruby 2.6.6 (Rails 5.2) and Node 26 LTS (esbuild), so
+# this image follows README.md and .tool-versions. Ruby 2.6.6 and the pinned
+# pg 0.18 / mini_racer 0.2 gems need a Debian 10 (buster) era toolchain, hence
+# the old base image.
 FROM ruby:2.6.6-buster
 
 ENV LANG=C.UTF-8 \
     RAILS_ENV=development \
     NODE_ENV=development \
-    NODE_VERSION=14.15.3 \
+    NODE_VERSION=26.14.0 \
     YARN_VERSION=1.22.22 \
     BUNDLE_JOBS=4 \
     BUNDLE_RETRY=3 \
     CONTRADB_DATABASE_HOST=db
 
-# Node 14 + Yarn 1. webpack 4 (Webpacker 4) fails on Node 17+ because of the
-# removed md4 hash, which is why .nvmrc pins 14.15.3.
+# Node 26 LTS + Yarn 1. esbuild and @swc/core need a modern Node (>= 18); the
+# old 14.15.3 pin was for Webpacker 4, whose webpack build cannot run past
+# Node 16 anyway. .nvmrc and CI pin the same version.
 RUN curl -fsSLo /tmp/node.tar.xz "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz" \
  && tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 \
  && rm /tmp/node.tar.xz \

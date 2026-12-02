@@ -22,7 +22,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 14.15.3
+          node-version: 26.14.0
 
       - name: install yarn
         run: npm install --global yarn@1.22.22
