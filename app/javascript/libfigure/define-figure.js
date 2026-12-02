@@ -15,6 +15,7 @@ import { parseHeyLength, textInDialect } from "./util"
 import { libfigureObjectCopy, throw_up } from "./util"
 
 // always freshly allocated
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- called by Ruby: JSLibFigure.new_figure
 function newFigure(optional_progression) {
   var m = { move: "stand still", parameter_values: [8] }
   if (optional_progression) {
@@ -43,10 +44,12 @@ export const figureToHtml = (f, dialect) => {
   return figureFlatten(f, dialect, FLATTEN_FORMAT_HTML)
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- called by Ruby: JSLibFigure.figure_to_unsafe_text
 function figureToUnsafeText(f, dialect) {
   return figureFlatten(f, dialect, FLATTEN_FORMAT_UNSAFE_TEXT)
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- called by Ruby: JSLibFigure.figure_to_safe_text
 function figureToSafeText(f, dialect) {
   return figureFlatten(f, dialect, FLATTEN_FORMAT_SAFE_TEXT)
 }
@@ -162,6 +165,7 @@ export const dancerMenuLabel = function(dancer_term, dialect) {
   }
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- called from app/views/dances/_chooser.html.erb
 function heyLengthSubstitution(hey_length, dialect) {
   var hey_arr = parseHeyLength(hey_length)
   var hey0 = hey_arr[0]
@@ -238,6 +242,7 @@ export const defineRelatedMove2Way = (from, to) => {
   defineRelatedMove1Way(to, from)
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- called by Ruby: JSLibFigure.related_moves
 function relatedMoves(move) {
   return _relatedMoves[move] || []
 }
@@ -310,6 +315,7 @@ function alias(figure) {
 }
 
 // does not include itself
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- called by Ruby: JSLibFigure.aliases
 function aliases(move) {
   // loop through defined_events, returning all keys where value.name == move
   var acc = []
@@ -373,10 +379,6 @@ export const moveTermsAndSubstitutionsForSelectMenu = dialect => {
     mtas.unshift(mtas[swing_index]) // copy swing to front of the list
   }
   return mtas
-}
-
-function isMove(string) {
-  return !!defined_events[string]
 }
 
 export const parameterLabel = (move, index) => {
@@ -548,6 +550,7 @@ function dialectRegExp(dialect) {
 
 ////
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- called from app/assets/javascripts/dances.js
 function goodBeatsWithContext(figures, index) {
   var figure = figures[index]
   if (

@@ -22,6 +22,7 @@
     "use-breakpoint": "1.1.2"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "@swc/core": "1.16.22",
     "@swc/jest": "0.2.39",
     "@testing-library/dom": "10.4.2",
@@ -30,12 +31,18 @@
     "@types/js-cookie": "3.0.6",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "@typescript/native": "npm:typescript@7.0.2",
     "esbuild": "0.28.2",
+    "eslint": "10.16.0",
+    "eslint-plugin-react": "7.37.5",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
     "jest": "30.5.2",
     "jest-environment-jsdom": "30.5.2",
     "prettier": "3.10.1",
     "sass": "1.108.2",
-    "typescript": "7.0.2"
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "typescript-eslint": "8.74.0"
   },
   "scripts": {
     "build": "npm run build:js && npm run build:css",
@@ -45,6 +52,7 @@
     "watch:js": "esbuild app/javascript/entrypoints/search_page.tsx app/javascript/entrypoints/legacy.js --bundle --outdir=app/assets/builds --public-path=/assets --sourcemap --loader:.js=jsx --jsx=automatic --alias:use-filter=./app/javascript/use-filter --alias:use-bootstrap3-breakpoint=./app/javascript/use-bootstrap3-breakpoint --alias:libfigure=./app/javascript/libfigure --watch=forever",
     "watch:css": "sass --watch app/assets/stylesheets/application.scss:app/assets/builds/application.css --load-path=node_modules --load-path=node_modules/bootstrap-sass/assets/stylesheets --style=expanded --no-source-map",
     "prettier": "prettier",
+    "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "jest"
   },

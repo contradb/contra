@@ -5,6 +5,7 @@ import { formalParamIsDancers } from "./param"
 export const PUNCTUATION_CHARSET_STRING =
   "[\u2000-\u206F\u2E00-\u2E7F'!\"#$%&()*+,/:;<=>?@\\[\\]^_`{|}~\\.-]"
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- called from dances.js and app/views/dances/_form.html.erb
 function set_if_unset(dict, key, value) {
   if (!(key in dict)) dict[key] = value
 }
@@ -45,6 +46,7 @@ export const testDialect = {
 
 // ________________________________________________________________
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- called from app/assets/javascripts/dialect.js
 function dialectIsOneToOne(dialect) {
   return isEmpty(dialectOverloadedSubstitutions(dialect))
 }
@@ -69,7 +71,7 @@ function dialectOverloadedSubstitutions(dialect) {
   })
   // delete substitutions that are 1-to-1
   for (var substitution in substitutions) {
-    if (substitutions.hasOwnProperty(substitution)) {
+    if (Object.prototype.hasOwnProperty.call(substitutions, substitution)) {
       if (substitutions[substitution].length === 1)
         delete substitutions[substitution]
     }
@@ -85,6 +87,7 @@ export const longestFirstSortFn = function(a, b) {
 
 // ________________________________________________________________
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- called by Ruby: JSLibFigure.dialect_for_figures
 function dialectForFigures(dialect, figures) {
   var new_dialect = copyDialect(dialect)
   if (figuresUseDancers(figures, "3rd neighbors")) {
@@ -188,6 +191,7 @@ export function dancerIsPair(dancer) {
 }
 
 // see also the similar ruby-side function slugify_move
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- called from dialect.js and by Ruby: JSLibFigure.slugify_move
 function slugifyTerm(term) {
   return term
     .toLowerCase()
@@ -198,7 +202,7 @@ function slugifyTerm(term) {
 
 // ________________________________________________________________
 
-const regExpEscape_regexp = /[-\/\\^$*+?.()|[\]{}]/g
+const regExpEscape_regexp = /[-/\\^$*+?.()|[\]{}]/g
 export const regExpEscape = function(s) {
   return s.replace(regExpEscape_regexp, "\\$&")
 }

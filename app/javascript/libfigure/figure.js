@@ -26,7 +26,7 @@ import {
 ////////////////////////////////////////////////
 
 function allemandeGoodBeats(figure) {
-  var [who, dir, angle, beats] = figure.parameter_values
+  var [_who, _dir, angle, beats] = figure.parameter_values
   var angle_over_beats = angle / beats
   if (beats <= 0) {
     return false
@@ -53,8 +53,8 @@ defineFigure(
 ////////////////////////////////////////////////
 
 function allemandeOrbitWords(move, pvs, dialect) {
-  var [who, dir, inner_angle, outer_angle, beats] = pvs
-  var [swho, sdir, sinner_angle, souter_angle, sbeats] = parameter_strings(
+  var [who, dir, _inner_angle, _outer_angle, _beats] = pvs
+  var [swho, sdir, sinner_angle, souter_angle, _sbeats] = parameter_strings(
     move,
     pvs,
     dialect
@@ -90,6 +90,7 @@ defineFigure(
   ],
   {
     words: allemandeOrbitWords,
+    // eslint-disable-next-line no-sparse-arrays -- label 0 is deliberately empty
     labels: [, "allemande", "inner", "outer"],
   }
 )
@@ -101,8 +102,8 @@ defineRelatedMove2Way("allemande orbit", "allemande")
 ////////////////////////////////////////////////
 
 function archAndDiveWords(move, pvs, dialect) {
-  var [who, beats] = pvs
-  var [swho, sbeats] = parameter_strings(move, pvs, dialect)
+  var [who, _beats] = pvs
+  var [swho, _sbeats] = parameter_strings(move, pvs, dialect)
   // var smove = moveSubstitution(move, dialect);
   var twho = invertPair(who, dialect)
   return words(swho, "arch", twho, "dive")
@@ -117,8 +118,8 @@ defineFigure("arch & dive", [param("subject_pair"), param("beats_4")], {
 ////////////////////////////////////////////////
 
 function balanceWords(move, pvs, dialect) {
-  var [who, beats] = pvs
-  var [swho, sbeats] = parameter_strings(move, pvs, dialect)
+  var [who, _beats] = pvs
+  var [swho, _sbeats] = parameter_strings(move, pvs, dialect)
   var smove = moveSubstitution(move, dialect)
   return words("everyone" == who ? "" : swho, smove)
 }
@@ -154,13 +155,13 @@ function boxCirculateChange(figure, index) {
 }
 
 function boxCirculateGoodBeats(figure) {
-  var [subject, bal, spin, beats] = figure.parameter_values
+  var [_subject, bal, _spin, beats] = figure.parameter_values
   return beats === (bal ? 8 : 4)
 }
 
 function boxCirculateWords(move, pvs, dialect) {
-  var [subject, bal, spin, beats] = pvs
-  var [ssubject, sbal, sspin, sbeats] = parameter_strings(move, pvs, dialect)
+  var [subject, _bal, _spin, _beats] = pvs
+  var [ssubject, sbal, sspin, _sbeats] = parameter_strings(move, pvs, dialect)
   var smove = moveSubstitution(move, dialect)
   var second_ssubject = invertPair(subject, dialect)
   var details = words(ssubject, "cross while", second_ssubject, "loop", sspin)
@@ -187,13 +188,13 @@ defineFigure(
 ////////////////////////////////////////////////
 
 function boxTheGnatAlias(figure) {
-  var [who, balance, right_hand, beats] = figure.parameter_values
+  var [_who, _balance, right_hand, _beats] = figure.parameter_values
   return right_hand ? "box the gnat" : "swat the flea"
 }
 
 function boxTheGnatChange(figure, index) {
   var pvs = figure.parameter_values
-  var [who, balance, right_hand, beats] = pvs
+  var [_who, balance, _right_hand, beats] = pvs
   var balance_idx = 1
   var beats_idx = 3
   // modify beats to match whether balance checkbox is checked
@@ -205,13 +206,13 @@ function boxTheGnatChange(figure, index) {
 }
 
 function boxTheGnatGoodBeats(figure) {
-  var [who, balance, right_hand, beats] = figure.parameter_values
+  var [_who, balance, _right_hand, beats] = figure.parameter_values
   return beats === (balance ? 8 : 4)
 }
 
 function boxTheGnatWords(move, pvs, dialect) {
-  var [who, balance, hand, beats] = pvs
-  var [swho, sbalance, shand, sbeats] = parameter_strings(move, pvs, dialect)
+  var [_who, balance, hand, _beats] = pvs
+  var [swho, sbalance, shand, _sbeats] = parameter_strings(move, pvs, dialect)
   var smove = moveSubstitution(move, dialect)
   var thand = true === balance && hand !== !hand && shand + " hand"
   return words(swho, thand, sbalance, smove)
@@ -270,8 +271,8 @@ function chainChange(figure, index) {
 }
 
 function chainWords(move, pvs, dialect) {
-  var [who, hand, diag, beats] = pvs
-  var [swho, shand, sdiag, sbeats] = parameter_strings(move, pvs, dialect)
+  var [who, hand, _diag, _beats] = pvs
+  var [swho, shand, sdiag, _sbeats] = parameter_strings(move, pvs, dialect)
   var smove = moveSubstitution(move, dialect)
   var thand
   if (hand === "*") {
@@ -301,7 +302,7 @@ defineFigure(
 ////////////////////////////////////////////////
 
 function circleGoodBeats(figure) {
-  var [dir, angle, beats] = figure.parameter_values
+  var [_dir, angle, beats] = figure.parameter_values
   var three_places_in_about_eight_beats =
     angle === 270 && 6 <= beats && beats <= 8
   var one_place_per_two_beats = angle / beats === 45
@@ -346,13 +347,13 @@ function crossTrailsChange(figure, index) {
 }
 
 function crossTrailsWords(move, pvs, dialect) {
-  var [first_who, first_dir, first_shoulder, second_who, beats] = pvs
+  var [_first_who, first_dir, first_shoulder, _second_who, _beats] = pvs
   var [
     sfirst_who,
     _ignore,
     sfirst_shoulder,
     ssecond_who,
-    sbeats,
+    _sbeats,
   ] = parameter_strings(move, pvs, dialect)
   var sfirst_dir = first_dir ? first_dir + " the set" : "____"
   var ssecond_dir =
@@ -392,7 +393,7 @@ defineFigure(
 
 function customWords(move, pvs, dialect) {
   // remove the word 'custom'
-  var [scustom, sbeats] = parameter_words(move, pvs, dialect)
+  var [scustom, _sbeats] = parameter_words(move, pvs, dialect)
   var ss = scustom.toHtml()
   var print_move_name = ss.trim() === "" || ss === "*"
   return print_move_name ? moveSubstitution(move, dialect) : scustom
@@ -400,7 +401,7 @@ function customWords(move, pvs, dialect) {
 
 defineFigure("custom", [param("custom_figure"), param("beats_8")], {
   words: customWords,
-  goodBeats: function(meh) {
+  goodBeats: function (_figure) {
     return true
   },
 })
@@ -415,13 +416,13 @@ function doSiDoAlias(figure) {
 }
 
 function doSiDoGoodBeats(figure) {
-  var [who, shoulder, angle, beats] = figure.parameter_values
+  var [_who, _shoulder, angle, beats] = figure.parameter_values
   var angle_over_beats = angle / beats
   return beats > 0 && 360 / 8 <= angle_over_beats && angle_over_beats < 540 / 8
 }
 
 function doSiDoWords(move, pvs, dialect) {
-  var [who, _shoulder, rots, _beats] = pvs
+  var [_who, _shoulder, _rots, _beats] = pvs
   var [swho, _sshoulder, srots, _sbeats] = parameter_strings(move, pvs, dialect)
   var smove = moveSubstitution(move, dialect)
   // don't say the shoulder
@@ -451,8 +452,8 @@ defineFigureAlias("see saw", "do si do", [
 ////////////////////////////////////////////////
 
 function dolphinHeyWords(move, pvs, dialect) {
-  var [who, whom, shoulder, beats] = pvs
-  var [swho, swhom, sshoulder, sbeats] = parameter_strings(move, pvs, dialect)
+  var [_who, _whom, _shoulder, _beats] = pvs
+  var [swho, swhom, sshoulder, _sbeats] = parameter_strings(move, pvs, dialect)
   var smove = moveSubstitution(move, dialect)
   return words(smove, "- start with", swho, "passing", swhom, "by", sshoulder)
 }
@@ -495,8 +496,8 @@ function upOrDownTheHallChange(figure, index) {
 }
 
 function upOrDownTheHallWords(move, pvs, dialect) {
-  var [who, moving, facing, ender, beats] = pvs
-  var [swho, smoving, sfacing, sender, sbeats] = parameter_strings(
+  var [who, moving, _facing, ender, _beats] = pvs
+  var [swho, smoving, sfacing, sender, _sbeats] = parameter_strings(
     move,
     pvs,
     dialect
@@ -552,7 +553,7 @@ defineRelatedMove2Way("down the hall", "up the hall")
 
 function figure8Change(figure, index) {
   var pvs = figure.parameter_values
-  var [subject, dir, lead, half_or_full, beats] = pvs
+  var [subject, _dir, lead, half_or_full, beats] = pvs
   var subject_idx = 0
   var lead_idx = 2
   var half_or_full_idx = 3
@@ -578,13 +579,13 @@ function figure8Change(figure, index) {
 }
 
 function figure8GoodBeats(figure) {
-  var [subject, dir, lead, half_or_full, beats] = figure.parameter_values
+  var [_subject, _dir, _lead, half_or_full, beats] = figure.parameter_values
   return beats === half_or_full * 16
 }
 
 function figure8Words(move, pvs, dialect) {
-  var [subject, dir, lead, half_or_full, beats] = pvs
-  var [ssubject, sdir, slead, shalf_or_full, sbeats] = parameter_strings(
+  var [subject, _dir, lead, _half_or_full, _beats] = pvs
+  var [ssubject, sdir, slead, shalf_or_full, _sbeats] = parameter_strings(
     move,
     pvs,
     dialect
@@ -595,7 +596,7 @@ function figure8Words(move, pvs, dialect) {
     (subject === "twos" && lead === "second ladle")
       ? ""
       : slead
-  var the_rest = words(tlead, tlead && "leading")
+  var _the_rest = words(tlead, tlead && "leading")
   var lead_description = words(tlead, tlead && "leading")
   return words(
     ssubject,
@@ -624,8 +625,8 @@ defineFigure(
 ////////////////////////////////////////////////
 
 function formLongWavesWords(move, pvs, dialect) {
-  var [subject, beats] = pvs
-  var [ssubject, sbeats] = parameter_strings(move, pvs, dialect)
+  var [subject, _beats] = pvs
+  var [ssubject, _sbeats] = parameter_strings(move, pvs, dialect)
   var smove = moveSubstitution(move, dialect)
   var tsubject = invertPair(subject, dialect)
   return words(smove, "-", ssubject, "face in,", tsubject, "face out")
@@ -643,7 +644,7 @@ defineFigure(
 
 function formALongWaveChange(figure, index) {
   var pvs = figure.parameter_values
-  var [subject, in_, out, bal, beats] = pvs
+  var [_subject, in_, out, bal, _beats] = pvs
   var in_idx = 1
   var out_idx = 2
   var bal_idx = 3
@@ -656,13 +657,13 @@ function formALongWaveChange(figure, index) {
 }
 
 function formALongWaveGoodBeats(figure) {
-  var [subject, in_, out, bal, beats] = figure.parameter_values
+  var [_subject, in_, out, bal, beats] = figure.parameter_values
   return beats === (in_ || out ? 4 : 0) + (bal ? 4 : 0)
 }
 
 function formALongWaveWords(move, pvs, dialect) {
-  var [subject, in_, out, bal, beats] = pvs
-  var [ssubject, sin, sout, sbal, sbeats] = parameter_strings(
+  var [subject, in_, out, bal, _beats] = pvs
+  var [ssubject, _sin, _sout, _sbal, _sbeats] = parameter_strings(
     move,
     pvs,
     dialect
@@ -738,26 +739,26 @@ function formAnOceanWaveChange(figure, index) {
 function formAnOceanWaveGoodBeats(figure) {
   var [
     pass_through,
-    diag,
+    _diag,
     bal,
-    center,
-    center_hand,
-    sides,
+    _center,
+    _center_hand,
+    _sides,
     beats,
   ] = figure.parameter_values
   return beats === (pass_through ? 4 : 0) + (bal ? 4 : 0)
 }
 
 function formAnOceanWaveWords(move, pvs, dialect) {
-  var [pass_through, diag, bal, center, center_hand, sides, beats] = pvs
+  var [pass_through, _diag, bal, _center, center_hand, _sides, _beats] = pvs
   var [
-    spass_through,
+    _spass_through,
     sdiag,
-    sbal,
+    _sbal,
     scenter,
     scenter_hand,
     ssides,
-    sbeats,
+    _sbeats,
   ] = parameter_strings(move, pvs, dialect)
   var ocean_wave = moveSubstitutionWithoutForm(move, dialect, false)
   var diagonal_ocean_wave = words(sdiag, ocean_wave)
@@ -837,8 +838,8 @@ defineRelatedMove2Way("form an ocean wave", "form a long wave")
 ////////////////////////////////////////////////
 
 function gateWords(move, pvs, dialect) {
-  var [subject, object, gate_face, beats] = pvs
-  var [ssubject, sobject, sgate_face, sbeats] = parameter_strings(
+  var [_subject, _object, _gate_face, _beats] = pvs
+  var [ssubject, sobject, sgate_face, _sbeats] = parameter_strings(
     move,
     pvs,
     dialect
@@ -866,7 +867,7 @@ defineFigure(
 
 function giveAndTakeChange(figure, index) {
   var pvs = figure.parameter_values
-  var [who, whom, give, beats] = pvs
+  var [_who, _whom, give, beats] = pvs
   var give_idx = 2
   var beats_idx = 3
   if (give && beats === 4 && index === give_idx) {
@@ -877,7 +878,7 @@ function giveAndTakeChange(figure, index) {
 }
 
 function giveAndTakeGoodBeats(figure) {
-  var [who, whom, give, beats] = figure.parameter_values
+  var [_who, _whom, give, beats] = figure.parameter_values
   if (give) {
     return 4 <= beats && beats <= 8
   } else {
@@ -886,8 +887,8 @@ function giveAndTakeGoodBeats(figure) {
 }
 
 function giveAndTakeWords(move, pvs, dialect) {
-  var [who, whom, give, beats] = pvs
-  var [swho, swhom, sgive, sbeats] = parameter_strings(move, pvs, dialect)
+  var [_who, _whom, give, _beats] = pvs
+  var [swho, swhom, _sgive, _sbeats] = parameter_strings(move, pvs, dialect)
   var smove = give
     ? give === "*"
       ? "give? & take"
@@ -916,13 +917,13 @@ defineFigure(
 ////////////////////////////////////////////////
 
 function facingStarGoodBeats(figure) {
-  var [who, turn, places, beats] = figure.parameter_values
+  var [_who, _turn, places, beats] = figure.parameter_values
   return 270 / 8 === places / beats // floating point division equality should be okay because it's power-of-2.
 }
 
 function facingStarWords(move, pvs, dialect) {
-  var [who, turn, places, beats] = pvs
-  var [swho, sturn, splaces, sbeats] = parameter_strings(move, pvs, dialect)
+  var [_who, turn, _places, _beats] = pvs
+  var [swho, sturn, splaces, _sbeats] = parameter_strings(move, pvs, dialect)
   var shand = turn ? ("*" === turn ? "*" : "left") : "right"
   var smove = moveSubstitution(move, dialect)
   return words(
@@ -955,21 +956,15 @@ defineRelatedMove2Way("facing star", "star")
 // GYRE                                       //
 ////////////////////////////////////////////////
 
-function gyreSubstitutionPrintsRightShoulder(smove) {
-  // print the right shoulder unless it's a single word starting with 'g', or it starts and ends with 'face'.
-  // \S = non-whitespace
-  return !(smove.match(/^g\S+$/i) || smove.match(/^face.*face$/i))
-}
-
 function gyreGoodBeats(figure) {
-  var [who, shoulder, rots, beats] = figure.parameter_values
+  var [_who, _shoulder, rots, beats] = figure.parameter_values
   var angle_over_beats = rots / beats
   return beats > 0 && 360 / 8 <= angle_over_beats && angle_over_beats <= 540 / 8
 }
 
 function gyreWords(move, pvs, dialect) {
-  var [who, shoulders, rots, beats] = pvs
-  var [swho, sshoulders, srots, sbeats] = parameter_strings(move, pvs, dialect)
+  var [_who, shoulders, _rots, _beats] = pvs
+  var [swho, sshoulders, srots, _sbeats] = parameter_strings(move, pvs, dialect)
   var smove = moveSubstitutionWithEscape(move, dialect)
   var leftShoulders = !shoulders
   if (smove.match(/%S/)) {
@@ -1007,15 +1002,15 @@ function heyChange(figure, index) {
 
 function heyGoodBeats(figure) {
   var [
-    who,
-    who2,
-    shoulder,
+    _who,
+    _who2,
+    _shoulder,
     hey_length,
-    dir,
-    rico1,
-    rico2,
-    rico3,
-    rico4,
+    _dir,
+    _rico1,
+    _rico2,
+    _rico3,
+    _rico4,
     beats,
   ] = figure.parameter_values
   var [duration_or_dancer, meet_times] = parseHeyLength(hey_length)
@@ -1049,7 +1044,7 @@ function heyWords(move, pvs, dialect) {
     rico2,
     rico3,
     rico4,
-    beats,
+    _beats,
   ] = pvs
   var [
     sfirst_pass,
@@ -1057,11 +1052,11 @@ function heyWords(move, pvs, dialect) {
     sshoulder,
     shey_length,
     sdir,
-    srico1,
-    srico2,
-    srico3,
-    srico4,
-    sbeats,
+    _srico1,
+    _srico2,
+    _srico3,
+    _srico4,
+    _sbeats,
   ] = parameter_strings(move, pvs, dialect)
   var smove = moveSubstitution(move, dialect)
   var any_ricochets = rico1 || rico2 || rico3 || rico4
@@ -1167,6 +1162,7 @@ defineFigure(
     words: heyWords,
     change: heyChange,
     goodBeats: heyGoodBeats,
+    // eslint-disable-next-line no-sparse-arrays -- passes 3-5 have no label
     labels: ["pass1", "pass2", , , , "rico1", "rico2", "rico3", "rico4"],
   }
 )
@@ -1190,8 +1186,8 @@ function longLinesGoodBeats(figure) {
 }
 
 function longLinesWords(move, pvs, dialect) {
-  var [back, beats] = pvs
-  var [sback, sbeats] = parameter_strings(move, pvs, dialect)
+  var [back, _beats] = pvs
+  var [_sback, _sbeats] = parameter_strings(move, pvs, dialect)
   var smove = moveSubstitution(move, dialect)
   var directions = back
     ? back === "*"
@@ -1212,7 +1208,7 @@ defineFigure("long lines", [param("go_back"), param("beats_8")], {
 ////////////////////////////////////////////////
 
 function madRobinGoodBeats(figure) {
-  var [role, angle, beats] = figure.parameter_values
+  var [_role, angle, beats] = figure.parameter_values
   if (0 === beats) {
     return false
   }
@@ -1221,8 +1217,8 @@ function madRobinGoodBeats(figure) {
 }
 
 function madRobinWords(move, pvs, dialect) {
-  var [role, angle, beats] = pvs
-  var [srole, sangle, sbeats] = parameter_strings(move, pvs, dialect)
+  var [_role, angle, _beats] = pvs
+  var [srole, sangle, _sbeats] = parameter_strings(move, pvs, dialect)
   var smove = moveSubstitution(move, dialect)
   var tangle = angle !== 360 && sangle + " around"
   return words(smove, tangle, comma, srole, "in front")
@@ -1252,8 +1248,8 @@ defineRelatedMove2Way("pass by", "half hey")
 ////////////////////////////////////////////////
 
 function passThroughWords(move, pvs, dialect) {
-  var [dir, spin, beats] = pvs
-  var [sdir, sspin, sbeats] = parameter_strings(move, pvs, dialect)
+  var [_dir, spin, _beats] = pvs
+  var [sdir, sspin, _sbeats] = parameter_strings(move, pvs, dialect)
   var smove = moveSubstitution(move, dialect)
   var left_shoulder_maybe = spin && spin !== "*" ? "" : sspin
   return words(smove, left_shoulder_maybe, sdir)
@@ -1281,8 +1277,8 @@ function petronellaGoodBeats(figure) {
 }
 
 function petronellaWords(move, pvs, dialect) {
-  var [balance, beats] = pvs
-  var [sbalance, sbeats] = parameter_strings(move, pvs, dialect)
+  var [_balance, _beats] = pvs
+  var [sbalance, _sbeats] = parameter_strings(move, pvs, dialect)
   var smove = moveSubstitution(move, dialect)
   return words(sbalance, smove)
 }
@@ -1297,14 +1293,14 @@ defineFigure("petronella", [param("balance_true"), param("beats_8")], {
 ////////////////////////////////////////////////
 
 function poussetteGoodBeats(figure) {
-  var [half_or_full, who, whom, turn, beats] = figure.parameter_values
+  var [half_or_full, _who, _whom, _turn, beats] = figure.parameter_values
   var beats_per_half_poussette = beats / (2 * half_or_full)
   return 6 <= beats_per_half_poussette && beats_per_half_poussette <= 8
 }
 
 function poussetteWords(move, pvs, dialect) {
-  var [half_or_full, who, whom, turn, beats] = pvs
-  var [shalf_or_full, swho, swhom, sturn, sbeats] = parameter_strings(
+  var [_half_or_full, _who, _whom, turn, _beats] = pvs
+  var [shalf_or_full, swho, swhom, _sturn, _sbeats] = parameter_strings(
     move,
     pvs,
     dialect
@@ -1340,8 +1336,8 @@ defineFigure(
 ////////////////////////////////////////////////
 
 function promenadeWords(move, pvs, dialect) {
-  var [subject, dir, spin, beats] = pvs
-  var [ssubject, sdir, sspin, sbeats] = parameter_strings(move, pvs, dialect)
+  var [_subject, dir, spin, _beats] = pvs
+  var [ssubject, sdir, _sspin, _sbeats] = parameter_strings(move, pvs, dialect)
   var smove = moveSubstitution(move, dialect)
   var tspin = spin
     ? spin === "*"
@@ -1361,6 +1357,7 @@ defineFigure(
     param("spin_right"),
     param("beats_8"),
   ],
+  // eslint-disable-next-line no-sparse-arrays -- parameters 0 and 1 have no label
   { words: promenadeWords, labels: [, , "keep"] }
 )
 
@@ -1369,14 +1366,14 @@ defineFigure(
 ////////////////////////////////////////////////
 
 function pullByDancersGoodBeats(figure) {
-  var [who, bal, spin, beats] = figure.parameter_values
+  var [_who, bal, _spin, beats] = figure.parameter_values
   var b = beats - (bal ? 4 : 0)
   return 0 < b && b <= 4
 }
 
 function pullByDancersWords(move, pvs, dialect) {
-  var [who, bal, spin, beats] = pvs
-  var [swho, sbal, sspin, sbeats] = parameter_strings(move, pvs, dialect)
+  var [_who, _bal, _spin, _beats] = pvs
+  var [swho, sbal, sspin, _sbeats] = parameter_strings(move, pvs, dialect)
   var pmove = moveSubstitution(move, dialect)
   var smove = pmove === move ? "pull by" : pmove
   return words(swho, sbal, smove, sspin)
@@ -1384,7 +1381,7 @@ function pullByDancersWords(move, pvs, dialect) {
 
 function pullByDancersChange(figure, index) {
   var pvs = figure.parameter_values
-  var [who, bal, spin, beats] = pvs
+  var [_who, bal, _spin, beats] = pvs
   var balance_idx = 1
   var beats_idx = 3
   //modify beats to match whether balance checkbox is checked
@@ -1415,14 +1412,14 @@ defineFigure(
 ////////////////////////////////////////////////
 
 function pullByDirectionGoodBeats(figure) {
-  var [bal, dir, spin, beats] = figure.parameter_values
+  var [bal, _dir, _spin, beats] = figure.parameter_values
   var b = beats - (bal ? 4 : 0)
   return 0 < b && b <= 4
 }
 
 function pullByDirectionWords(move, pvs, dialect) {
-  var [bal, dir, spin, beats] = pvs
-  var [sbal, sdir, sspin, sbeats] = parameter_strings(move, pvs, dialect)
+  var [_bal, dir, spin, _beats] = pvs
+  var [sbal, sdir, sspin, _sbeats] = parameter_strings(move, pvs, dialect)
   var pmove = moveSubstitution(move, dialect)
   var smove = pmove === move ? "pull by" : pmove
   var is_diagonal = dir === "left diagonal" || dir === "right diagonal"
@@ -1437,7 +1434,7 @@ function pullByDirectionWords(move, pvs, dialect) {
 
 function pullByDirectionChange(figure, index) {
   var pvs = figure.parameter_values
-  var [bal, dir, spin, beats] = pvs
+  var [bal, _dir, _spin, beats] = pvs
   var balance_idx = 0
   var beats_idx = 3
   //modify beats to match whether balance checkbox is checked
@@ -1470,8 +1467,8 @@ defineRelatedMove2Way("pull by dancers", "pull by direction")
 ////////////////////////////////////////////////
 
 function revolvingDoorWords(move, pvs, dialect) {
-  var [subject, hand, object, beats] = pvs
-  var [ssubject, shand, sobject, sbeats] = parameter_strings(move, pvs, dialect)
+  var [_subject, hand, _object, _beats] = pvs
+  var [ssubject, shand, sobject, _sbeats] = parameter_strings(move, pvs, dialect)
   var smove = moveSubstitution(move, dialect)
   var thand = hand === "*" ? "*" : shand
   return words(
@@ -1502,8 +1499,8 @@ defineFigure(
 ////////////////////////////////////////////////
 
 function rightLeftThroughWords(move, pvs, dialect) {
-  var [diag, beats] = pvs
-  var [sdiag, sbeats] = parameter_strings(move, pvs, dialect)
+  var [_diag, _beats] = pvs
+  var [sdiag, _sbeats] = parameter_strings(move, pvs, dialect)
   var smove = moveSubstitution(move, dialect)
   return words(sdiag, smove)
 }
@@ -1539,13 +1536,13 @@ function roryOMoreChange(figure, index) {
 }
 
 function roryOMoreGoodBeats(figure) {
-  var [who, balance, dir, beats] = figure.parameter_values
+  var [_who, balance, _dir, beats] = figure.parameter_values
   return beats === (balance ? 8 : 4)
 }
 
 function roryOMoreWords(move, pvs, dialect) {
-  var [who, balance, dir, beats] = pvs
-  var [swho, sbalance, sdir, sbeats] = parameter_strings(move, pvs, dialect)
+  var [who, _balance, _dir, _beats] = pvs
+  var [swho, sbalance, sdir, _sbeats] = parameter_strings(move, pvs, dialect)
   var smove = moveSubstitution(move, dialect)
   var swho2 = who === "everyone" ? "" : swho
   return words(sbalance, swho2, smove, sdir)
@@ -1572,7 +1569,7 @@ defineFigure(
 
 function sliceChange(figure, index) {
   var pvs = figure.parameter_values
-  var [dir, increment, rtrn, beats] = pvs
+  var [_dir, _increment, rtrn, beats] = pvs
   const rtrn_index = 2
   const beats_index = 3
   if (index === rtrn_index) {
@@ -1586,7 +1583,7 @@ function sliceChange(figure, index) {
 }
 
 function sliceGoodBeats(figure) {
-  var [dir, increment, rtrn, beats] = figure.parameter_values
+  var [_dir, _increment, rtrn, beats] = figure.parameter_values
   var no_return = rtrn === "none"
   return beats === (no_return ? 4 : 8)
 }
@@ -1611,8 +1608,8 @@ defineFigure(
 ////////////////////////////////////////////////
 
 function slideAlongSetWords(move, pvs, dialect) {
-  var [dir, beats] = pvs
-  var [sdir, sbeats] = parameter_strings(move, pvs, dialect)
+  var [_dir, _beats] = pvs
+  var [sdir, _sbeats] = parameter_strings(move, pvs, dialect)
   return words("slide", sdir, "along set")
 }
 
@@ -1677,8 +1674,8 @@ function squareThroughExpectedBeats(pvs) {
 }
 
 function squareThroughWords(move, pvs, dialect) {
-  var [subject1, subject2, bal, hand, angle, beats] = pvs
-  var [ssubject1, ssubject2, sbal, shand, sangle, sbeats] = parameter_strings(
+  var [_subject1, _subject2, _bal, hand, angle, _beats] = pvs
+  var [ssubject1, ssubject2, sbal, shand, _sangle, _sbeats] = parameter_strings(
     move,
     pvs,
     dialect
@@ -1747,6 +1744,7 @@ defineFigure(
   {
     words: squareThroughWords,
     change: squareThroughChange,
+    // eslint-disable-next-line no-sparse-arrays -- parameters 0 and 1 have no label
     labels: [, , "odd bal"],
     goodBeats: squareThroughGoodBeats,
   }
@@ -1765,7 +1763,7 @@ defineFigure("stand still", [param("beats_8")], {
 ////////////////////////////////////////////////
 
 function starGoodBeats(figure) {
-  var [right_hand, angle, wrist_grip, beats] = figure.parameter_values
+  var [_right_hand, angle, _wrist_grip, beats] = figure.parameter_values
   var three_places_in_about_eight_beats =
     angle === 270 && 6 <= beats && beats <= 8
   var one_place_per_two_beats = angle / beats === 45
@@ -1773,8 +1771,8 @@ function starGoodBeats(figure) {
 }
 
 function starWords(move, pvs, dialect) {
-  var [right_hand, places, wrist_grip, beats] = pvs
-  var [sright_hand, splaces, swrist_grip, sbeats] = parameter_strings(
+  var [_right_hand, _places, wrist_grip, _beats] = pvs
+  var [sright_hand, splaces, swrist_grip, _sbeats] = parameter_strings(
     move,
     pvs,
     dialect
@@ -1803,13 +1801,13 @@ defineFigure(
 ////////////////////////////////////////////////
 
 function starPromenadeGoodBeats(figure) {
-  var [who, dir, angle, beats] = figure.parameter_values
+  var [_who, _dir, angle, beats] = figure.parameter_values
   return 180 / 4 === angle / beats
 }
 
 function starPromenadeWords(move, pvs, dialect) {
-  var [who, dir, angle, beats] = pvs
-  var [swho, sdir, sangle, sbeats] = parameter_strings(move, pvs, dialect)
+  var [who, _dir, _angle, _beats] = pvs
+  var [swho, sdir, sangle, _sbeats] = parameter_strings(move, pvs, dialect)
   var smove = moveSubstitution(move, dialect)
   return words(who != "gentlespoons" && swho, smove, sdir, sangle)
 }
@@ -1834,23 +1832,23 @@ defineRelatedMove2Way("star promenade", "butterfly whirl")
 ////////////////////////////////////////////////
 
 function swingAlias(figure) {
-  var [who, prefix, beats] = figure.parameter_values
+  var [_who, prefix, _beats] = figure.parameter_values
   return prefix === "meltdown" ? "meltdown swing" : "swing"
 }
 
 function swingChange(figure, index) {
   var pvs = figure.parameter_values
-  var [who, prefix, beats] = pvs
+  var [_who, prefix, beats] = pvs
   const prefix_idx = 1
   const beats_idx = 2
   if (prefix !== "none" && index === prefix_idx && beats <= 8) {
-    beats = figure.parameter_values[beats_idx] = 16
+    figure.parameter_values[beats_idx] = 16
   }
 }
 
 function swingGoodBeats(figure) {
   var pvs = figure.parameter_values
-  var [who, prefix, beats] = pvs
+  var [_who, prefix, beats] = pvs
   if ("none" === prefix) {
     return 8 <= beats && beats <= 16
   } else {
@@ -1859,8 +1857,8 @@ function swingGoodBeats(figure) {
 }
 
 function swingWords(move, pvs, dialect) {
-  var [who, prefix, beats] = pvs
-  var [swho, sprefix, sbeats] = parameter_strings(move, pvs, dialect)
+  var [_who, prefix, beats] = pvs
+  var [swho, _sprefix, _sbeats] = parameter_strings(move, pvs, dialect)
   var no_prefix = prefix === "none"
   var bprefix = prefix === "balance" ? "balance &" : prefix === "*" ? "*" : ""
   var smove = moveSubstitution(move, dialect)
@@ -1895,8 +1893,8 @@ defineFigureAlias("meltdown swing", "swing", [
 ///////////////////////////////////////////////
 
 function turnAloneWords(move, pvs, dialect) {
-  var [who, custom, beats] = pvs
-  var [swho, scustom, sbeats] = parameter_words(move, pvs, dialect)
+  var [who, _custom, _beats] = pvs
+  var [swho, scustom, _sbeats] = parameter_words(move, pvs, dialect)
   var smove = moveSubstitution(move, dialect)
   return words("everyone" !== who && swho, smove, scustom)
 }
@@ -1912,8 +1910,8 @@ defineFigure(
 ////////////////////////////////////////////////
 
 function zigZagWords(move, pvs, dialect) {
-  var [who, spin, ender, beats] = pvs
-  var [swho, sspin, sender, sbeats] = parameter_strings(move, pvs, dialect)
+  var [who, spin, ender, _beats] = pvs
+  var [swho, sspin, sender, _sbeats] = parameter_strings(move, pvs, dialect)
   // var smove = moveSubstitution(move, dialect);
   var comma_maybe = ender === "allemande" && comma
   var return_sspin = spin ? ("*" === spin ? "*" : "right") : "left"

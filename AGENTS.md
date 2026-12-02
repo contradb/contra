@@ -82,6 +82,7 @@ yarn build                        # esbuild: legacy.js + search_page.js, dart-sa
 yarn watch:js                     # esbuild --watch, separate terminal, optional
 yarn watch:css                    # dart-sass --watch, separate terminal, optional
 yarn typecheck                    # tsc --noEmit
+yarn lint                         # ESLint 10 flat config: app/javascript + spec/javascript
 bin/rspec                         # Ruby suite
 bin/rspec spec/models/dance_spec.rb:12
 bin/rspec --tag smoke             # critical paths only
@@ -268,9 +269,11 @@ so prune only what you created.
   `_prefix` where present.
 - JS/TS: Prettier 3 is a devDependency (`yarn prettier`), configured for **no
   semicolons** and `trailingComma: es5`; TypeScript 7 is strict; React function
-  components/hooks live in `app/javascript`. There is no lint step: ESLint and
-  `eslint-loader` were webpack-only and went with it, and the table is TanStack
-  Table 9.
+  components/hooks live in `app/javascript`. `yarn lint` runs ESLint 10 with the
+  flat config in `eslint.config.mjs` (typescript-eslint, react, react-hooks)
+  over `app/javascript/`, `spec/javascript/`, and the root config files; the
+  legacy controllers in `app/assets/javascripts/` are not linted. The table is
+  TanStack Table 9.
 - Prefer model/request/controller specs for logic. Add JS tests for hooks and
   pure components. Reserve `js: true` for behavior that truly needs a browser.
 - New search behavior needs a `filter_dances` spec and a `doc/search.md` update.
@@ -304,6 +307,12 @@ so prune only what you created.
   need `yarn build` to have run (the Docker image and CI both do it). There is
   no dev server; `yarn watch:js`/`yarn watch:css` replace it with a browser
   refresh.
+- **Two TypeScripts:** TypeScript 7 ships no programmatic API yet, so
+  `package.json` aliases `typescript` to `@typescript/typescript6` (the 6.x
+  API that typescript-eslint and `yarn lint` load) and `@typescript/native` to
+  `typescript@7` (whose `tsc` is what `yarn typecheck` runs). Keep both aliases
+  and do not "simplify" them back to a single `typescript` dependency until
+  typescript-eslint supports the 7.1 API.
 - **Sprockets still serves assets:** `app/assets/builds` is prepended to
   `config.assets.paths` so the built `application.css` wins over its
   `app/assets/stylesheets/application.scss` source. Do not link the

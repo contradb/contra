@@ -122,7 +122,7 @@ defineParam("ricochet4_false", {
   ui: "chooser_boolean",
 })
 
-function stringParamBeatsNotN(n) {
+function stringParamBeatsNotN(_n) {
   return function(value) {
     return value.toString()
   }

@@ -1,7 +1,6 @@
 // React entrypoint (was the Webpacker pack app/javascript/packs/search_page.tsx).
 // Mounts AdvancedSearch into #root on the search page.
 
-import * as React from "react"
 import { createRoot } from "react-dom/client"
 import AdvancedSearch from "../advanced-search"
 

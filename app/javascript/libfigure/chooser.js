@@ -196,6 +196,7 @@ export const dancers = function() {
   return dancerMenuForChooser(chooser("chooser_dancers"))
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- called from dances.js and app/views/dances/_chooser.html.erb
 var heyLengthMenu = (function() {
   var pairz = dancerMenuForChooser(chooser("chooser_pairz"))
   var acc = ["full", "half"]

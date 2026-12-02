@@ -24,6 +24,7 @@ export function invertPair(whostr, dialect) {
   }
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- called from dances.js and app/views/dances/_form.html.erb
 function labelForBeats(beats) {
   if (beats % 16 == 0)
     switch (beats / 16) {

@@ -220,7 +220,6 @@ const removeHelper = (root, target, rootHit) => {
       return root.shallowCopy({ subexpressions: sube.filter(e => e) })
     else return root
   }
-  return root
 }
 
 const throwRemoveError = () => {
@@ -243,7 +242,7 @@ let nullaryMixin = Base =>
       return 0
     }
 
-    static castFrom(searchEx) {
+    static castFrom(_searchEx) {
       return new this()
     }
   }
@@ -379,7 +378,7 @@ export class FigureSearchEx extends nullaryMixin(SearchEx) {
     return new constructor({ move: lisp[1], parameters: lisp.slice(2) })
   }
 
-  static castFrom(searchEx) {
+  static castFrom(_searchEx) {
     return new this({ move: "*" })
   }
 
@@ -413,7 +412,7 @@ class FormationSearchEx extends nullaryMixin(SearchEx) {
     return new constructor({ formation: lisp[1] })
   }
 
-  static castFrom(searchEx) {
+  static castFrom(_searchEx) {
     return new this({ formation: "improper" })
   }
 }
@@ -555,7 +554,7 @@ export class ConstantNumericEx extends NumericEx {
     return [this.op, this.number]
   }
 
-  static castFrom(searchEx) {
+  static castFrom(_searchEx) {
     return new this({ number: 0 })
   }
 
@@ -588,7 +587,7 @@ class TagNumericEx extends NumericEx {
     return [this.op, this.tag]
   }
 
-  static castFrom(searchEx) {
+  static castFrom(_searchEx) {
     return new this({ tag: "verified" })
   }
 
@@ -615,7 +614,7 @@ class CountMatchesNumericEx extends unaryMixin(NumericEx) {
     return [this.op, this.subexpressions[0].toLisp()]
   }
 
-  static castFrom(searchEx) {
+  static castFrom(_searchEx) {
     return new this({ subexpressions: [SearchEx.default()] })
   }
 }

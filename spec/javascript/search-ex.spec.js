@@ -102,7 +102,7 @@ describe("cast", () => {
       from: ["not", ["figure", "star"]],
       want: ["progress-with", ["figure", "star"]],
     },
-  ].forEach(function({ from, op, want }, i) {
+  ].forEach(function({ from, op, want }) {
     const fromEx = SearchEx.fromLisp(from)
     const got = fromEx.castTo(op).toLisp()
     test(`${fromEx}.castTo('${op}') ≈> ${JSON.stringify(want)}`, () => {

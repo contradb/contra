@@ -437,7 +437,6 @@ const ColumnVisToggles = ({
       <div className="table-column-vis-toggles">
         {columns.map((column, i) => (
           <ColumnVisToggle
-            column={column}
             index={i}
             visible={visibleColumns[i]}
             setVisible={vis => {
@@ -454,12 +453,10 @@ const ColumnVisToggles = ({
 }
 
 const ColumnVisToggle = ({
-  column,
   index,
   visible,
   setVisible,
 }: {
-  column: any
   index: number
   visible: boolean
   setVisible: (vis: boolean) => void
