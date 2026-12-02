@@ -10,7 +10,12 @@ gem 'listen'
 gem 'angularjs-rails', '~> 1.4', '>= 1.4.7'
 
 # Bundle edge Rails instead: gem 'rails', github: 'rails/rails'
-gem 'rails', '~> 5.2.0'
+gem 'rails', '~> 6.0.6'
+
+# 1.3.5 removed the logger require that Rails < 7.1.3.3 depends on, which breaks
+# boot with "uninitialized constant ActiveSupport::LoggerThreadSafeLevel::Logger".
+# Drop this pin when the ladder reaches Rails 7.1.3.3 or later.
+gem 'concurrent-ruby', '< 1.3.5'
 
 gem 'pg'
 gem 'puma', '~> 5.6'   # 5.6.x is the security-fixed 5.x line; puma 8 comes with Ruby 3.4 in the Rails ladder
