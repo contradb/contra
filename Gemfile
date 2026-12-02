@@ -1,13 +1,7 @@
 source 'https://rubygems.org'
-source 'https://rails-assets.org' do
-  gem 'rails-assets-angucomplete-alt'
-  gem 'rails-assets-angular'   # dependency of angucomplete-alt; listed here so Bundler fetches it from rails-assets.org
-end
 
 gem 'bootsnap'
 gem 'listen'
-
-gem 'angularjs-rails', '~> 1.4', '>= 1.4.7'
 
 # Bundle edge Rails instead: gem 'rails', github: 'rails/rails'
 gem 'rails', '~> 5.2.0'
@@ -16,16 +10,14 @@ gem 'pg'
 gem 'puma'
 gem 'sd_notify'
 
-# Use SCSS for stylesheets
+# Sass for the stylesheet that dart-sass does not compile (i.e. nothing today;
+# kept for the Sprockets engine until Phase 5 removes Sprockets).
 gem 'sassc-rails'
-# Use Uglifier as compressor for JavaScript assets
-gem 'uglifier', '>= 1.3.0'
 
 gem 'mini_racer'
 
-# Use jquery as the JavaScript library
-gem 'jquery-rails'
-gem 'jquery-ui-rails'
+# jQuery, jQuery UI, AngularJS, Bootstrap and friends are npm packages now and
+# are bundled by esbuild; the asset-pipeline gems for them are gone.
 
 # Turbolinks is more hassle than it's worth right now
 # gem 'turbolinks' '~> 5.x'
@@ -55,20 +47,12 @@ end
 group :test do
   gem 'capybara'
   gem 'capybara-selenium'
+  gem 'simplecov', '~> 0.21.2', require: false
 end
 
-# Babel JS cross-compiler http://nandovieira.com/using-es2015-with-asset-pipeline-on-ruby-on-rails
-# gem 'sprockets', '~> 4.x'
-# gem 'sprockets-es6'
-# gem 'babel-schmooze-sprockets'
+# Sprockets still serves the esbuild/dart-sass outputs from app/assets/builds.
 gem 'sprockets'
-gem 'sprockets-es6'
-
-
-# Helpers for Twitter Bootstrap
-gem 'bootstrap-sass', '>= 3.4.1'
-gem 'bootstrap-toggle-rails'
-gem 'sprockets-rails' # , '~> 2.3.2'
+gem 'sprockets-rails'
 
 gem 'devise'
 
@@ -76,9 +60,4 @@ gem 'redcarpet'
 
 gem 'rails-controller-testing'
 
-gem 'jquery-datatables-rails', git: 'https://github.com/contradb/jquery-datatables-rails.git'
-gem 'ajax-datatables-rails'
-
 gem 'actionview-encoded_mail_to'
-
-gem 'webpacker', '~> 4.x'
