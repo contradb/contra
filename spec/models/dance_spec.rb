@@ -3,27 +3,27 @@ require 'rails_helper'
 
 RSpec.describe Dance, type: :model do
   it ':dance_with_a_custom factory produces dances with a custom figure' do
-    dance = FactoryGirl.build(:dance_with_a_custom, custom_text: 'wombats')
+    dance = FactoryBot.build(:dance_with_a_custom, custom_text: 'wombats')
     expect(dance).to be_valid
     expect(dance.figures.first['parameter_values'].first).to eq('wombats')
   end
 
   it "'alphabetical' scope returns dances in case-insensitive alphabetical order" do
     titles = ["AAAA","DDDD","cccc","BBBB"]
-    titles.each {|title| FactoryGirl.create :dance, title: title }
+    titles.each {|title| FactoryBot.create :dance, title: title }
     expect(Dance.alphabetical.pluck(:title)).to eq ["AAAA","BBBB","cccc","DDDD"]
   end
 
   describe 'memoizing figures' do
     it 'caches' do
-      dance = FactoryGirl.build(:dance)
+      dance = FactoryBot.build(:dance)
       figures = dance.figures
       expect(dance.figures).to be(figures)
     end
 
     it 'cache invalidates on figures=' do
-      dance = FactoryGirl.build(:dance)
-      dance2 = FactoryGirl.build(:box_the_gnat_contra)
+      dance = FactoryBot.build(:dance)
+      dance2 = FactoryBot.build(:box_the_gnat_contra)
       figures = dance.figures
       dance.figures = dance2.figures
       expect(dance.figures).to_not eq(figures)
@@ -31,8 +31,8 @@ RSpec.describe Dance, type: :model do
     end
 
     it 'cache invalidates on figures_json=' do
-      dance = FactoryGirl.build(:dance)
-      dance2 = FactoryGirl.build(:box_the_gnat_contra)
+      dance = FactoryBot.build(:dance)
+      dance2 = FactoryBot.build(:box_the_gnat_contra)
       figures = dance.figures
       dance.figures_json = dance2.figures_json
       expect(dance.figures).to_not eq(figures)
@@ -41,15 +41,15 @@ RSpec.describe Dance, type: :model do
   end
 
   describe "permissions" do
-    let! (:admonsterator) { FactoryGirl.create(:user, admin: true) }
-    let (:user_a) { FactoryGirl.create(:user) }
-    let (:user_b) { FactoryGirl.create(:user) }
-    let! (:dance_a0) { FactoryGirl.create(:dance, user: user_a, title: "dance a0", publish: :off) }
-    let! (:dance_a1) { FactoryGirl.create(:dance, user: user_a, title: "dance a1", publish: :sketchbook) }
-    let! (:dance_a2) { FactoryGirl.create(:dance, user: user_a, title: "dance a2", publish: :all) }
-    let! (:dance_b0) { FactoryGirl.create(:dance, user: user_b, title: "dance b0", publish: :off) }
-    let! (:dance_b1) { FactoryGirl.create(:dance, user: user_b, title: "dance b1", publish: :sketchbook) }
-    let! (:dance_b2) { FactoryGirl.create(:dance, user: user_b, title: "dance b2", publish: :all) }
+    let! (:admonsterator) { FactoryBot.create(:user, admin: true) }
+    let (:user_a) { FactoryBot.create(:user) }
+    let (:user_b) { FactoryBot.create(:user) }
+    let! (:dance_a0) { FactoryBot.create(:dance, user: user_a, title: "dance a0", publish: :off) }
+    let! (:dance_a1) { FactoryBot.create(:dance, user: user_a, title: "dance a1", publish: :sketchbook) }
+    let! (:dance_a2) { FactoryBot.create(:dance, user: user_a, title: "dance a2", publish: :all) }
+    let! (:dance_b0) { FactoryBot.create(:dance, user: user_b, title: "dance b0", publish: :off) }
+    let! (:dance_b1) { FactoryBot.create(:dance, user: user_b, title: "dance b1", publish: :sketchbook) }
+    let! (:dance_b2) { FactoryBot.create(:dance, user: user_b, title: "dance b2", publish: :all) }
     let (:dances) { [dance_a0, dance_a1, dance_a2, dance_b0, dance_b1, dance_b2] }
 
     describe '#readable?' do
@@ -119,7 +119,7 @@ RSpec.describe Dance, type: :model do
 
   describe '#aliases' do
     it 'works' do
-      expect(FactoryGirl.build(:box_the_gnat_contra).aliases).to eq(['box the gnat',
+      expect(FactoryBot.build(:box_the_gnat_contra).aliases).to eq(['box the gnat',
                                                                      'swat the flea',
                                                                      'swing',
                                                                      'allemande',
@@ -129,36 +129,36 @@ RSpec.describe Dance, type: :model do
     end
 
     it "passes 'empty figure' through as nil" do
-      expect(FactoryGirl.build(:dance_with_empty_figure).aliases).to eq(['swing', nil])
+      expect(FactoryBot.build(:dance_with_empty_figure).aliases).to eq(['swing', nil])
     end
   end
 
   describe "#moves_that_precede_move" do
     it 'works' do
-      dance = FactoryGirl.build(:box_the_gnat_contra)
+      dance = FactoryBot.build(:box_the_gnat_contra)
       expect(dance.moves_that_precede_move('swat the flea')).to eq(Set.new(['box the gnat']))
     end
 
     it "glosses over 'empty figure'" do
-      dance = FactoryGirl.build(:dance_with_empty_figure)
+      dance = FactoryBot.build(:dance_with_empty_figure)
       expect(dance.moves_that_precede_move('swing')).to eq(Set.new(['swing']))
     end
   end
 
   describe "#moves_that_follow_move" do
     it 'works' do
-      dance = FactoryGirl.build(:box_the_gnat_contra)
+      dance = FactoryBot.build(:box_the_gnat_contra)
       expect(dance.moves_that_follow_move('box the gnat')).to eq(Set.new(['swat the flea']))
     end
 
     it "glosses over 'empty figure'" do
-      dance = FactoryGirl.build(:dance_with_empty_figure)
+      dance = FactoryBot.build(:dance_with_empty_figure)
       expect(dance.moves_that_follow_move('swing')).to eq(Set.new(['swing']))
     end
   end
 
   it '#set_text_to_dialect' do
-    dance = FactoryGirl.build(:dance_with_a_custom,
+    dance = FactoryBot.build(:dance_with_a_custom,
                               custom_text: 'custom allemande gentlespoons custom',
                               figure_note: 'figure-note allemande figure-note',
                               preamble: 'preamble allemande preamble',
@@ -173,7 +173,7 @@ RSpec.describe Dance, type: :model do
   end
 
   describe 'tags' do
-    let (:dut) {FactoryGirl.create(:dut)}
+    let (:dut) {FactoryBot.create(:dut)}
 
     it '#duts association' do
       expect(dut.dance.duts.to_a).to eq([dut])

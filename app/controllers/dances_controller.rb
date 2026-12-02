@@ -8,16 +8,6 @@ class DancesController < ApplicationController
   before_action :authenticate_dance_readable!, only: [:show]
   before_action :set_dialect_json_for_editing, only: [:new, :create, :edit, :update]
 
-  def index
-    @dances = Dance.readable_by(current_user).alphabetical
-    respond_to do |format|
-      format.html
-      format.json do
-        render(json: DanceDatatable.new(view_context, user: current_user, figure_query: figure_query_param, dialect: dialect))
-      end
-    end
-  end
-
   def show
     @dialect = dialect
     @show_validation = @show_moderation = current_user&.admin?
@@ -106,11 +96,6 @@ class DancesController < ApplicationController
                                                  :publish)
       cleaned_json = JSLibFigure.sanitize_json dirty_json[:figures_json]
       dirty_json.merge(figures_json: cleaned_json)
-    end
-
-    def figure_query_param
-      # params.permit(:draw, :columns, :order, :start, :length, :search, :format, excludeMoves: [], figureQuery: [])
-      params.permit!['figureQuery']
     end
 
     def dance_params_with_real_choreographer(c)

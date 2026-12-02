@@ -310,7 +310,9 @@ function massageDanceAutocompleteHashes(array_of_hashes) {
     }
   }
   app.controller("ActivitiesController", ["$scope", scopeInit])
-  app.directive("contraDragAndDropActivities", function($compile) {
+  // No $compile here: AngularJS implicit DI breaks when a bundler mangles the
+  // parameter names, and this factory never used the dependency.
+  app.directive("contraDragAndDropActivities", function() {
     return function(scope, element, attrs) {
       // restrict: 'A',
       scope.attachDragAndDropEventHandlers(element)

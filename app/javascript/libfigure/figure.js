@@ -1,3 +1,9 @@
+import { comma, words } from "./words"
+import { throw_up } from "./util"
+import { moveSubstitution, moveSubstitutionWithEscape, moveSubstitutionWithoutForm, parameter_strings, parameter_words } from "./define-figure"
+import { invertPair } from "./dance"
+import { stringParamHand, stringParamShoulders, stringParamShouldersTerse } from "./param"
+import { dancerIsPair, heyLengthMeetTimes, indefiniteArticleFor, parseHeyLength } from "./util"
 //  _____ ___ ____ _   _ ____  _____
 // |  ___|_ _/ ___| | | |  _ \| ____|
 // | |_   | | |  _| | | | |_) |  _|
