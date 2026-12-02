@@ -175,10 +175,11 @@ RSpec.describe DancesController, type: :controller do
     login_user
     context "with valid params" do
       let(:dance) { FactoryGirl.create(:dance) }
-      let(:new_attributes) { {choreographer_name: 'Abe Baker', start_type: 'four face four'} }
+      let(:new_attributes) { {choreographer_name: 'Abe Baker', start_type: 'four face four', figures_json: '[]'} }
       before(:each) { @request.env['HTTP_REFERER'] = dance_url(dance) }
 
-      xit "updates the requested dance" do
+      it "updates the requested dance" do
+        dance = FactoryGirl.create(:dance, user: subject.current_user)
         put :update, params: {:id => dance.to_param, :dance => new_attributes}
         dance.reload
         expect(dance.start_type).to eq('four face four')
@@ -223,9 +224,9 @@ RSpec.describe DancesController, type: :controller do
 
   describe "DELETE #destroy" do
     login_user
-    xit "destroys the requested dance" do
+    it "destroys the requested dance" do
       @request.env['HTTP_REFERER'] = '/dances'
-      dance = FactoryGirl.create(:dance)
+      dance = FactoryGirl.create(:dance, user: subject.current_user)
       expect {delete :destroy, params: {:id => dance.to_param}}.to change(Dance, :count).by(-1)
     end
 

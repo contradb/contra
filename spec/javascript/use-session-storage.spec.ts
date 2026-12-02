@@ -1,5 +1,4 @@
-import React from "react"
-import { renderHook, act } from "@testing-library/react-hooks"
+import { renderHook, act } from "@testing-library/react"
 
 import useSessionStorage from "../../app/javascript/use-session-storage"
 
@@ -27,7 +26,7 @@ describe("returned setter", () => {
 
     expect(result.current[0]).toBe("5")
     act(() => {
-      const [val, setVal] = result.current
+      const [, setVal] = result.current
       setVal("6")
     })
 
@@ -38,7 +37,7 @@ describe("returned setter", () => {
     const { result } = renderHook(() => useSessionStorage(key, "5"))
 
     act(() => {
-      const [val, setVal] = result.current
+      const [, setVal] = result.current
       setVal("6")
     })
 

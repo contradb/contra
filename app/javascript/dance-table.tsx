@@ -1,9 +1,25 @@
 import * as React from "react"
 import { useEffect } from "react"
-import { useTable, usePagination, useSortBy } from "react-table"
+import {
+  columnVisibilityFeature,
+  createColumnHelper,
+  rowPaginationFeature,
+  rowSortingFeature,
+  tableFeatures,
+  useTable,
+} from "@tanstack/react-table"
 import { NaturalNumberEditor } from "./natural-number-editor"
 import Filter from "./filter"
 import { Breakpoint } from "./use-bootstrap3-breakpoint"
+
+// TanStack Table v9 needs its features registered explicitly. The table is
+// server-driven (manual sorting + manual pagination), so only the state /
+// handler features are needed; no client row models.
+const features = tableFeatures({
+  rowSortingFeature,
+  rowPaginationFeature,
+  columnVisibilityFeature,
+})
 
 // TODO: use rails route helpers
 const choreographerPath = (cid: number): string => {
@@ -16,8 +32,8 @@ const dancePath = (danceId: number): string => {
   return "/dances/" + danceId
 }
 
-const ChoreographerCell = (props: any): JSX.Element => {
-  const values: SearchDancesDanceJson = props.row.original // shouldn't I be looking at props.row.values? It only has the accessor'd field in the column definition.
+const ChoreographerCell = (props: any): React.JSX.Element => {
+  const values: SearchDancesDanceJson = props.row.original
   return (
     <a href={choreographerPath(values.choreographer_id)}>
       {values.choreographer_name}
@@ -25,85 +41,95 @@ const ChoreographerCell = (props: any): JSX.Element => {
   )
 }
 
-const UserCell = (props: any): JSX.Element => {
-  const values: SearchDancesDanceJson = props.row.original // shouldn't I be looking at props.row.values? It only has the accessor'd field in the column definition.
+const UserCell = (props: any): React.JSX.Element => {
+  const values: SearchDancesDanceJson = props.row.original
   return <a href={userPath(values.user_id)}>{values.user_name}</a>
 }
 
-const DanceTitleCell = (props: any): JSX.Element => {
-  const values: SearchDancesDanceJson = props.row.original // shouldn't I be looking at props.row.values? It only has the accessor'd field in the column definition.
+const DanceTitleCell = (props: any): React.JSX.Element => {
+  const values: SearchDancesDanceJson = props.row.original
   return <a href={dancePath(values.id)}>{values.title}</a>
 }
 
 // time looks like: '2019-10-13T06:22:08.818Z'
-const DateCell = (time: string): JSX.Element => (
+const DateCell = (time: string): React.JSX.Element => (
   <>{new Date(time).toLocaleDateString()}</>
 )
 
-const CreatedAtDateCell = (props: any /* Cell */): JSX.Element =>
-  DateCell(props.row.values.created_at)
+const CreatedAtDateCell = (props: any /* Cell */): React.JSX.Element =>
+  DateCell(props.row.original.created_at)
 
-const UpdatedAtDateCell = (props: any /* Cell */): JSX.Element =>
-  DateCell(props.row.values.updated_at)
+const UpdatedAtDateCell = (props: any /* Cell */): React.JSX.Element =>
+  DateCell(props.row.original.updated_at)
 
-const MatchingFiguresHtmlCell = (props: any /* Cell */): JSX.Element => (
+const MatchingFiguresHtmlCell = (props: any /* Cell */): React.JSX.Element => (
   <div
     dangerouslySetInnerHTML={{
-      __html: props.row.values.matching_figures_html,
+      __html: props.row.original.matching_figures_html,
     }}
   />
 )
 
 type ColumnDefinition = {
-  Header: string
-  accessor: string
-  Cell?: (props: any) => JSX.Element
+  header: string
+  accessorKey: string
+  cell?: (props: any) => React.JSX.Element
   show: Breakpoint.Xs | Breakpoint.Md | false
-  disableSortBy?: boolean
+  enableSorting?: boolean
 }
 
-export const columnDefinitions: Array<ColumnDefinition> = [
-  {
-    Header: "Title",
-    accessor: "title",
-    Cell: DanceTitleCell,
-    show: Breakpoint.Xs,
-  },
-  {
-    Header: "Choreographer",
-    accessor: "choreographer_name",
-    Cell: ChoreographerCell,
-    show: Breakpoint.Xs,
-  },
-  { Header: "Hook", accessor: "hook", show: Breakpoint.Xs },
-  { Header: "Formation", accessor: "formation", show: Breakpoint.Md },
-  {
-    Header: "User",
-    accessor: "user_name",
-    Cell: UserCell,
-    show: Breakpoint.Md,
-  },
-  {
-    Header: "Entered",
-    accessor: "created_at",
-    Cell: CreatedAtDateCell,
-    show: Breakpoint.Md,
-  },
-  {
-    Header: "Updated",
-    accessor: "updated_at",
-    Cell: UpdatedAtDateCell,
-    show: false,
-  },
-  { Header: "Sharing", accessor: "publish", show: false },
-  {
-    Header: "Figures",
-    accessor: "matching_figures_html",
-    show: false,
-    Cell: MatchingFiguresHtmlCell,
-    disableSortBy: true,
-  },
-]
+const columnHelper = createColumnHelper<any, SearchDancesDanceJson>()
+
+export const columnDefinitions: Array<any> = columnHelper.columns([
+  columnHelper.accessor("title", {
+    header: "Title",
+    cell: DanceTitleCell,
+    meta: { show: Breakpoint.Xs },
+  }),
+  columnHelper.accessor("choreographer_name", {
+    header: "Choreographer",
+    cell: ChoreographerCell,
+    meta: { show: Breakpoint.Xs },
+  }),
+  columnHelper.accessor("hook", {
+    header: "Hook",
+    meta: { show: Breakpoint.Xs },
+  }),
+  columnHelper.accessor("formation", {
+    header: "Formation",
+    meta: { show: Breakpoint.Md },
+  }),
+  columnHelper.accessor("user_name", {
+    header: "User",
+    cell: UserCell,
+    meta: { show: Breakpoint.Md },
+  }),
+  columnHelper.accessor("created_at", {
+    header: "Entered",
+    cell: CreatedAtDateCell,
+    meta: { show: Breakpoint.Md },
+  }),
+  columnHelper.accessor("updated_at", {
+    header: "Updated",
+    cell: UpdatedAtDateCell,
+    meta: { show: false },
+  }),
+  columnHelper.accessor("publish", { header: "Sharing", meta: { show: false } }),
+  columnHelper.accessor("matching_figures_html", {
+    header: "Figures",
+    meta: { show: false },
+    cell: MatchingFiguresHtmlCell,
+    enableSorting: false,
+  }),
+] as any)
+
+// Column metadata that react-table 7 kept in the column definition itself is
+// now app metadata; keep the same shape for the visibility toggles.
+const columnMeta: Array<{ header: string; show: ColumnDefinition["show"] }> =
+  columnDefinitions.map((c: any) => ({
+    header: c.header as string,
+    show: (c as any).meta && (c as any).meta.show,
+  }))
 
 function PaginationSentence({
   pageOffset,
@@ -115,7 +141,7 @@ function PaginationSentence({
   pageCount: number
   matchCount: number
   isFiltered: boolean
-}): JSX.Element {
+}): React.JSX.Element {
   return (
     <span>
       Showing {pageOffset + 1} to {pageOffset + pageCount} of {matchCount}{" "}
@@ -125,22 +151,26 @@ function PaginationSentence({
 }
 
 function DanceTableTh({
-  column,
+  header,
+  table,
 }: {
-  column: any // ColumnInstance<SearchDancesDanceJson>
-}): JSX.Element {
+  header: any // Header<typeof features, SearchDancesDanceJson, unknown>
+  table: any
+}): React.JSX.Element {
+  const sorted = header.column.getIsSorted()
   return (
     <th
-      {...column.getHeaderProps(column.getSortByToggleProps())}
+      onClick={header.column.getToggleSortingHandler()}
       className={"dance-table-th"}
     >
       <div>
-        {column.render("Header")} {/* Add a sort direction indicator */}
-        {column.isSorted ? (
+        {header.isPlaceholder ? null : <table.FlexRender header={header} />}{" "}
+        {/* Add a sort direction indicator */}
+        {sorted ? (
           <span
             className={
               "glyphicon " +
-              (column.isSortedDesc
+              (sorted === "desc"
                 ? "glyphicon-sort-by-attributes-alt"
                 : "glyphicon-sort-by-attributes")
             }
@@ -197,43 +227,32 @@ export function DanceTable({
   initialSortBy?: any // SortBy
   visibleColumns: boolean[]
   setVisibleColumns: (val: boolean[]) => void
-}): JSX.Element {
-  // const tableState = useTableState({ pageIndex: 0 })
-  // const [{ pageIndex, pageSize }] = tableState
-
-  const tableOptions = {
+}): React.JSX.Element {
+  const table = useTable({
+    features,
     columns: columnDefinitions,
     data: searchDancesJson.dances,
     manualPagination: true,
-    manualSortBy: true, // after 7.0.0-rc2
-    manualSorting: true, // before 7.0.0-rc2
+    manualSorting: true,
     pageCount: controlledPageCount,
-    initialState: { sortBy: initialSortBy },
-  }
-  const {
-    flatColumns: columns,
-    getTableProps,
-    headerGroups,
-    prepareRow,
-    canPreviousPage,
-    canNextPage,
-    pageCount,
-    gotoPage,
-    nextPage,
-    previousPage,
-    setPageSize,
-    getTableBodyProps,
-    rows,
-    state: { sortBy, pageIndex, pageSize },
-  } = useTable(tableOptions, useSortBy, usePagination)
+    initialState: {
+      sorting: initialSortBy,
+      pagination: { pageIndex: 0, pageSize: 10 },
+    },
+  } as any)
+
+  const columns = table.getAllLeafColumns()
+  const { sorting, pagination } = table.state as any
+  const sortBy: SortBy = sorting
+  const pageIndex: number = pagination.pageIndex
+  const pageSize: number = pagination.pageSize
 
   useEffect(() => {
     if (columnDefinitions.length !== columns.length)
       throw new Error("columns and columnDefinitions are not the same length")
     for (let i = 0; i < columns.length; i++) {
       const show = visibleColumns[i]
-      const shown: boolean = columns[i].getToggleHiddenProps().checked
-      if (show !== shown) columns[i].toggleHidden(!show)
+      if (show !== columns[i].getIsVisible()) columns[i].toggleVisibility(!show)
     }
   }, [columns, visibleColumns])
 
@@ -253,33 +272,30 @@ export function DanceTable({
         visibleColumns={visibleColumns}
         setVisibleColumns={setVisibleColumns}
       />
-      <table
-        {...getTableProps()}
-        className="table table-bordered table-hover table-condensed dances-table-react"
-      >
+      <table className="table table-bordered table-hover table-condensed dances-table-react">
         <thead>
-          {headerGroups.map((headerGroup: any) => (
-            // eslint-disable-next-line react/jsx-key
-            <tr {...headerGroup.getHeaderGroupProps()}>
-              {headerGroup.headers.map((column: any) => (
-                <DanceTableTh column={column} key={column.index} />
+          {table.getHeaderGroups().map((headerGroup: any) => (
+            <tr key={headerGroup.id}>
+              {headerGroup.headers.map((header: any) => (
+                <DanceTableTh
+                  header={header}
+                  table={table}
+                  key={header.id}
+                />
               ))}
             </tr>
           ))}
         </thead>
-        <tbody {...getTableBodyProps()}>
-          {rows.map((row: any) => {
-            prepareRow(row)
-            return (
-              // eslint-disable-next-line react/jsx-key
-              <tr {...row.getRowProps()}>
-                {row.cells.map((cell: any) => (
-                  // eslint-disable-next-line react/jsx-key
-                  <td {...cell.getCellProps()}>{cell.render("Cell")}</td>
-                ))}
-              </tr>
-            )
-          })}
+        <tbody>
+          {table.getRowModel().rows.map((row: any) => (
+            <tr key={row.id}>
+              {row.getVisibleCells().map((cell: any) => (
+                <td key={cell.id}>
+                  <table.FlexRender cell={cell} />
+                </td>
+              ))}
+            </tr>
+          ))}
         </tbody>
       </table>
       <div className="dance-table-footer">
@@ -300,7 +316,7 @@ export function DanceTable({
             <select
               value={pageSize}
               onChange={e => {
-                setPageSize(Number(e.target.value))
+                table.setPageSize(Number(e.target.value))
               }}
               className="form-control"
             >
@@ -315,7 +331,7 @@ export function DanceTable({
             Go to page:{" "}
             <NaturalNumberEditor
               value={pageIndex + 1}
-              setValue={n => gotoPage(n - 1)}
+              setValue={n => table.setPageIndex(n - 1)}
               inputProperties={{
                 className: "page-number-entry",
                 style: { width: "100px" },
@@ -327,26 +343,26 @@ export function DanceTable({
           <div className="pagination">
             <TurnPageButton
               onClick={() => {
-                gotoPage(0)
+                table.setPageIndex(0)
               }}
-              isDisabled={!canPreviousPage}
+              isDisabled={!table.getCanPreviousPage()}
               label="<<"
             />{" "}
             <TurnPageButton
-              onClick={previousPage}
-              isDisabled={!canPreviousPage}
+              onClick={() => table.previousPage()}
+              isDisabled={!table.getCanPreviousPage()}
               label="<"
             />{" "}
             <TurnPageButton
-              onClick={nextPage}
-              isDisabled={!canNextPage}
+              onClick={() => table.nextPage()}
+              isDisabled={!table.getCanNextPage()}
               label=">"
             />{" "}
             <TurnPageButton
               onClick={() => {
-                gotoPage(pageCount - 1)
+                table.setPageIndex(table.getPageCount() - 1)
               }}
-              isDisabled={!canNextPage}
+              isDisabled={!table.getCanNextPage()}
               label=">>"
             />
           </div>
@@ -360,15 +376,11 @@ function TurnPageButton({
   label,
   onClick,
   isDisabled = false,
-}: // glyphicon,
-// iconIsFlipped = false,
-{
+}: {
   label: "<<" | "<" | ">" | ">>"
   onClick: () => void
   isDisabled?: boolean
-  // glyphicon: string
-  // iconIsFlipped?: boolean
-}): JSX.Element {
+}): React.JSX.Element {
   let glyphicon: string
   if (label === "<<") glyphicon = "glyphicon-fast-backward"
   else if (label === "<" || label === ">") glyphicon = "glyphicon-play"
@@ -401,6 +413,7 @@ export interface SearchDancesDanceJson {
   updated_at: string
   publish: string
   figures: string
+  matching_figures_html: string
 }
 
 export interface SearchDancesJson {
@@ -417,14 +430,14 @@ const ColumnVisToggles = ({
   columns: any[]
   visibleColumns: boolean[]
   setVisibleColumns: (val: boolean[]) => void
-}): JSX.Element => {
+}): React.JSX.Element => {
   return (
     <div className="table-column-vis-wrap">
       <label>Show columns </label>
       <div className="table-column-vis-toggles">
         {columns.map((column, i) => (
           <ColumnVisToggle
-            column={column}
+            index={i}
             visible={visibleColumns[i]}
             setVisible={vis => {
               const copy = [...visibleColumns]
@@ -440,19 +453,19 @@ const ColumnVisToggles = ({
 }
 
 const ColumnVisToggle = ({
-  column,
+  index,
   visible,
   setVisible,
 }: {
-  column: any
+  index: number
   visible: boolean
   setVisible: (vis: boolean) => void
-}): JSX.Element => {
+}): React.JSX.Element => {
   const toggleVisClass = visible ? "toggle-vis-active" : "toggle-vis-inactive"
   const className = "btn btn-xs " + toggleVisClass
   return (
     <button className={className} onClick={() => setVisible(!visible)}>
-      {column.Header}
+      {columnMeta[index].header}
     </button>
   )
 }

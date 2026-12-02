@@ -133,6 +133,44 @@ export class SearchEx {
   }
 }
 
+// Bundlers rename module-scope bindings under minification, so direct
+// eval(className) breaks in a production bundle. Resolve the class explicitly.
+function searchExClass(className) {
+  switch (className) {
+    case "SearchEx":
+      return SearchEx
+    case "FigureSearchEx":
+      return FigureSearchEx
+    case "FormationSearchEx":
+      return FormationSearchEx
+    case "NoSearchEx":
+      return NoSearchEx
+    case "NotSearchEx":
+      return NotSearchEx
+    case "AllSearchEx":
+      return AllSearchEx
+    case "AndSearchEx":
+      return AndSearchEx
+    case "OrSearchEx":
+      return OrSearchEx
+    case "FigurewiseAndSearchEx":
+      return FigurewiseAndSearchEx
+    case "ThenSearchEx":
+      return ThenSearchEx
+    case "CompareSearchEx":
+      return CompareSearchEx
+    case "ConstantNumericEx":
+      return ConstantNumericEx
+    case "TagNumericEx":
+      return TagNumericEx
+    case "CountMatchesNumericEx":
+      return CountMatchesNumericEx
+    case "ProgressWithSearchEx":
+      return ProgressWithSearchEx
+  }
+  return undefined
+}
+
 function registerSearchEx(className, ...props) {
   var op = className
   op = op.replace(/SearchEx$/, "")
@@ -142,7 +180,7 @@ function registerSearchEx(className, ...props) {
   op = op.replace(/ProgressWith/, "progress-with")
   op = op.toLowerCase()
   constructorNameToOp[className] = op
-  const constructor = eval(className)
+  const constructor = searchExClass(className)
   if (!constructor) {
     throw new Error("class name " + className + " not found")
   }
@@ -182,7 +220,6 @@ const removeHelper = (root, target, rootHit) => {
       return root.shallowCopy({ subexpressions: sube.filter(e => e) })
     else return root
   }
-  return root
 }
 
 const throwRemoveError = () => {
@@ -205,7 +242,7 @@ let nullaryMixin = Base =>
       return 0
     }
 
-    static castFrom(searchEx) {
+    static castFrom(_searchEx) {
       return new this()
     }
   }
@@ -341,7 +378,7 @@ export class FigureSearchEx extends nullaryMixin(SearchEx) {
     return new constructor({ move: lisp[1], parameters: lisp.slice(2) })
   }
 
-  static castFrom(searchEx) {
+  static castFrom(_searchEx) {
     return new this({ move: "*" })
   }
 
@@ -375,7 +412,7 @@ class FormationSearchEx extends nullaryMixin(SearchEx) {
     return new constructor({ formation: lisp[1] })
   }
 
-  static castFrom(searchEx) {
+  static castFrom(_searchEx) {
     return new this({ formation: "improper" })
   }
 }
@@ -517,7 +554,7 @@ export class ConstantNumericEx extends NumericEx {
     return [this.op, this.number]
   }
 
-  static castFrom(searchEx) {
+  static castFrom(_searchEx) {
     return new this({ number: 0 })
   }
 
@@ -550,7 +587,7 @@ class TagNumericEx extends NumericEx {
     return [this.op, this.tag]
   }
 
-  static castFrom(searchEx) {
+  static castFrom(_searchEx) {
     return new this({ tag: "verified" })
   }
 
@@ -577,7 +614,7 @@ class CountMatchesNumericEx extends unaryMixin(NumericEx) {
     return [this.op, this.subexpressions[0].toLisp()]
   }
 
-  static castFrom(searchEx) {
+  static castFrom(_searchEx) {
     return new this({ subexpressions: [SearchEx.default()] })
   }
 }

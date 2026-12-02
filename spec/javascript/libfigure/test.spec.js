@@ -1,11 +1,10 @@
 import { trimButLeaveNewlines, words, comma, tag, Tag, peek, lingoLineWords,
          FLATTEN_FORMAT_MARKDOWN,
          FLATTEN_FORMAT_HTML,
-         FLATTEN_FORMAT_UNSAFE_TEXT,
-         FLATTEN_FORMAT_SAFE_TEXT,
        } from 'libfigure/words.js';
 import { testDialect } from 'libfigure/util.js';
-import { moves } from 'libfigure/libfigure.js';
+// side effect only: registers every figure definition in `defined_events`
+import 'libfigure/libfigure.js';
 
 describe('trimButLeaveNewlines', () => {
   test('', () => {expect(trimButLeaveNewlines('')).toEqual('');});

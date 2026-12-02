@@ -1,4 +1,3 @@
-import React from "react"
 import { render, fireEvent } from "@testing-library/react"
 
 import NaturalNumberEditor from "../../app/javascript/natural-number-editor"

@@ -1,3 +1,5 @@
+import { throw_up } from "./util"
+import { libfigureUniq } from "./util"
 //        ____ _   _  ___   ___  ____  _____ ____
 //       / ___| | | |/ _ \ / _ \/ ___|| ____|  _ \
 //      | |   | |_| | | | | | | \___ \|  _| | |_) |
@@ -194,6 +196,7 @@ export const dancers = function() {
   return dancerMenuForChooser(chooser("chooser_dancers"))
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- called from dances.js and app/views/dances/_chooser.html.erb
 var heyLengthMenu = (function() {
   var pairz = dancerMenuForChooser(chooser("chooser_pairz"))
   var acc = ["full", "half"]

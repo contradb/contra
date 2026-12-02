@@ -1,3 +1,4 @@
+import { throw_up } from "./util"
 import {
   longestFirstSortFn,
   PUNCTUATION_CHARSET_STRING,
@@ -6,7 +7,7 @@ import {
 import { dancers } from "./chooser"
 import { moves } from "./define-figure"
 
-function Words(arr) {
+export function Words(arr) {
   this.arr = arr
 }
 
@@ -69,7 +70,6 @@ Words.prototype.toMarkdown = function() {
 Words.prototype.flatten = function(format) {
   var arr = this.arr
   var acc = []
-  var space_before = false
   for (var i = 0; i < arr.length; i++) {
     var wants_space_before =
       !this.scrunched() && -1 === wants_no_space_before.indexOf(peek(arr[i]))

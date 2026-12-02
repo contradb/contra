@@ -10,7 +10,7 @@ export const FigureSearchExEditorExtras = ({
 }: {
   searchEx: FigureSearchEx
   setSearchEx: (se: SearchEx) => void
-}): JSX.Element => {
+}): React.JSX.Element => {
   const dialect = useContext(DialectContext)
   const moveIsAsterisk = searchEx.move === "*"
   const skipParams = moveIsAsterisk || !searchEx.ellipsis
@@ -94,7 +94,7 @@ const ChooserChooser = ({
   setValue: (x: any) => void
   dialect: Dialect
   move: string
-}): JSX.Element => {
+}): React.JSX.Element => {
   if (presentChooserWithRadio(chooser)) {
     return <ChooserRadios chooser={chooser} value={value} setValue={setValue} />
   } else if (presentChooserWithSelect(chooser)) {
@@ -120,7 +120,7 @@ const ChooserRadios = ({
   chooser: Chooser
   value: any
   setValue: (x: any) => void
-}): JSX.Element => {
+}): React.JSX.Element => {
   const options: [string, string][] = (radioChooserOptions as any)[chooser.name]
   return (
     <div className="chooser-radio-container">
@@ -151,7 +151,7 @@ const ChooserSelect = ({
   setValue: (x: any) => void
   dialect: Dialect
   move: string
-}): JSX.Element => {
+}): React.JSX.Element => {
   const optionsfn: (
     move: string,
     d: Dialect
@@ -181,7 +181,7 @@ const ChooserText = ({
 }: {
   value: any
   setValue: (x: any) => void
-}): JSX.Element => {
+}): React.JSX.Element => {
   const [bouncyValue, setBouncyValue] = useState(value)
   const debouncedValue = useDebounce(bouncyValue)
   useEffect(() => setValue(debouncedValue), [debouncedValue, setValue])
@@ -196,7 +196,8 @@ const ChooserText = ({
   )
 }
 
-/* eslint-disable @typescript-eslint/camelcase */
+/* The chooser_* keys are the libfigure chooser names as they arrive from
+   Ruby, so snake_case is required here. */
 const radioChooserOptions = {
   chooser_boolean: [["*", "*"], [true, "yes"], [false, "no"]],
   chooser_spin: [["*", "*"], [true, "clockwise"], [false, "ccw"]],
@@ -213,7 +214,6 @@ const radioChooserOptions = {
   chooser_give: [["*", "*"], [true, "give & take"], [false, "take"]],
   chooser_half_or_full: [["*", "*"], [0.5, "half"], [1.0, "full"]],
 }
-/* eslint-enable @typescript-eslint/camelcase */
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const angleOptions = (move: string, dialect: Dialect): string[] => [
@@ -224,7 +224,7 @@ const angleOptions = (move: string, dialect: Dialect): string[] => [
   ]),
 ]
 
-/* eslint-disable @typescript-eslint/camelcase,@typescript-eslint/no-unused-vars */
+/* eslint-disable @typescript-eslint/no-unused-vars -- the chooser_* entries share one lookup signature; most ignore the move/dialect arguments */
 const selectChooserOptions = {
   chooser_revolutions: angleOptions,
   chooser_places: angleOptions,
@@ -358,7 +358,7 @@ const selectChooserOptions = {
     {}
   ),
 }
-/* eslint-enable @typescript-eslint/camelcase,@typescript-eslint/no-unused-vars */
+/* eslint-enable @typescript-eslint/no-unused-vars */
 
 const presentChooserWithRadio = (chooser: Chooser): boolean =>
   chooser.name in radioChooserOptions
@@ -371,7 +371,7 @@ const MoveMenuOptionsHelper = ({
   dialect,
 }: {
   dialect: Dialect
-}): JSX.Element => (
+}): React.JSX.Element => (
   <>
     {[
       { term: "*", substitution: "any figure" },
@@ -396,7 +396,7 @@ export const EllipsisToggle = ({
 }: {
   checked: boolean
   setChecked: (checked: boolean) => void
-}): JSX.Element => {
+}): React.JSX.Element => {
   const classes =
     "search-ex-toggle-parameters btn " +
     (checked ? "btn-primary" : "btn-default")

@@ -1,16 +1,31 @@
 {
   "compilerOptions": {
     "declaration": false,
-    "emitDecoratorMetadata": true,
-    "experimentalDecorators": true,
-    "lib": ["es6", "es2019.array", "dom"],
-    "module": "es6",
-    "moduleResolution": "node",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
     "sourceMap": true,
     "strict": true,
-    "target": "es5",
-    "jsx": "react",
-    "esModuleInterop": true
+    "target": "ES2022",
+    "jsx": "react-jsx",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "paths": {
+      "use-filter": [
+        "./app/javascript/use-filter"
+      ],
+      "use-bootstrap3-breakpoint": [
+        "./app/javascript/use-bootstrap3-breakpoint"
+      ],
+      "libfigure/*": [
+        "./app/javascript/libfigure/*"
+      ]
+    }
   },
   "exclude": [
     "**/*.spec.ts",

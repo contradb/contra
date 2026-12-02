@@ -102,7 +102,7 @@ describe("cast", () => {
       from: ["not", ["figure", "star"]],
       want: ["progress-with", ["figure", "star"]],
     },
-  ].forEach(function({ from, op, want }, i) {
+  ].forEach(function({ from, op, want }) {
     const fromEx = SearchEx.fromLisp(from)
     const got = fromEx.castTo(op).toLisp()
     test(`${fromEx}.castTo('${op}') ≈> ${JSON.stringify(want)}`, () => {
@@ -284,7 +284,7 @@ describe("remove()", () => {
   it("depth 0 hit", () => {
     const oldRoot = SearchEx.fromLisp(["figure", "*"])
     const oldSub = oldRoot
-    expect(() => oldRoot.remove(oldSub)).toThrowError("attempt to remove self")
+    expect(() => oldRoot.remove(oldSub)).toThrow("attempt to remove self")
   })
 
   it("depth 0 miss", () => {
@@ -594,7 +594,7 @@ describe("withAdditionalSubexpression", () => {
   it("throws when there is no space", () => {
     const se = SearchEx.fromLisp(["figure", "swing"])
     const msg = "subexpressions are full"
-    expect(() => se.withAdditionalSubexpression()).toThrowError(msg)
+    expect(() => se.withAdditionalSubexpression()).toThrow(msg)
   })
 })
 

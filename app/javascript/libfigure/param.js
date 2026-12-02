@@ -1,3 +1,9 @@
+import { dancerMenuForChooser } from "./chooser"
+import { lingoLineWords } from "./words"
+import { stringInDialect } from "./define-figure"
+import { degreesToPlaces, degreesToRotations, moveCaresAboutPlaces, moveCaresAboutRotations } from "./move"
+import { parseHeyLength } from "./util"
+import { dancerSubstitution } from "./define-figure"
 //     ____   _    ____      _    __  __
 //    |  _ \ / \  |  _ \    / \  |  \/  |
 //    | |_) / _ \ | |_) |  / _ \ | |\/| |
@@ -116,7 +122,7 @@ defineParam("ricochet4_false", {
   ui: "chooser_boolean",
 })
 
-function stringParamBeatsNotN(n) {
+function stringParamBeatsNotN(_n) {
   return function(value) {
     return value.toString()
   }
@@ -190,13 +196,13 @@ var stringParamClock = makeTurnStringParam(
   "____"
 )
 var stringParamLeftRight = makeTurnStringParam("left", "right", "*", "____")
-var stringParamShoulders = makeTurnStringParam(
+export var stringParamShoulders = makeTurnStringParam(
   "right shoulders",
   "left shoulders",
   "* shoulders",
   "____"
 )
-var stringParamShouldersTerse = makeTurnStringParam(
+export var stringParamShouldersTerse = makeTurnStringParam(
   "rights",
   "lefts",
   "* shoulders",
@@ -208,7 +214,7 @@ var stringParamHandStarHand = makeTurnStringParam(
   "* hand",
   "____"
 )
-var stringParamHand = makeTurnStringParam("right", "left", "*", "____")
+export var stringParamHand = makeTurnStringParam("right", "left", "*", "____")
 
 // spin = clockwise | ccw | undefined
 defineParam("spin", {
@@ -453,7 +459,7 @@ defineParam("lead_dancer_l1", {
   ui: "chooser_dancer",
 })
 
-function formalParamIsDancers(param) {
+export function formalParamIsDancers(param) {
   // harder to maintain implementation:
   // return ['who', 'who2', 'whom', 'lead'].indexOf(param.name) >= 0;
   return !!dancerMenuForChooser(param.ui)

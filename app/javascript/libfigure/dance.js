@@ -1,3 +1,5 @@
+import { throw_up } from "./util"
+import { dancerSubstitution } from "./define-figure"
 var invertPairHash = {
   ladles: "gentlespoons",
   gentlespoons: "ladles",
@@ -10,7 +12,7 @@ var invertPairHash = {
 // If this names 2 dancers, this returns the names for the other 2 dancers
 // it's sketchy, because it assumes 4 dancers, so only use it in contra moves.
 // Formerly known as dancers complement.
-function invertPair(whostr, dialect) {
+export function invertPair(whostr, dialect) {
   if (!whostr) {
     return "others"
   } // undefined is ok
@@ -22,6 +24,7 @@ function invertPair(whostr, dialect) {
   }
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- called from dances.js and app/views/dances/_form.html.erb
 function labelForBeats(beats) {
   if (beats % 16 == 0)
     switch (beats / 16) {
