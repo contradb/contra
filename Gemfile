@@ -4,16 +4,15 @@ gem 'bootsnap'
 gem 'listen'
 
 # Bundle edge Rails instead: gem 'rails', github: 'rails/rails'
-gem 'rails', '~> 7.0.8'
-
-# 1.3.5 removed the logger require that Rails < 7.1.3.3 depends on, which breaks
-# boot with "uninitialized constant ActiveSupport::LoggerThreadSafeLevel::Logger".
-# Drop this pin when the ladder reaches Rails 7.1.3.3 or later.
-gem 'concurrent-ruby', '< 1.3.5'
+gem 'rails', '~> 7.1.6'
 
 gem 'pg'
 gem 'puma', '~> 5.6'   # 5.6.x is the security-fixed 5.x line; puma 8 comes with Ruby 3.4 in the Rails ladder
 gem 'sd_notify'
+
+# Puma 5 refuses to boot under Rack 3. Rails 7.1 accepts both, so stay on the
+# 2.2 security line until the Ruby 3.4 step brings Puma 6+ (which requires Rack 3).
+gem 'rack', '~> 2.2'
 
 # Sass for the stylesheet that dart-sass does not compile (i.e. nothing today;
 # kept for the Sprockets engine until Phase 5 removes Sprockets).

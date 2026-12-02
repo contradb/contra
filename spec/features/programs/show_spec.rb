@@ -1,7 +1,6 @@
 # coding: utf-8
 require 'rails_helper'
 require 'support/scrutinize_layout'
-require 'programs_helper'
 
 describe 'Showing programs' do
   include ProgramsHelper
