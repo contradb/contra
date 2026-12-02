@@ -1,9 +1,9 @@
 require 'rails_helper'
 
 describe 'Copying programs', js: true do
-  let(:program) {FactoryGirl.create(:program,
+  let(:program) {FactoryBot.create(:program,
                                    title: "Fish Dance",
-                                   dances: [:box_the_gnat_contra, :call_me].map {|sym| FactoryGirl.create(sym)},
+                                   dances: [:box_the_gnat_contra, :call_me].map {|sym| FactoryBot.create(sym)},
                                    text_activities: ['waltz', 'break'])}
 
   it "copies the program" do

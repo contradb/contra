@@ -1,3 +1,8 @@
+import { FLATTEN_FORMAT_HTML, FLATTEN_FORMAT_SAFE_TEXT, FLATTEN_FORMAT_UNSAFE_TEXT, lingoLineWords, words } from "./words"
+import { PUNCTUATION_CHARSET_STRING, longestFirstSortFn, regExpEscape } from "./util"
+import { Words } from "./words"
+import { formalParamIsDancers } from "./param"
+import { parseHeyLength, textInDialect } from "./util"
 //  ____  _____ _____ ___ _   _ _____      _____ ___ ____ _   _ ____  _____
 // |  _ \| ____|  ___|_ _| \ | | ____|    |  ___|_ _/ ___| | | |  _ \| ____|
 // | | | |  _| | |_   | ||  \| |  _| _____| |_   | | |  _| | | | |_) |  _|
@@ -106,11 +111,11 @@ function find_parameter_index_by_name(name, parameters) {
 
 // ================
 
-function parameter_strings(move, parameter_values, dialect) {
+export function parameter_strings(move, parameter_values, dialect) {
   return parameter_strings_or_words(move, parameter_values, dialect, false)
 }
 
-function parameter_words(move, parameter_values, dialect) {
+export function parameter_words(move, parameter_values, dialect) {
   return parameter_strings_or_words(move, parameter_values, dialect, true)
 }
 
@@ -145,7 +150,7 @@ function parameterSubstitution(formal_parameter, actual_parameter, dialect) {
 }
 
 // called when we do know the parameter is a dancer
-function dancerSubstitution(dancer_term, dialect) {
+export function dancerSubstitution(dancer_term, dialect) {
   return dialect.dancers[dancer_term] || dancer_term
 }
 
@@ -173,12 +178,12 @@ function heyLengthSubstitution(hey_length, dialect) {
 
 var moveSubstitutionPercentSRegexp = / *%S */g
 
-function moveSubstitution(move_term, dialect) {
+export function moveSubstitution(move_term, dialect) {
   var sub = moveSubstitutionWithEscape(move_term, dialect)
   return sub.replace(moveSubstitutionPercentSRegexp, " ").trim()
 }
 
-function moveSubstitutionWithEscape(move_term, dialect) {
+export function moveSubstitutionWithEscape(move_term, dialect) {
   return dialect.moves[move_term] || move_term
 }
 
@@ -193,7 +198,7 @@ function moveSubstitutionWithEscape(move_term, dialect) {
 // Oh hey, the word 'form' and the word 'a' are both entered by the
 // user, and so are optional.
 // Check the specs for lots of examples.
-function moveSubstitutionWithoutForm(
+export function moveSubstitutionWithoutForm(
   move_term,
   dialect,
   add_article,

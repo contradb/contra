@@ -4,7 +4,7 @@ Rails.application.configure do
   config.action_mailer.default_url_options = {host: config.domain}
   
   # Code is not reloaded between requests.
-  config.cache_classes = true
+  config.enable_reloading = false
   
   # Eager load code on boot. This eager loads most of Rails and
   # your application in memory, allowing both threaded web servers
@@ -24,17 +24,9 @@ Rails.application.configure do
   # Apache or NGINX already handles this.
   config.public_file_server.enabled = ENV['RAILS_SERVE_STATIC_FILES'].present?
   
-  # Don't Compress JavaScripts - angular likes unmunged variable names. 
-  config.assets.js_compressor = Uglifier.new(mangle: false) # was: :uglifier
-  # On the glorious day when we cut our Angular dependency, compress JavaScripts and CSS:
-  #   config.assets.js_compressor = :uglifier
+  # The JavaScript bundles and the stylesheet are already minified by esbuild
+  # and dart-sass (`yarn build`); Propshaft only digests them.
 
-  
-  # Do not fallback to assets pipeline if a precompiled asset is missed.
-  config.assets.compile = false
-  
-  # `config.assets.precompile` and `config.assets.version` have moved to config/initializers/assets.rb
-  
   # Enable serving of images, stylesheets, and JavaScripts from an asset server.
   # config.action_controller.asset_host = 'http://assets.example.com'
   

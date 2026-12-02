@@ -28,7 +28,7 @@ describe 'Editing user' do
   end
 
   it 'editing Notifications works' do
-    user = FactoryGirl.create(:user, moderation: :owner)
+    user = FactoryBot.create(:user, moderation: :owner)
     with_login(user: user) do
       visit edit_user_registration_path
       expect(find_field("user_moderation_owner")).to be_checked

@@ -1,8 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe FiguresController, type: :controller do
-  let (:user) { FactoryGirl.create(:user) }
-  let (:dance) { FactoryGirl.create(:dance) }
+  let (:user) { FactoryBot.create(:user) }
+  let (:dance) { FactoryBot.create(:dance) }
   before(:each) do
     # @request.env["devise.mapping"] = Devise.mappings[:user]
     sign_in user
