@@ -4,7 +4,7 @@ gem 'bootsnap'
 gem 'listen'
 
 # Bundle edge Rails instead: gem 'rails', github: 'rails/rails'
-gem 'rails', '~> 8.0.4'
+gem 'rails', '~> 8.1.4'
 
 gem 'pg'
 # 5.6 is the security-fixed 5.x line, but only puma 6.6+ builds on Ruby 3.4.
