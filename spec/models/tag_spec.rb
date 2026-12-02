@@ -11,6 +11,17 @@ describe Tag do
     expect(tag.dances.to_a).to eq([dance, dance])
   end
 
+  it 'requires a unique name' do
+    FactoryGirl.create(:tag, name: 'unique tag')
+    expect(FactoryGirl.build(:tag, name: 'unique tag')).to_not be_valid
+  end
+
+  it 'destroys its duts when destroyed' do
+    tag = FactoryGirl.create(:tag)
+    FactoryGirl.create(:dut, tag: tag)
+    expect { tag.destroy! }.to change(Dut, :count).by(-1)
+  end
+
   describe '#documentation' do
     it 'returns nil if on_* or off_* fields are nil' do
       tag = FactoryGirl.build(:tag)
@@ -36,6 +47,18 @@ describe Tag do
       it 'this person and others → "2 users #{on_sentence}"' do
         expect(tag.documentation(me: true, other_count: 1)).to eq("2 users #{tag.on_verb} #{tag.on_phrase}")
       end
+    end
+  end
+
+  describe '#on_verb_3rd_person_singular' do
+    it 'falls back to on_verb' do
+      tag = FactoryGirl.build(:tag, on_verb: 'have called', on_verb_3rd_person_singular: nil)
+      expect(tag.on_verb_3rd_person_singular).to eq('have called')
+    end
+
+    it 'uses its own value when present' do
+      tag = FactoryGirl.build(:tag, on_verb: 'have called', on_verb_3rd_person_singular: 'has called')
+      expect(tag.on_verb_3rd_person_singular).to eq('has called')
     end
   end
 end

@@ -31,9 +31,9 @@ class Choreographer < ApplicationRecord
          puts "we're rejiggering #{d.title}'s choreographer from #{self.id} to 1."
          d.choreographer_id = 1
          d.save
-         return self
-       } 
+       }
      end
+     true
    end
 
 end

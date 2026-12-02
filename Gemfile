@@ -13,7 +13,7 @@ gem 'angularjs-rails', '~> 1.4', '>= 1.4.7'
 gem 'rails', '~> 5.2.0'
 
 gem 'pg'
-gem 'puma'
+gem 'puma', '~> 5.6'   # 5.6.x is the security-fixed 5.x line; puma 8 comes with Ruby 3.4 in the Rails ladder
 gem 'sd_notify'
 
 # Use SCSS for stylesheets
@@ -55,6 +55,7 @@ end
 group :test do
   gem 'capybara'
   gem 'capybara-selenium'
+  gem 'simplecov', '~> 0.21.2', require: false
 end
 
 # Babel JS cross-compiler http://nandovieira.com/using-es2015-with-asset-pipeline-on-ruby-on-rails
