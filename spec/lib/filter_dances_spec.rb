@@ -68,7 +68,15 @@ describe FilterDances do
       end
     end
 
-    it 'checks the numberSearched and numberMatching fields'
+    it 'checks the numberSearched and numberMatching fields' do
+      FactoryGirl.create(:dance)
+      FactoryGirl.create(:dance_with_zero_figures)
+
+      results = FilterDances.filter_dances(['figure', '*'], dialect: dialect)
+
+      expect(results[:numberSearched]).to eq(2)
+      expect(results[:numberMatching]).to eq(1)
+    end
   end
 
   describe "search operators (kinda filter_dances again)" do
