@@ -1,10 +1,10 @@
 # Development-server image for ContraDB.
 #
-# The app is pinned to Ruby 2.6.6 (Rails 5.2) and Node 14.15.3 (Webpacker 4 /
-# webpack 4), so this image follows README.md and .tool-versions. Ruby 2.6.6
-# and the pinned pg 0.18 / mini_racer 0.2 gems need a Debian 10 (buster) era
-# toolchain, hence the old base image.
-FROM ruby:2.6.6-buster
+# The app is pinned to Ruby 2.7.8 (Rails 5.2) and Node 14.15.3 (Webpacker 4 /
+# webpack 4), so this image follows README.md and .tool-versions. Ruby 2.7.8
+# and the pinned pg 0.18 / mini_racer 0.2 gems need a Debian 11 (bullseye) era
+# toolchain, hence that base image.
+FROM ruby:2.7.8-bullseye
 
 ENV LANG=C.UTF-8 \
     RAILS_ENV=development \

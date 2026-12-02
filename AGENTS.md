@@ -15,7 +15,7 @@ Read these first when relevant:
 
 | Piece | Version |
 | --- | --- |
-| Ruby | 2.6.6 (`.ruby-version`, `.tool-versions`) |
+| Ruby | 2.7.8 (`.ruby-version`, `.tool-versions`) |
 | Rails | 5.2.4.4 |
 | Node | 14.15.3 (`.nvmrc`) |
 | Yarn | 1.22.x |
@@ -24,8 +24,8 @@ Read these first when relevant:
 | React | 16 + TypeScript 3.7 |
 | Bootstrap/jQuery/Angular | legacy asset-pipeline pages |
 
-**Do not bump Ruby, Node, Rails, or Webpacker casually.** Ruby 2.6 needs the
-buster-era toolchain (`pg 0.18`, `mini_racer`/`libv8`), and webpack 4 fails on
+**Do not bump Ruby, Node, Rails, or Webpacker casually.** Ruby 2.7 needs the
+bullseye-era toolchain (`pg 0.18`, `mini_racer`/`libv8`), and webpack 4 fails on
 Node 17+ (removed `md4`). Update dependencies as a deliberate project, with the
 full suite (including browser specs) as the safety net.
 
@@ -54,7 +54,7 @@ Use Docker/WSL2 or Linux/macOS.
 
 ### Native / CI-style
 
-Install Ruby 2.6.6, Node 14.15.3, Yarn, PostgreSQL 12, and build tools
+Install Ruby 2.7.8, Node 14.15.3, Yarn, PostgreSQL 12, and build tools
 (`gcc`, `g++`, `make`, `libpq-dev`, OpenSSL 1.1-era headers). Then:
 
 ```bash
