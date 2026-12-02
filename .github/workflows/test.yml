@@ -24,9 +24,10 @@ concurrency:
 jobs:
   build:
     name: continuous integration
-    # ubuntu-22.04 keeps the postgres 11.6 service and the Chrome used by the
-    # browser specs; Ruby 3.4 installs there via ruby/setup-ruby.
-    runs-on: ubuntu-22.04
+    # Ubuntu 24.04: libv8-node's prebuilt V8 needs glibc >= 2.38 (`__isoc23_*`
+    # symbols), which 22.04's glibc 2.35 lacks. Postgres and Chrome come from
+    # the same images as before.
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:11.6
