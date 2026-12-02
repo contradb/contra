@@ -2,7 +2,6 @@ Rails.application.routes.draw do
   resources :programs
   get 'about/index'
   resources :dances, except: [:index]
-  post 'dances_filter', to: 'dances#index'
   post 'duts' => 'duts#toggle'
   get 'tag-without-login' => 'duts#tag_without_login'
   resources :choreographers
@@ -12,8 +11,6 @@ Rails.application.routes.draw do
   end
   resources :figures, only: [:index, :show]
   resources :idioms, only: [:create, :update, :destroy]
-
-  get 'welcome/index'
 
   resource :dialect, only: [] do
     get :index
@@ -26,7 +23,6 @@ Rails.application.routes.draw do
   get 'about' => 'about#index'
   get '/help' => 'help#index'
   get '/s' => 'welcome#search', as: 'search'
-  get '/old-search' => 'welcome#index', as: 'jquery_search'
   root 'welcome#search'
 
   # Example of regular route:

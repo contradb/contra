@@ -133,6 +133,44 @@ export class SearchEx {
   }
 }
 
+// Bundlers rename module-scope bindings under minification, so direct
+// eval(className) breaks in a production bundle. Resolve the class explicitly.
+function searchExClass(className) {
+  switch (className) {
+    case "SearchEx":
+      return SearchEx
+    case "FigureSearchEx":
+      return FigureSearchEx
+    case "FormationSearchEx":
+      return FormationSearchEx
+    case "NoSearchEx":
+      return NoSearchEx
+    case "NotSearchEx":
+      return NotSearchEx
+    case "AllSearchEx":
+      return AllSearchEx
+    case "AndSearchEx":
+      return AndSearchEx
+    case "OrSearchEx":
+      return OrSearchEx
+    case "FigurewiseAndSearchEx":
+      return FigurewiseAndSearchEx
+    case "ThenSearchEx":
+      return ThenSearchEx
+    case "CompareSearchEx":
+      return CompareSearchEx
+    case "ConstantNumericEx":
+      return ConstantNumericEx
+    case "TagNumericEx":
+      return TagNumericEx
+    case "CountMatchesNumericEx":
+      return CountMatchesNumericEx
+    case "ProgressWithSearchEx":
+      return ProgressWithSearchEx
+  }
+  return undefined
+}
+
 function registerSearchEx(className, ...props) {
   var op = className
   op = op.replace(/SearchEx$/, "")
@@ -142,7 +180,7 @@ function registerSearchEx(className, ...props) {
   op = op.replace(/ProgressWith/, "progress-with")
   op = op.toLowerCase()
   constructorNameToOp[className] = op
-  const constructor = eval(className)
+  const constructor = searchExClass(className)
   if (!constructor) {
     throw new Error("class name " + className + " not found")
   }

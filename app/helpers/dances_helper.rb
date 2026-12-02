@@ -52,17 +52,4 @@ module DancesHelper
       raise 'fell through enum case'
     end
   end
-
-  def dance_publish_word(publish_enum)
-    case publish_enum.to_s
-    when 'off'
-      'private'
-    when 'sketchbook'
-      'sketchbook'
-    when 'all'
-      'everywhere'
-    else
-      raise 'fell through enum case'
-    end
-  end
 end
