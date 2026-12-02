@@ -318,3 +318,5 @@ so prune only what you created.
 PostgreSQL; see `terraform/README.md` and `REDEPLOY.md`. Production expects
 `CONTRADB_DOMAIN`, a master key, and a Redis URL (Action Cable). Active Storage
 uses local disk (`storage/`). The production Puma config binds a Unix socket.
+`bin/rails assets:precompile` runs `yarn build` first (it used to be Webpacker's
+hook), so the deploy needs Node 26 and a writable `app/assets/builds`.
