@@ -14,6 +14,11 @@ gem 'sd_notify'
 # 2.2 security line until the Ruby 3.4 step brings Puma 6+ (which requires Rack 3).
 gem 'rack', '~> 2.2'
 
+# Psych 5 breaks libv8 6.7's extconf when mini_racer is compiled on Ruby 2.7
+# (Psych::Parser#parse is gone). Rails 7.1 runs fine on the Psych 3.3 that Ruby
+# 2.7 ships; the Ruby 3.4 step replaces mini_racer/libv8 and this pin with it.
+gem 'psych', '~> 3.3'
+
 # Sass for the stylesheet that dart-sass does not compile (i.e. nothing today;
 # kept for the Sprockets engine until Phase 5 removes Sprockets).
 gem 'sassc-rails'

@@ -16,7 +16,7 @@ Read these first when relevant:
 | Piece | Version |
 | --- | --- |
 | Ruby | 2.7.8 (`.ruby-version`, `.tool-versions`) |
-| Rails | 5.2.4.4 |
+| Rails | 7.1.6 |
 | Node | 26.14.0 (`.nvmrc`) |
 | Yarn | 1.22.x |
 | Build | esbuild 0.28 + dart-sass 1.108 (`yarn build`) |
