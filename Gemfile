@@ -10,7 +10,7 @@ gem 'listen'
 gem 'angularjs-rails', '~> 1.4', '>= 1.4.7'
 
 # Bundle edge Rails instead: gem 'rails', github: 'rails/rails'
-gem 'rails', '~> 6.0.6'
+gem 'rails', '~> 6.1.7'
 
 # 1.3.5 removed the logger require that Rails < 7.1.3.3 depends on, which breaks
 # boot with "uninitialized constant ActiveSupport::LoggerThreadSafeLevel::Logger".
