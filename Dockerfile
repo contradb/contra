@@ -4,7 +4,7 @@
 # follows README.md and .tool-versions. Debian 13 (trixie) is the base whose
 # glibc (2.41) can load libv8-node's prebuilt V8: the 24.12 binaries reference
 # __isoc23_strtoll, which glibc 2.36 (bookworm) does not export. Every other
-# native gem here (pg 1.6, sassc 2.4, ffi 1.17, redcarpet) builds on it, and
+# native gem here (pg 1.6, ffi 1.17, redcarpet) builds on it, and
 # the ruby image already carries libpq headers for pg. Ruby 4.0 drops several
 # gems from its default set (ostruct, observer, csv, mutex_m, ...), so under
 # bundler a require of one that is missing from Gemfile.lock is a hard
@@ -58,8 +58,9 @@ RUN mkdir -p tmp log storage \
  && yarn build \
  && yarn cache clean
 
-# `yarn build` above writes the two esbuild bundles and application.css into
-# app/assets/builds; there is no on-demand build at request time.
+# `yarn build` above writes the esbuild bundles into app/assets/builds; the
+# stylesheet is the tracked frozen layer, and there is no on-demand build at
+# request time.
 
 RUN useradd --create-home --uid 1000 contra \
  && chown -R contra:contra /app

@@ -13,6 +13,17 @@ require 'spec_helper'
 
 require "selenium/webdriver"
 
+# Capybara 3.40 references Selenium 4's ShadowRoot constant; this branch still
+# ships selenium-webdriver 3.142.7 (Phase 3 has not replaced it yet). The
+# placeholder only satisfies the constant lookup in unwrap_script_result.
+unless defined?(Selenium::WebDriver::ShadowRoot)
+  module Selenium
+    module WebDriver
+      ShadowRoot = Class.new
+    end
+  end
+end
+
 Capybara.register_driver :chrome do |app|
   Capybara::Selenium::Driver.new(app, browser: :chrome)
 end
@@ -23,7 +34,13 @@ STANDARD_SCREEN_HEIGHT = 1400
 Capybara.register_driver :headless_chrome do |app|
   capabilities = Selenium::WebDriver::Remote::Capabilities.chrome(
     chromeOptions: {
-      args: ["window-size=#{STANDARD_SCREEN_WIDTH},#{STANDARD_SCREEN_HEIGHT}", "headless"],
+      args: [
+        "window-size=#{STANDARD_SCREEN_WIDTH},#{STANDARD_SCREEN_HEIGHT}",
+        "headless",
+        "--no-sandbox",
+        "--disable-dev-shm-usage",
+        "--disable-gpu",
+      ],
       w3c: false,
     }
   )

@@ -60,18 +60,17 @@ describe 'Copying dances', js: true do
       visit new_dance_path copy_dance_id: dance.id
       click_on('figure-2')
 
-      # why 'swing:string' and not 'swing'? Must be some angular thing
-      expect(find('#move-2').value).to eq('string:swing')
+      expect(find('#move-2').value).to eq('swing')
 
       figure_value_setters = find_all('.figure-value-setter-div')
       expect(figure_value_setters.length).to eq(5)
 
       _move, who, prefix, beats, note = figure_value_setters.to_a
-      expect(who.find('select').value).to eq('string:neighbors')
+      expect(who.find('select').value).to eq('neighbors')
       expect(prefix.find("input[value=none]")).to_not be_checked
       expect(prefix.find("input[value=balance]")).to be_checked
       expect(prefix.find("input[value=meltdown]")).to_not be_checked
-      expect(beats.find('select').value).to eq('number:16')
+      expect(beats.find('select').value).to eq('16')
       expect(note.find('input').value).to eq('this is a swing')
     end
   end

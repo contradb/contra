@@ -5,7 +5,8 @@
   <link href="https://fonts.googleapis.com/css?family=PT+Sans|PT+Serif" rel="stylesheet">
   <!-- asset pipeline / esbuild + dartsass begin -->
   <%= stylesheet_link_tag    'application', media: 'all' %>
-  <%= javascript_include_tag 'legacy' %>
+  <%= javascript_include_tag 'ui', defer: true %>
+  <%= yield :page_javascript %>
   <!-- asset pipeline / esbuild + dartsass end -->
   <%= csrf_meta_tags %>
   <meta name="viewport" content="width=device-width, initial-scale=1">

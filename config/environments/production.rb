@@ -24,12 +24,10 @@ Rails.application.configure do
   # Apache or NGINX already handles this.
   config.public_file_server.enabled = ENV['RAILS_SERVE_STATIC_FILES'].present?
   
-  # The JavaScript bundles are already minified by esbuild (`yarn build`), and
-  # esbuild's ES2022 output cannot be parsed by Uglifier's UglifyJS 2. Angular's
-  # implicit DI is handled with the esbuild settings in package.json.
+  # The JavaScript bundles are already minified by esbuild (`yarn build`).
+  # The stylesheet is the frozen, already minified visual layer.
   config.assets.js_compressor = nil
-  # On the glorious day when we cut our Angular dependency, compress JavaScripts and CSS:
-  #   config.assets.js_compressor = :uglifier
+  config.assets.css_compressor = nil
 
   
   # Do not fallback to assets pipeline if a precompiled asset is missed.

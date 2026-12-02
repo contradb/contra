@@ -24,7 +24,7 @@ export function invertPair(whostr, dialect) {
   }
 }
 
-function labelForBeats(beats) {
+export function labelForBeats(beats) {
   if (beats % 16 == 0)
     switch (beats / 16) {
       case 0:

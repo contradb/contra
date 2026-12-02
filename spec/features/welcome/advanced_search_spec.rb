@@ -847,11 +847,11 @@ describe 'advanced search component', js: true do
     find('.search-tabs button', text: /[0-9]+ dances?/i).click
   end
 
-  def check_filter(*check_args)
-    with_filters_excursion { check(*check_args) }
+  def check_filter(locator, **options)
+    with_filters_excursion { check(locator, **options) }
   end
 
-  def uncheck_filter(*uncheck_args)
-    with_filters_excursion { uncheck(*uncheck_args) }
+  def uncheck_filter(locator, **options)
+    with_filters_excursion { uncheck(locator, **options) }
   end
 end

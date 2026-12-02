@@ -252,7 +252,7 @@ export function DanceTable({
       throw new Error("columns and columnDefinitions are not the same length")
     for (let i = 0; i < columns.length; i++) {
       const show = visibleColumns[i]
-      if (show !== columns[i].getIsVisible()) columns[i].toggleVisibility(!show)
+      if (show !== columns[i].getIsVisible()) columns[i].toggleVisibility(show)
     }
   }, [columns, visibleColumns])
 

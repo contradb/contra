@@ -15,7 +15,7 @@ import { parseHeyLength, textInDialect } from "./util"
 import { libfigureObjectCopy, throw_up } from "./util"
 
 // always freshly allocated
-function newFigure(optional_progression) {
+export function newFigure(optional_progression) {
   var m = { move: "stand still", parameter_values: [8] }
   if (optional_progression) {
     m.progression = 1
@@ -23,14 +23,14 @@ function newFigure(optional_progression) {
   return m
 }
 
-function figureBeats(f) {
+export function figureBeats(f) {
   var defaultBeats = 8
   if (!f.move) return defaultBeats
   var idx = find_parameter_index_by_name("beats", parameters(f.move))
   return idx < 0 ? defaultBeats : f.parameter_values[idx]
 }
 
-function sumBeats(figures, optional_limit) {
+export function sumBeats(figures, optional_limit) {
   var acc = 0
   var n = Number.isInteger(optional_limit) ? optional_limit : figures.length
   for (var i = 0; i < n; i++) {
@@ -162,7 +162,7 @@ export const dancerMenuLabel = function(dancer_term, dialect) {
   }
 }
 
-function heyLengthSubstitution(hey_length, dialect) {
+export function heyLengthSubstitution(hey_length, dialect) {
   var hey_arr = parseHeyLength(hey_length)
   var hey0 = hey_arr[0]
   if (hey0 === "full" || hey0 === "half") {
@@ -304,7 +304,7 @@ function move(figure) {
   return figure.move
 }
 
-function alias(figure) {
+export function alias(figure) {
   var fn = moveProp(figure.move, "alias", move)
   return fn(figure)
 }
@@ -548,7 +548,7 @@ function dialectRegExp(dialect) {
 
 ////
 
-function goodBeatsWithContext(figures, index) {
+export function goodBeatsWithContext(figures, index) {
   var figure = figures[index]
   if (
     0 !==

@@ -88,11 +88,18 @@ export const AdvancedSearch = ({
 
   const breakpoint = useBootstrap3Breakpoint()
 
+  const columnShow = (column: any) => column.meta?.show ?? column.show
   const [hiResVisibleColumns, setHiResVisibleColumns] = useState(
-    columnDefinitions.map(c => c.show && c.show <= Breakpoint.Md)
+    columnDefinitions.map(c => {
+      const show = columnShow(c)
+      return Boolean(show && show <= Breakpoint.Md)
+    })
   )
   const [loResVisibleColumns, setLoResVisibleColumns] = useState(
-    columnDefinitions.map(c => c.show && c.show <= Breakpoint.Xs)
+    columnDefinitions.map(c => {
+      const show = columnShow(c)
+      return Boolean(show && show <= Breakpoint.Xs)
+    })
   )
   const visibleColumns =
     breakpoint < Breakpoint.Md ? loResVisibleColumns : hiResVisibleColumns

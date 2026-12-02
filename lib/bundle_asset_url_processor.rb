@@ -1,9 +1,9 @@
 # Rewrites the url() references of the dart-sass bundle to digested asset
 # paths.
 #
-# The stylesheet is compiled by dart-sass outside the asset pipeline, so its
-# url() references are the plain relative paths that Bootstrap and jQuery UI
-# write (bootstrap/glyphicons-halflings-regular.woff2, images/ui-icons_*.png).
+# The stylesheet is the frozen compiled artifact in app/assets/stylesheets, so
+# its url() references are the plain relative paths Bootstrap and jQuery UI
+# wrote (bootstrap/glyphicons-halflings-regular.woff2, jquery-ui/ui-icons_*.png).
 # The browser would resolve those next to /assets/application-<digest>.css, and
 # Sprockets only writes digested filenames, so they would 404 in production.
 #
@@ -13,12 +13,12 @@ class BundleAssetUrlProcessor
   # url(...) with an optional quote; skip data: / http(s): / //host references.
   URL = /url\(\s*(["']?)(?!data:|https?:|\/\/)([^"')]+)\1\s*\)/.freeze
 
-  # The two families of url() in application.css, and where they live in the
-  # asset load path (both under node_modules, which config/initializers/assets.rb
-  # puts on the path).
+  # The two families of url() in the frozen stylesheet, and where they live in
+  # the asset load path. Both are vendored under app/assets so the frozen CSS
+  # does not depend on node_modules.
   PREFIXES = {
-    'bootstrap/' => 'bootstrap-sass/assets/fonts/bootstrap/',
-    'images/' => 'jquery-ui/themes/base/images/'
+    'bootstrap/' => 'bootstrap/',
+    'jquery-ui/' => 'jquery-ui/'
   }.freeze
 
   def self.call(input)

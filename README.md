@@ -35,8 +35,6 @@ And optionally in terminal two:
 yarn watch:js
 ```
 
-(and `yarn watch:css` in a third for stylesheet changes).
-
 But how do I get configured? Contact us for help. Getting contradb
 running locally is a 397-step process that is not easy unless you
 have a good understanding of ruby, javascript, postgres, and your
@@ -115,7 +113,7 @@ nvm install 26.14.0
 nvm use # references .nvmrc version
 npm install -g yarn@1.22.22
 yarn install --check-files
-yarn build   # esbuild bundles + application.css into app/assets/builds
+yarn build   # esbuild bundles into app/assets/builds
 ```
 
 ### Run `bin/rails server`
@@ -146,11 +144,11 @@ I also did `rake db:seed test`, but that screwed things up by creating Chorograp
 
 Libfigure is the js code that understands contra figures. It runs both on the client side for React, and on the server side for server-side rendering. Because the js environment on the server side (maybe especially in the testing environments) the js is written in an archaic dialect of es5.
 
-Edit the code in `app/javascript/libfigure`; the legacy bundle imports those files directly (Sprockets used to need a generated copy, which is gone). Keep imports on one line and use `export function`/`export const`, because `lib/jslibfigure.rb` strips them with two regexes before evaluating the same files in mini_racer.
+Edit the code in `app/javascript/libfigure`; the React bundles import those files directly (Sprockets used to need a generated copy, which is gone). Keep imports on one line and use `export function`/`export const`, because `lib/jslibfigure.rb` strips them with two regexes before evaluating the same files in mini_racer.
 
 ### Bundles
 
-`yarn build` runs esbuild twice (React search page, legacy jQuery/Angular entrypoint) and dart-sass once, writing to `app/assets/builds`. Sprockets serves that directory. `yarn watch:js` and `yarn watch:css` are the development loop; there is no Webpacker dev server any more. Run `yarn build` after checking out or before running feature specs.
+`yarn build` runs esbuild over the search page, the shared `ui` runtime and the per-page editor entrypoints, writing to `app/assets/builds`. Sprockets serves that directory. The stylesheet is the frozen compiled layer at `app/assets/stylesheets/application.css`; there is no Sass build. `yarn watch:js` is the development loop; there is no Webpacker dev server any more. Run `yarn build` after checking out or before running feature specs.
 
 ## Docker
 
@@ -164,9 +162,9 @@ Then open http://localhost:3000.
 
 The image is built from `Dockerfile`: Ruby 4.0.10 on Debian 13 trixie (whose
 glibc can load `libv8-node`'s prebuilt V8; it also carries the toolchain `pg
-1.6`, `sassc 2.4` and `ffi 1.17` need) plus Node 26.14.0 and Yarn. It installs
-the gems and npm packages, runs `yarn build` for the esbuild bundles and the
-stylesheet, and runs as the non-root `contra` user. The code is copied into the
+1.6` and `ffi 1.17` need) plus Node 26.14.0 and Yarn. It installs
+the gems and npm packages, runs `yarn build` for the esbuild bundles, and runs
+as the non-root `contra` user. The code is copied into the
 image, so rebuild after changing it; there is no bind mount.
 
 `docker-compose.yml` adds Postgres 12 with the user, password, and database

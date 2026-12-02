@@ -5,7 +5,7 @@ import { formalParamIsDancers } from "./param"
 export const PUNCTUATION_CHARSET_STRING =
   "[\u2000-\u206F\u2E00-\u2E7F'!\"#$%&()*+,/:;<=>?@\\[\\]^_`{|}~\\.-]"
 
-function set_if_unset(dict, key, value) {
+export function set_if_unset(dict, key, value) {
   if (!(key in dict)) dict[key] = value
 }
 
@@ -85,7 +85,7 @@ export const longestFirstSortFn = function(a, b) {
 
 // ________________________________________________________________
 
-function dialectForFigures(dialect, figures) {
+export function dialectForFigures(dialect, figures) {
   var new_dialect = copyDialect(dialect)
   if (figuresUseDancers(figures, "3rd neighbors")) {
     new_dialect.dancers["neighbors"] = "1st neighbors"

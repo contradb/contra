@@ -12,9 +12,8 @@ gem 'pg'
 gem 'puma', '~> 6.6'
 gem 'sd_notify'
 
-# Sass for the stylesheet that dart-sass does not compile (i.e. nothing today;
-# kept for the Sprockets engine until Phase 5 removes Sprockets).
-gem 'sassc-rails'
+# The stylesheet is frozen in app/assets/stylesheets/application.css; there is
+# no Sass compilation at runtime or build time any more.
 
 gem 'mini_racer'   # 0.19+ ships libv8-node; the old mini_racer 0.2/libv8 6.7 pair cannot build on Ruby 3.x
 

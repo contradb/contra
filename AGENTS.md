@@ -19,14 +19,14 @@ Read these first when relevant:
 | Rails | 8.1.4.1 |
 | Node | 26.14.0 (`.nvmrc`) |
 | Yarn | 1.22.x |
-| Build | esbuild 0.28 + dart-sass 1.108 (`yarn build`) |
+| Build | esbuild 0.28 (`yarn build`) |
 | PostgreSQL | 12 in Docker, 11.6 in CI |
 | React | 19.3 + TanStack Table 9 + TypeScript 7 |
-| Bootstrap/jQuery/Angular | legacy esbuild bundle |
+| Visual layer | frozen compiled Bootstrap 3 CSS in `app/assets/stylesheets/application.css` |
 
 **Do not bump Ruby, Node, Rails, or the bundler casually.** Ruby 4.0 needs the
 trixie-era toolchain (Debian 13: `gcc`/`g++`, libpq headers) and the current
-native gems (`pg 1.6`, `mini_racer`/`libv8-node`, `sassc 2.4`, `ffi 1.17`), and
+native gems (`pg 1.6`, `mini_racer`/`libv8-node`, `ffi 1.17`), and
 the esbuild/@swc native binaries are tied to the Node major. Ruby 4.0 also drops
 several gems from its default set (`ostruct`, `observer`, `csv`, `mutex_m`, and
 more), so under `bundle exec` a `require` of one that is not in the lockfile is a
@@ -65,27 +65,26 @@ Install Ruby 4.0.10, Node 26.14.0, Yarn, PostgreSQL 12, and build tools
 ```bash
 bundle install
 yarn install --check-files
-yarn build                        # esbuild bundles + application.css
+yarn build                        # esbuild bundles
 export CONTRADB_DATABASE_HOST=localhost   # when Postgres is reached over TCP
 bin/rails db:create db:schema:load db:seed
 bin/rails s
-# optional, separate terminals while editing JS/CSS:
+# optional, separate terminal while editing JS:
 yarn watch:js
-yarn watch:css
 ```
 
 Sprockets serves `app/assets/builds`; nothing is compiled on demand, so run
-`yarn build` after checking out and after editing `app/javascript/` or the
-stylesheets. Production precompiles assets from the same directory.
+`yarn build` after checking out and after editing `app/javascript/`. The
+stylesheet is the frozen visual layer in `app/assets/stylesheets/application.css`.
+Production precompiles assets from the same directories.
 
 ## Commands
 
 ```bash
 bin/rails s                       # :3000
 bin/rails console
-yarn build                        # esbuild: legacy.js + search_page.js, dart-sass: application.css
+yarn build                        # esbuild: search_page + ui + per-page entrypoints
 yarn watch:js                     # esbuild --watch, separate terminal, optional
-yarn watch:css                    # dart-sass --watch, separate terminal, optional
 yarn typecheck                    # tsc --noEmit
 bin/rspec                         # Ruby suite
 bin/rspec spec/models/dance_spec.rb:12
@@ -98,15 +97,25 @@ COVERAGE=true bin/rspec spec      # full suite only; writes coverage/index.html
 `COVERAGE=true` enforces an 85% line minimum (currently ~91.6%). Do not use it
 for a subset of specs.
 
-## Two JavaScript worlds
+## One JavaScript world
 
-1. **Modern React/TypeScript** — `app/javascript/`, built by esbuild from
-   `app/javascript/entrypoints/search_page.tsx`. It mounts `AdvancedSearch` into
-   `#root` on the search page. Hooks and components live next to it.
-2. **Legacy jQuery/Angular pages** — `app/assets/javascripts/`, bundled by
-   esbuild from `app/javascript/entrypoints/legacy.js` (jQuery globals, jQuery
-   plugins, AngularJS, libfigure globals, then the page controllers). Sprockets
-   no longer concatenates these files and only serves the bundle.
+All client code is React/TypeScript (or small dependency-free TypeScript
+modules) under `app/javascript/`, built by esbuild. `entrypoints/ui.js` is
+loaded on every page and provides the shared Bootstrap 3 behaviour replacements
+(collapse, dropdown, modal, tabs, tooltip, toggle) and Rails UJS
+(`data-method`/`data-confirm`). Page entrypoints are `search_page.tsx`,
+`dance_editor.tsx`, `program_editor.tsx`, `dialect.tsx` and `dance_show.ts`.
+
+The visual layer is frozen: `app/assets/stylesheets/application.css` is the
+pre-rewrite compiled stylesheet (Bootstrap 3, bootstrap-toggle, jQuery UI and
+angucomplete rules), and its source modules are archived in
+`doc/legacy-front-end/stylesheets/`. Do not regenerate or restyle it for a UI
+change; add classes to the new markup only when the frozen CSS already defines
+them. The glyphicon fonts and jQuery UI images are vendored under
+`app/assets/fonts/` and `app/assets/images/jquery-ui/`.
+
+There is a `#dialect-json`-style JSON handoff from Rails to each React root;
+no inline executable JavaScript is used.
 
 ### libfigure is shared with Ruby
 
@@ -296,8 +305,9 @@ so prune only what you created.
   secret is not functional by default; production resets are manual.
 - **Dev is strict:** `action_on_unpermitted_parameters = :raise`. Strong
   parameters must be updated when adding form fields.
-- **Generated files:** `app/assets/builds` (`yarn build`), `public/assets`,
-  `coverage/`, `spec/examples.txt`, and `log/` are generated/ignored.
+- **Generated files:** `app/assets/builds` (the esbuild JS; `yarn build`),
+  `public/assets`, `coverage/`, `spec/examples.txt`, and `log/` are
+  generated/ignored. The CSS bundle is not generated any more.
 - **Docker image excludes** `spec/`, `terraform/`, `smoke-tests/`, `mockup/`,
   and `config/master.key`.
 - **Test DB:** do not run `db:seed` against it; tests create their own rows.
@@ -307,13 +317,13 @@ so prune only what you created.
 - **Node tooling:** use `yarn install --check-files` for the lockfile and
   `yarn build` to compile. Sprockets only serves `app/assets/builds`, so pages
   need `yarn build` to have run (the Docker image and CI both do it). There is
-  no dev server; `yarn watch:js`/`yarn watch:css` replace it with a browser
-  refresh.
-- **Sprockets still serves assets:** `app/assets/builds` is prepended to
-  `config.assets.paths` so the built `application.css` wins over its
-  `app/assets/stylesheets/application.scss` source. Do not link the
-  stylesheets directory from `app/assets/config/manifest.js` or Sprockets will
-  try (and fail) to compile the dart-sass source.
+  no dev server; `yarn watch:js` replaces it with a browser refresh.
+- **Sprockets serves the frozen layer:** `app/assets/builds` is prepended to
+  `config.assets.paths` for the esbuild JS bundles; `application.css` is the
+  tracked file in `app/assets/stylesheets`. `app/assets/config/manifest.js`
+  links that one file and the vendored fonts/images. There is no Sass source
+  under `app/assets/stylesheets` and no CSS compressor
+  (`config.assets.css_compressor = nil`).
 - **Deployment helper:** `bin/with-provisioned-env` sources `../../rails-env.sh`
   from outside the repo; it is for provisioned production hosts.
 
