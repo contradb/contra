@@ -1,3 +1,5 @@
+import { throw_up } from "./util"
+import { libfigureUniq } from "./util"
 //        ____ _   _  ___   ___  ____  _____ ____
 //       / ___| | | |/ _ \ / _ \/ ___|| ____|  _ \
 //      | |   | |_| | | | | | | \___ \|  _| | |_) |

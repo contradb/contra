@@ -5,7 +5,7 @@ class Choreographer < ApplicationRecord
 
   before_destroy :reattribute_dances_to_unknown
 
-  enum publish: {never: 0, sometimes: 5, always: 10, deceased_and_unknown: 9}, _prefix: true
+  enum :publish, {never: 0, sometimes: 5, always: 10, deceased_and_unknown: 9}, prefix: true
 
   # human readable website
   def website_label
@@ -31,9 +31,9 @@ class Choreographer < ApplicationRecord
          puts "we're rejiggering #{d.title}'s choreographer from #{self.id} to 1."
          d.choreographer_id = 1
          d.save
-         return self
-       } 
+       }
      end
+     true
    end
 
 end

@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe "dances/new", type: :view do
   before(:each) do
-    @choreographer = FactoryGirl.create(:choreographer)
+    @choreographer = FactoryBot.create(:choreographer)
     @dance = build_stubbed(:dance, choreographer: @choreographer, title: '', start_type: '', notes: '')
   end
 

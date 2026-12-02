@@ -1,13 +1,13 @@
 # require 'spec_helper.rb'
 
-FactoryGirl.define do
+FactoryBot.define do
   factory :program do
-    title "Monday Night Set"
-    user  { FactoryGirl.create :user }
+    title { "Monday Night Set" }
+    user  { FactoryBot.create :user }
 
     transient do
-      dances []
-      text_activities []
+      dances { [] }
+      text_activities { [] }
     end
 
     after(:create) do |program, evaluator|

@@ -2,7 +2,7 @@ require 'rails_helper'
 
 describe 'Choreographer index' do
   it "Displays a choreographer's information" do
-    choreographer = FactoryGirl.create(:friendly_choreographer)
+    choreographer = FactoryBot.create(:friendly_choreographer)
 
     visit choreographers_path
 
@@ -14,10 +14,10 @@ describe 'Choreographer index' do
 
   it "Displays dance count visible to this user only" do
     with_login do |user|
-      choreographer = FactoryGirl.create(:friendly_choreographer)
-      FactoryGirl.create(:dance, publish: :all, choreographer: choreographer, user: user) # visible #1
-      FactoryGirl.create(:dance, publish: :off, choreographer: choreographer, user: user) # visible #2
-      FactoryGirl.create(:dance, publish: :off, choreographer: choreographer) # invisible
+      choreographer = FactoryBot.create(:friendly_choreographer)
+      FactoryBot.create(:dance, publish: :all, choreographer: choreographer, user: user) # visible #1
+      FactoryBot.create(:dance, publish: :off, choreographer: choreographer, user: user) # visible #2
+      FactoryBot.create(:dance, publish: :off, choreographer: choreographer) # invisible
 
       visit choreographers_path
 
