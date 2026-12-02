@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe DialectsController, type: :controller do
-  let(:user) { FactoryGirl.create(:user) }
+  let(:user) { FactoryBot.create(:user) }
 
   context 'signed out' do
     it 'redirects the index to login' do
@@ -18,7 +18,7 @@ RSpec.describe DialectsController, type: :controller do
 
     describe 'GET #index' do
       it 'assigns the current user\'s idioms' do
-        idiom = user.idioms.create!(FactoryGirl.attributes_for(:move_idiom))
+        idiom = user.idioms.create!(FactoryBot.attributes_for(:move_idiom))
         get :index
         expect(assigns(:idioms).to_a).to eq([idiom])
         expect(response).to have_http_status(:ok)
@@ -56,7 +56,7 @@ RSpec.describe DialectsController, type: :controller do
     describe 'POST #roles_restore_defaults' do
       it 'removes the role idioms but leaves other idioms alone' do
         Idiom::Dancer.set_roles(user, 'lady', 'ladies', 'gent', 'gents')
-        move = user.idioms.create!(FactoryGirl.attributes_for(:move_idiom))
+        move = user.idioms.create!(FactoryBot.attributes_for(:move_idiom))
 
         post :roles_restore_defaults
 
@@ -91,8 +91,8 @@ RSpec.describe DialectsController, type: :controller do
 
     describe 'POST #restore_defaults' do
       it 'destroys all of the user\'s idioms' do
-        user.idioms.create!(FactoryGirl.attributes_for(:move_idiom))
-        user.idioms.create!(FactoryGirl.attributes_for(:dancer_idiom))
+        user.idioms.create!(FactoryBot.attributes_for(:move_idiom))
+        user.idioms.create!(FactoryBot.attributes_for(:dancer_idiom))
 
         expect { post :restore_defaults }.to change(Idiom::Idiom, :count).by(-2)
         expect(response).to have_http_status(:no_content)

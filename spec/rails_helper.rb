@@ -111,7 +111,7 @@ RSpec.configure do |config|
 
   config.extend ControllerMacros, :type => :controller
 
-  config.include FactoryGirl::Syntax::Methods
+  config.include FactoryBot::Syntax::Methods
 
   # I was not getting logged out between feature tests. 
   # Reading this:

@@ -3,7 +3,7 @@ require 'support/scrutinize_layout'
 require 'uri'
 
 describe 'Creating user from welcome page' do
-  let(:user) {FactoryGirl.create(:user, news_email: true)}
+  let(:user) {FactoryBot.create(:user, news_email: true)}
 
   it "shows a table of users" do
     user
@@ -22,8 +22,8 @@ describe 'Creating user from welcome page' do
 
     it "shows when admin" do
       user
-      user2 = FactoryGirl.create(:user, news_email: true)
-      _private_user = FactoryGirl.create(:user, news_email: false)
+      user2 = FactoryBot.create(:user, news_email: true)
+      _private_user = FactoryBot.create(:user, news_email: false)
       with_login(admin: true) do |admin|
         visit users_path
 

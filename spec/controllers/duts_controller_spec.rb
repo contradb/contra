@@ -1,9 +1,9 @@
 require 'rails_helper'
 
 RSpec.describe DutsController, type: :controller do
-  let(:user) { FactoryGirl.create(:user) }
-  let(:dance) { FactoryGirl.create(:dance) }
-  let(:tag) { FactoryGirl.create(:tag) }
+  let(:user) { FactoryBot.create(:user) }
+  let(:dance) { FactoryBot.create(:dance) }
+  let(:tag) { FactoryBot.create(:tag) }
 
   describe 'POST #toggle' do
     it 'forbids signed-out users' do
@@ -30,13 +30,13 @@ RSpec.describe DutsController, type: :controller do
       end
 
       it 'ignores a spoofed user_id' do
-        other_user = FactoryGirl.create(:user)
+        other_user = FactoryBot.create(:user)
         post :toggle, params: {dance_id: dance.id, tag_id: tag.id, checked: 'on', user_id: other_user.id}
         expect(Dut.last.user).to eq(user)
       end
 
       it 'deletes the dut when unchecked' do
-        FactoryGirl.create(:dut, dance: dance, user: user, tag: tag)
+        FactoryBot.create(:dut, dance: dance, user: user, tag: tag)
 
         expect {
           post :toggle, params: {dance_id: dance.id, tag_id: tag.id}

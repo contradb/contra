@@ -3,7 +3,7 @@ require 'rails_helper'
 
 describe 'Showing dances', js: true do
   describe "lingo lines" do
-    let (:dance) {FactoryGirl.create(:dance, preamble: 'men')}
+    let (:dance) {FactoryBot.create(:dance, preamble: 'men')}
 
     it "validation toggles" do
       visit dance_path(dance)
@@ -24,13 +24,13 @@ describe 'Showing dances', js: true do
   end
 
   describe 'tags' do
-    let (:dance) {FactoryGirl.create(:dance)}
-    let (:tag) {FactoryGirl.create(:tag, :verified)}
+    let (:dance) {FactoryBot.create(:dance)}
+    let (:tag) {FactoryBot.create(:tag, :verified)}
 
     it 'bootstrap_color attribute works' do
       with_login do |user|
-        red_tag = FactoryGirl.create(:tag, name: 'broken', bootstrap_color: 'danger', glyphicon: 'glyphicon-fire')
-        FactoryGirl.create(:dut, user: user, tag: red_tag, dance: dance)
+        red_tag = FactoryBot.create(:tag, name: 'broken', bootstrap_color: 'danger', glyphicon: 'glyphicon-fire')
+        FactoryBot.create(:dut, user: user, tag: red_tag, dance: dance)
         visit dance_path(dance)
         expect(red_tag.bootstrap_color).to eq('danger')
         expect(page).to have_css(".glyphicon.#{red_tag.glyphicon}.text-#{red_tag.bootstrap_color}")
@@ -83,7 +83,7 @@ describe 'Showing dances', js: true do
           expect(tag.on_phrase).to eq("this transcription")
           initial_dut_count = 2
 
-          initial_dut_count.times {FactoryGirl.create(:dut, tag: tag, dance: dance)}
+          initial_dut_count.times {FactoryBot.create(:dut, tag: tag, dance: dance)}
 
           visit dance_path(dance)
 
@@ -109,7 +109,7 @@ describe 'Showing dances', js: true do
         with_login do |user|
           expect(tag.on_verb).to eq("have called")
           expect(tag.on_phrase).to eq("this transcription")
-          FactoryGirl.create(:dut, tag: tag, dance: dance, user: user)
+          FactoryBot.create(:dut, tag: tag, dance: dance, user: user)
 
           visit dance_path(dance)
 
@@ -156,7 +156,7 @@ describe 'Showing dances', js: true do
       expect(page).to have_content('Login to tag dances')
       expect(page).to have_button('Login')
       expect(page).to have_current_path(new_user_session_path)
-      user = FactoryGirl.create(:user)
+      user = FactoryBot.create(:user)
       fill_in(:user_email, with: user.email)
       fill_in(:user_password, with: user.password)
       click_on('Login')

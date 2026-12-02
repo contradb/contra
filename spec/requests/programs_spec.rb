@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe "Programs", type: :request do
   describe "GET /programs" do
     it "lists programs" do
-      program = FactoryGirl.create(:program, title: 'Monday Night Set')
+      program = FactoryBot.create(:program, title: 'Monday Night Set')
 
       get programs_path
 
@@ -14,7 +14,7 @@ RSpec.describe "Programs", type: :request do
 
   describe "GET /programs/:id" do
     it "shows the program" do
-      program = FactoryGirl.create(:program, title: 'Monday Night Set')
+      program = FactoryBot.create(:program, title: 'Monday Night Set')
 
       get program_path(program)
 

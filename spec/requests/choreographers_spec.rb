@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe "Choreographers", type: :request do
   describe "GET /choreographers" do
     it "lists choreographers" do
-      choreographer = FactoryGirl.create(:choreographer, name: 'Bob Crawford')
+      choreographer = FactoryBot.create(:choreographer, name: 'Bob Crawford')
 
       get choreographers_path
 
@@ -14,8 +14,8 @@ RSpec.describe "Choreographers", type: :request do
 
   describe "GET /choreographers/:id" do
     it "shows the choreographer and their dances" do
-      choreographer = FactoryGirl.create(:choreographer, name: 'Bob Crawford')
-      dance = FactoryGirl.create(:dance, choreographer: choreographer, title: 'The Baby Yoda')
+      choreographer = FactoryBot.create(:choreographer, name: 'Bob Crawford')
+      dance = FactoryBot.create(:dance, choreographer: choreographer, title: 'The Baby Yoda')
 
       get choreographer_path(choreographer)
 

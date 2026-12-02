@@ -5,7 +5,7 @@ require 'rails_helper'
 describe 'critical paths', :smoke do
   describe 'the home page' do
     it 'renders the search application and its bootstrap data' do
-      FactoryGirl.create(:dance, title: 'Smoke Test Dance', publish: :all)
+      FactoryBot.create(:dance, title: 'Smoke Test Dance', publish: :all)
 
       visit root_path
 
@@ -18,7 +18,7 @@ describe 'critical paths', :smoke do
 
   describe 'users' do
     it 'logs in and out' do
-      user = FactoryGirl.create(:user, password: 'aaaaaaaa')
+      user = FactoryBot.create(:user, password: 'aaaaaaaa')
 
       visit new_user_session_path
       fill_in 'user_email', with: user.email
@@ -34,7 +34,7 @@ describe 'critical paths', :smoke do
     end
 
     it 'emails a password reset link that works' do
-      user = FactoryGirl.create(:user, password: 'oldpassword')
+      user = FactoryBot.create(:user, password: 'oldpassword')
       ActionMailer::Base.deliveries.clear
 
       visit new_user_password_path
@@ -63,7 +63,7 @@ describe 'critical paths', :smoke do
 
   describe 'dances' do
     it 'shows a published dance' do
-      dance = FactoryGirl.create(
+      dance = FactoryBot.create(
         :dance,
         title: 'Smoke Test Dance',
         hook: 'smoke hook',

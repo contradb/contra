@@ -5,13 +5,13 @@ require 'filter_dances'
 
 describe FilterDances do
   let (:dialect) { JSLibFigure.default_dialect }
-  let (:user) { FactoryGirl.create(:user) }
+  let (:user) { FactoryBot.create(:user) }
 
   describe "filter_dances" do
     let (:now) { DateTime.now }
 
     it 'works with a matchy filter and plenty of dances' do
-      dances = 20.times.map {|i| FactoryGirl.create(:dance, created_at: now - i.hours) }
+      dances = 20.times.map {|i| FactoryBot.create(:dance, created_at: now - i.hours) }
       filter_results = FilterDances.filter_dances(['figure', '*'], count: 10, dialect: dialect)[:dances]
       expect(filter_results.length).to eq(10)
       filter_results.each_with_index do |filter_result, i|
@@ -21,9 +21,9 @@ describe FilterDances do
     end
 
     it 'works with an unexpectedly unmatchy filter and not enough dances' do
-      dance1 = FactoryGirl.create(:dance)
-      30.times.each {|i| FactoryGirl.create(:dance_with_zero_figures, created_at: now - i.hours) }
-      dance2 = FactoryGirl.create(:dance, created_at: now - 100.hours)
+      dance1 = FactoryBot.create(:dance)
+      30.times.each {|i| FactoryBot.create(:dance_with_zero_figures, created_at: now - i.hours) }
+      dance2 = FactoryBot.create(:dance, created_at: now - 100.hours)
       dances = [dance1, dance2]
       filter_results = FilterDances.filter_dances(['figure', '*'], count: 10, dialect: dialect)[:dances]
       expect(filter_results.length).to eq(2)
@@ -37,7 +37,7 @@ describe FilterDances do
       random = Random.new(1000) # repeatable seed.
       dances = 10.times.map do |i|
         t = now - random.rand(100).hours
-        FactoryGirl.create(:dance, created_at: t)
+        FactoryBot.create(:dance, created_at: t)
       end
       filter_results = FilterDances.filter_dances(['figure', '*'], count: 10, dialect: dialect)[:dances]
       dances_sorted = dances.sort_by(&:created_at).reverse
@@ -48,7 +48,7 @@ describe FilterDances do
     end
 
     it 'honors count and offset' do
-      dances = 3.times.map {|i| FactoryGirl.create(:dance, created_at: now - i.hours) }
+      dances = 3.times.map {|i| FactoryBot.create(:dance, created_at: now - i.hours) }
       filter_results = FilterDances.filter_dances(['figure', '*'], count: 1, offset: 1, dialect: dialect)[:dances]
       expect(filter_results.length).to eq(1)
       expect(filter_results.first['id']).to eq(dances.second.id)
@@ -56,21 +56,21 @@ describe FilterDances do
 
     describe "only finds dances searchable to the provided user" do
       it 'with user unspecified, it displays only public & sketchbook dances' do
-        dances = [ :off, :sketchbook, :all ].map {|publish| FactoryGirl.create(:dance, publish: publish)}
+        dances = [ :off, :sketchbook, :all ].map {|publish| FactoryBot.create(:dance, publish: publish)}
         filter_results = FilterDances.filter_dances(['figure', '*'], dialect: dialect)[:dances]
         expect(filter_results.map{|d| d['id']}).to contain_exactly(*dances.drop(1).map(&:id))
       end
 
       it "with user, displays all that users' dances" do
-        dances = [ :off, :sketchbook, :all ].map {|publish| FactoryGirl.create(:dance, publish: publish, user: user)}
+        dances = [ :off, :sketchbook, :all ].map {|publish| FactoryBot.create(:dance, publish: publish, user: user)}
         filter_results = FilterDances.filter_dances(['figure', '*'], dialect: dialect, user: user)[:dances]
         expect(filter_results.map{|d| d['id']}).to contain_exactly(*dances.map(&:id))
       end
     end
 
     it 'checks the numberSearched and numberMatching fields' do
-      FactoryGirl.create(:dance)
-      FactoryGirl.create(:dance_with_zero_figures)
+      FactoryBot.create(:dance)
+      FactoryBot.create(:dance_with_zero_figures)
 
       results = FilterDances.filter_dances(['figure', '*'], dialect: dialect)
 
@@ -82,7 +82,7 @@ describe FilterDances do
   describe "search operators (kinda filter_dances again)" do
     let! (:dances) do
       [:dance, :box_the_gnat_contra, :call_me, :dance_with_zero_figures].map.each_with_index do |name, i|
-        FactoryGirl.create(name, hook: "#{i.to_s*10} hook")
+        FactoryBot.create(name, hook: "#{i.to_s*10} hook")
       end
     end
     let (:zero) { dances.last }
@@ -104,7 +104,7 @@ describe FilterDances do
       end
 
       it "quotes and spaces work - Rory O'More" do      # something about this figure didn't work -dm 10-15-2017
-        rory = FactoryGirl.create(:dance_with_a_rory_o_more);
+        rory = FactoryBot.create(:dance_with_a_rory_o_more);
         dances << rory
         filtered = FilterDances.filter_dances(['figure', "Rory O'More"], dialect: dialect)
         expect(titles(filtered)).to eq([rory.title])
@@ -116,8 +116,8 @@ describe FilterDances do
       end
 
       it "'shadow' finds both 'shadow' and '2nd shadow'" do
-        first_shadow = FactoryGirl.create(:dance_with_pair, pair: 'shadows')
-        second_shadow = FactoryGirl.create(:dance_with_pair, pair: '2nd shadows')
+        first_shadow = FactoryBot.create(:dance_with_pair, pair: 'shadows')
+        second_shadow = FactoryBot.create(:dance_with_pair, pair: '2nd shadows')
         augmented_dances = dances + [first_shadow, second_shadow]
         filtered = FilterDances.filter_dances(['figure', 'swing', 'shadows', '*', '*'], dialect: dialect)
         expect(titles(filtered)).to contain_exactly(first_shadow.title, second_shadow.title)
@@ -125,7 +125,7 @@ describe FilterDances do
 
       it "'neighbors' finds 'neigbhors', 'prev neighbors', 'next neighbors', '3rd neighbors', and '4th neighbors'" do
         augmented_dances = dances + ['prev neighbors', 'next neighbors', '3rd neighbors', '4th neighbors', 'partners'].map {|n|
-          FactoryGirl.create(:dance_with_pair, pair: n)
+          FactoryBot.create(:dance_with_pair, pair: n)
         }
         partners_should_not_match = augmented_dances.last
         filtered = FilterDances.filter_dances(['figure', 'swing', 'neighbors', '*', '*'], dialect: dialect)
@@ -146,7 +146,7 @@ describe FilterDances do
       end
 
       it 'everything else' do
-        FactoryGirl.create(:dance, start_type: 'circle mixer', title: 'wacky')
+        FactoryBot.create(:dance, start_type: 'circle mixer', title: 'wacky')
         filtered = FilterDances.filter_dances(['formation', 'everything else'], dialect: dialect)
         expect(titles(filtered)).to eq(['wacky'])
       end
@@ -190,13 +190,13 @@ describe FilterDances do
     end
 
     it 'all' do
-      dances2 = [:dance_with_a_swing, :dance_with_a_do_si_do].map {|d| FactoryGirl.create(d)}
+      dances2 = [:dance_with_a_swing, :dance_with_a_do_si_do].map {|d| FactoryBot.create(d)}
       filtered = FilterDances.filter_dances(['all', ['figure', 'swing']], dialect: dialect)
       expect(titles(filtered)).to contain_exactly(dances2.first.title, zero.title)
     end
 
     it 'not' do
-      FactoryGirl.create(:dance_with_a_swing)
+      FactoryBot.create(:dance_with_a_swing)
       filtered = FilterDances.filter_dances(['not', ['figure', 'swing']], dialect: dialect)
       expect(titles(filtered)).to contain_exactly('The Rendevouz', 'Box the Gnat Contra', 'Call Me')
     end
@@ -316,8 +316,8 @@ describe FilterDances do
 
     describe 'by-me' do
       it 'works' do
-        dances = [ :off, :sketchbook, :all ].map.each_with_index {|publish, i| FactoryGirl.create(:dance, publish: publish, user: user, title: "Dance-#{i}")}
-        dances << FactoryGirl.create(:dance)
+        dances = [ :off, :sketchbook, :all ].map.each_with_index {|publish, i| FactoryBot.create(:dance, publish: publish, user: user, title: "Dance-#{i}")}
+        dances << FactoryBot.create(:dance)
         filter = ['by-me']
         filtered = FilterDances.filter_dances(filter, dialect: dialect, user: user)
         expect(titles(filtered)).to contain_exactly(*dances.select {|d| d.user_id == user.id}.map(&:title))
@@ -326,7 +326,7 @@ describe FilterDances do
   end
 
   it 'filter_result_to_json' do
-    dance = FactoryGirl.build(:dance, hook: "gentlespoons to the left")
+    dance = FactoryBot.build(:dance, hook: "gentlespoons to the left")
     dialect = JSLibFigure.test_dialect
     hook_in_dialect = JSLibFigure.string_in_dialect(dance.hook, dialect)
     result = {

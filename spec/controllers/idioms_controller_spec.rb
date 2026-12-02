@@ -1,8 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe IdiomsController, type: :controller do
-  let(:user) { FactoryGirl.create(:user) }
-  let(:other_user) { FactoryGirl.create(:user) }
+  let(:user) { FactoryBot.create(:user) }
+  let(:other_user) { FactoryBot.create(:user) }
 
   context 'signed out' do
     it 'redirects create to login' do
@@ -51,7 +51,7 @@ RSpec.describe IdiomsController, type: :controller do
 
     describe 'PUT #update' do
       it 'updates the user\'s own idiom' do
-        idiom = user.idioms.create!(FactoryGirl.attributes_for(:move_idiom))
+        idiom = user.idioms.create!(FactoryBot.attributes_for(:move_idiom))
 
         put :update, params: {id: idiom.id, idiom_idiom: {substitution: 'new substitution'}}, format: :json
 
@@ -60,7 +60,7 @@ RSpec.describe IdiomsController, type: :controller do
       end
 
       it 'refuses to update another user\'s idiom' do
-        idiom = other_user.idioms.create!(FactoryGirl.attributes_for(:move_idiom))
+        idiom = other_user.idioms.create!(FactoryBot.attributes_for(:move_idiom))
 
         put :update, params: {id: idiom.id, idiom_idiom: {substitution: 'hacked'}}, format: :json
 
@@ -71,7 +71,7 @@ RSpec.describe IdiomsController, type: :controller do
 
     describe 'DELETE #destroy' do
       it 'destroys the user\'s own idiom' do
-        idiom = user.idioms.create!(FactoryGirl.attributes_for(:move_idiom))
+        idiom = user.idioms.create!(FactoryBot.attributes_for(:move_idiom))
 
         expect {
           delete :destroy, params: {id: idiom.id}, format: :json
@@ -81,7 +81,7 @@ RSpec.describe IdiomsController, type: :controller do
       end
 
       it 'refuses to destroy another user\'s idiom' do
-        idiom = other_user.idioms.create!(FactoryGirl.attributes_for(:move_idiom))
+        idiom = other_user.idioms.create!(FactoryBot.attributes_for(:move_idiom))
 
         expect {
           delete :destroy, params: {id: idiom.id}, format: :json

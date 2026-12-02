@@ -4,7 +4,7 @@ require 'rails_helper'
 describe 'Editing dances', js: true do
   it 'displays attributes of an existing dance' do
     with_login do |user|
-      dance = FactoryGirl.create(:box_the_gnat_contra, user: user)
+      dance = FactoryBot.create(:box_the_gnat_contra, user: user)
       visit edit_dance_path dance.id
       expect(page.body).to include(dance.title)
       expect(page.body).to include(dance.choreographer.name)
@@ -21,12 +21,12 @@ describe 'Editing dances', js: true do
 
   it 'editing a dance passes it\'s information through unchanged' do
     with_login do |user|
-      choreographer = FactoryGirl.create(:choreographer, name: 'Becky Hill')
-      dance1 = FactoryGirl.create(:box_the_gnat_contra, user: user, choreographer: choreographer)
+      choreographer = FactoryBot.create(:choreographer, name: 'Becky Hill')
+      dance1 = FactoryBot.create(:box_the_gnat_contra, user: user, choreographer: choreographer)
       visit edit_dance_path dance1.id
       click_button 'Save Dance'
       expect(page).to have_content('Dance was successfully updated.')
-      dance2 = FactoryGirl.build(:box_the_gnat_contra, user: user, choreographer: choreographer)
+      dance2 = FactoryBot.build(:box_the_gnat_contra, user: user, choreographer: choreographer)
       dance1.reload
       expect(current_path).to eq dance_path dance1.id
       %w[title start_type figures hook preamble notes].each do |message|
@@ -38,7 +38,7 @@ describe 'Editing dances', js: true do
 
   it 'editing a dance saves form values (except figure editor edits)' do
     with_login do |user|
-      dance = FactoryGirl.create(:box_the_gnat_contra, user: user)
+      dance = FactoryBot.create(:box_the_gnat_contra, user: user)
       visit edit_dance_path dance.id
       fill_in 'dance_title', with: 'Call Me'
       fill_in 'dance[choreographer_name]', with: 'Cary Ravitz'
@@ -63,7 +63,7 @@ describe 'Editing dances', js: true do
 
   it 'figure inputs prefill' do
     with_login do |user|
-      dance = FactoryGirl.create(:box_the_gnat_contra, user: user)
+      dance = FactoryBot.create(:box_the_gnat_contra, user: user)
 
       # give the swing a note
       figures = dance.figures
@@ -91,7 +91,7 @@ describe 'Editing dances', js: true do
 
   it 'figure inputs save' do
     with_login do |user|
-      dance = FactoryGirl.create(:box_the_gnat_contra, user: user)
+      dance = FactoryBot.create(:box_the_gnat_contra, user: user)
 
       visit edit_dance_path dance.id
       click_on('figure-6')
@@ -106,7 +106,7 @@ describe 'Editing dances', js: true do
 
       dance.reload
 
-      copy = FactoryGirl.build(:box_the_gnat_contra)
+      copy = FactoryBot.build(:box_the_gnat_contra)
       expect(dance.figures.length).to eq(copy.figures.length)
       expect(dance.figures[0,6]).to eq(copy.figures[0,6])
       expect(dance.figures[6]).to eq({'move' => 'swing', 'parameter_values' => ['neighbors', 'meltdown', 16], 'note' => 'with gusto!', 'progression' => 1})
@@ -115,7 +115,7 @@ describe 'Editing dances', js: true do
 
   it "has working A1B2 and beat labels" do
     with_login do |user|
-      dance = FactoryGirl.create(:box_the_gnat_contra, user: user)
+      dance = FactoryBot.create(:box_the_gnat_contra, user: user)
       visit edit_dance_path dance.id
       expect(page).to have_words('A1 8 neighbors right hand balance & box the gnat 8 partners left hand balance & swat the flea')
       expect(page).to have_words('A2 16 neighbors balance & swing')
@@ -132,7 +132,7 @@ describe 'Editing dances', js: true do
   describe "swing alignment to beats" do
     it "likes aligned swings" do
       with_login do |user|
-        dance = FactoryGirl.create(:dance_with_a_swing, user: user)
+        dance = FactoryBot.create(:dance_with_a_swing, user: user)
         visit edit_dance_path dance.id
         expect(page).to have_css('.beats-column', text: 16)
         expect(page).to_not have_css('.beats-column-danger')
@@ -141,7 +141,7 @@ describe 'Editing dances', js: true do
 
     it "warns about non-aligned swings" do
       with_login do |user|
-        dance = FactoryGirl.create(:dance_with_a_swing, user: user)
+        dance = FactoryBot.create(:dance_with_a_swing, user: user)
         dance.figures.first['parameter_values'][-1] = 8; # change beats to 8
         dance.update(figures: dance.figures)
         visit edit_dance_path dance.id
@@ -152,7 +152,7 @@ describe 'Editing dances', js: true do
 
   it 'hey_length chooser works' do
     with_login do |user|
-      dance = FactoryGirl.create(:dance_with_a_hey, user: user, hey_length: 'gentlespoons%%2')
+      dance = FactoryBot.create(:dance_with_a_hey, user: user, hey_length: 'gentlespoons%%2')
       visit edit_dance_path(dance)
       click_link('until gentlespoons meet the second time', exact: false)
       select('gentlespoons meet', exact: true)
@@ -168,7 +168,7 @@ describe 'Editing dances', js: true do
   describe 'dynamic shadow/1st shadow and next neighbor/2nd neighbor behavior' do
     it 'rewrites figure texts' do
       with_login do |user|
-        dance = FactoryGirl.create(:dance_with_all_shadows_and_neighbors, user: user)
+        dance = FactoryBot.create(:dance_with_all_shadows_and_neighbors, user: user)
         visit edit_dance_path dance.id
         expect(page).to_not have_content('next neighbors')
         expect(page).to have_content('2nd neighbors')
@@ -188,7 +188,7 @@ describe 'Editing dances', js: true do
 
     it 'has dynamic dancer menus' do
       with_login do |user|
-        dance = FactoryGirl.create(:dance_with_all_shadows_and_neighbors, user: user)
+        dance = FactoryBot.create(:dance_with_all_shadows_and_neighbors, user: user)
         visit edit_dance_path dance.id
         click_link('3rd neighbors swing')
         expect(page).to_not have_css('option', text: 'next neighbors')
@@ -210,7 +210,7 @@ describe 'Editing dances', js: true do
     it 'default terms in a database-fresh dance are translated into dialect in the editor' do
       with_login do |user|
         dialect = JSLibFigure.test_dialect
-        dance = FactoryGirl.create(:dance_with_a_custom,
+        dance = FactoryBot.create(:dance_with_a_custom,
                                    user: user,
                                    custom_text: 'custom allemande gentlespoons custom',
                                    figure_note: 'figure-note allemande figure-note',
@@ -250,7 +250,7 @@ describe 'Editing dances', js: true do
     it 'users type text in their dialect and the db saves in using the default terms' do
       with_login do |user|
         custom_text = 'fluffy'
-        dance = FactoryGirl.create(:dance_with_a_custom, custom_text: custom_text, user: user)
+        dance = FactoryBot.create(:dance_with_a_custom, custom_text: custom_text, user: user)
         allow_any_instance_of(User).to receive(:dialect).and_return(JSLibFigure.test_dialect)
         visit edit_dance_path(dance)
         expect(page).to have_link(custom_text)
@@ -278,7 +278,7 @@ describe 'Editing dances', js: true do
       with_login do |user|
         custom_text = 'custom ladle custom'
         custom_text_in_dialect = 'custom raven custom'
-        dance = FactoryGirl.create(:dance_with_a_custom, custom_text: custom_text, user: user)
+        dance = FactoryBot.create(:dance_with_a_custom, custom_text: custom_text, user: user)
         allow_any_instance_of(User).to receive(:dialect).and_return(JSLibFigure.test_dialect)
         visit edit_dance_path(dance)
         expect(page).to have_link(custom_text_in_dialect)
@@ -292,7 +292,7 @@ describe 'Editing dances', js: true do
 
     it "filters html out of user input" do
       with_login do |user|
-        dance = FactoryGirl.create(:malicious_dance, user: user)
+        dance = FactoryBot.create(:malicious_dance, user: user)
         visit edit_dance_path(dance)
         expect(page).to have_css('button.add-figure') # are we on the editor page?
         expect(page).to_not have_css('b', text: 'neighbors')
@@ -305,7 +305,7 @@ describe 'Editing dances', js: true do
   describe "lingo lines" do
     it "strikethrough bogusterms and idiom'ed terms" do
       with_login do |user|
-        dance = FactoryGirl.create(:dance_with_a_custom, custom_text: 'click this!', user: user)
+        dance = FactoryBot.create(:dance_with_a_custom, custom_text: 'click this!', user: user)
         allow_any_instance_of(User).to receive(:dialect).and_return(JSLibFigure.test_dialect)
         visit edit_dance_path(dance)
         click_link('click this!')
@@ -328,7 +328,7 @@ describe 'Editing dances', js: true do
 
     it "underline substitutions and non-idiom'ed terms" do
       with_login do |user|
-        dance = FactoryGirl.create(:dance_with_a_custom, custom_text: "larks Larks lArks california twirl California twirl Rory O'More rory O'more do si do left shoulder", figure_note: 'ravens swing', user: user)
+        dance = FactoryBot.create(:dance_with_a_custom, custom_text: "larks Larks lArks california twirl California twirl Rory O'More rory O'more do si do left shoulder", figure_note: 'ravens swing', user: user)
         allow_any_instance_of(User).to receive(:dialect).and_return(JSLibFigure.test_dialect)
         visit edit_dance_path(dance)
         # custom figure text
