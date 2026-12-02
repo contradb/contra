@@ -162,12 +162,12 @@ docker compose up --build
 
 Then open http://localhost:3000.
 
-The image is built from `Dockerfile`: Ruby 2.7.8 on Debian bullseye (the pinned
-`pg 0.18` and `mini_racer`/`libv8` gems need that old toolchain) plus Node
-26.14.0 and Yarn. It installs the gems and npm packages, runs `yarn build` for
-the esbuild bundles and the stylesheet, and runs as the non-root `contra` user.
-The code is copied into the image, so rebuild after changing it; there is no
-bind mount.
+The image is built from `Dockerfile`: Ruby 3.4.13 on Debian 13 trixie (whose
+glibc can load `libv8-node`'s prebuilt V8; it also carries the toolchain `pg
+1.6`, `sassc 2.4` and `ffi 1.17` need) plus Node 26.14.0 and Yarn. It installs
+the gems and npm packages, runs `yarn build` for the esbuild bundles and the
+stylesheet, and runs as the non-root `contra` user. The code is copied into the
+image, so rebuild after changing it; there is no bind mount.
 
 `docker-compose.yml` adds Postgres 12 with the user, password, and database
 `database.yml` expects, plus named volumes for the database and Active Storage

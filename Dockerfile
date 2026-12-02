@@ -1,10 +1,12 @@
 # Development-server image for ContraDB.
 #
-# The app is pinned to Ruby 2.7.8 and Node 26 LTS (esbuild), so this image
-# follows README.md and .tool-versions. Ruby 2.7.8 and the pinned pg 0.18 /
-# mini_racer 0.2 gems need a Debian 11 (bullseye) era toolchain, hence that
-# base image.
-FROM ruby:2.7.8-bullseye
+# The app is pinned to Ruby 3.4 and Node 26 LTS (esbuild), so this image
+# follows README.md and .tool-versions. Debian 13 (trixie) is the base whose
+# glibc (2.41) can load libv8-node's prebuilt V8: the 24.12 binaries reference
+# __isoc23_strtoll, which glibc 2.36 (bookworm) does not export. Every other
+# native gem here (pg 1.6, sassc 2.4, ffi 1.17, redcarpet) builds on it, and
+# the ruby image already carries libpq headers for pg.
+FROM ruby:3.4-trixie
 
 ENV LANG=C.UTF-8 \
     RAILS_ENV=development \
@@ -28,8 +30,9 @@ RUN curl -fsSLo /tmp/node.tar.xz "https://nodejs.org/dist/v${NODE_VERSION}/node-
 
 WORKDIR /app
 
-# Matches BUNDLED WITH in Gemfile.lock.
-RUN gem install bundler -v 2.4.22 --no-document
+# Matches BUNDLED WITH in Gemfile.lock; ruby:3.4-trixie ships that bundler as a
+# default gem, so there is nothing to install.
+RUN bundle --version
 
 # Gems first so code edits don't invalidate the bundle layer. The image's
 # umask installs gem files as 0640 root:root; the unprivileged runtime user

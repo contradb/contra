@@ -15,8 +15,8 @@ Read these first when relevant:
 
 | Piece | Version |
 | --- | --- |
-| Ruby | 2.7.8 (`.ruby-version`, `.tool-versions`) |
-| Rails | 5.2.4.4 |
+| Ruby | 3.4.13 (`.ruby-version`, `.tool-versions`) |
+| Rails | 7.1.6 |
 | Node | 26.14.0 (`.nvmrc`) |
 | Yarn | 1.22.x |
 | Build | esbuild 0.28 + dart-sass 1.108 (`yarn build`) |
@@ -24,10 +24,12 @@ Read these first when relevant:
 | React | 19.3 + TanStack Table 9 + TypeScript 7 |
 | Bootstrap/jQuery/Angular | legacy esbuild bundle |
 
-**Do not bump Ruby, Node, Rails, or the bundler casually.** Ruby 2.7 needs the
-bullseye-era toolchain (`pg 0.18`, `mini_racer`/`libv8`), and the esbuild/@swc
-native binaries are tied to the Node major. Update dependencies as a deliberate
-project, with the full suite (including browser specs) as the safety net.
+**Do not bump Ruby, Node, Rails, or the bundler casually.** Ruby 3.4 needs the
+trixie-era toolchain (Debian 13: `gcc`/`g++`, libpq headers) and the current
+native gems (`pg 1.6`, `mini_racer`/`libv8-node`, `sassc 2.4`, `ffi 1.17`), and
+the esbuild/@swc native binaries are tied to the Node major. Update dependencies
+as a deliberate project, with the full suite (including browser specs) as the
+safety net.
 
 ## Running it
 
@@ -49,13 +51,13 @@ The image runs as the non-root `contra` user, and `config/database.yml` has no
 username, so the Postgres role must match `contra`. It also hard-codes the
 development/test password (see `docker-compose.yml`).
 
-Native Windows is not supported: `libv8 6.7.288.46.1` has no Windows binary.
+Native Windows is not supported: `libv8-node` has no Windows binary.
 Use Docker/WSL2 or Linux/macOS.
 
 ### Native / CI-style
 
-Install Ruby 2.7.8, Node 26.14.0, Yarn, PostgreSQL 12, and build tools
-(`gcc`, `g++`, `make`, `libpq-dev`, OpenSSL 1.1-era headers). Then:
+Install Ruby 3.4.13, Node 26.14.0, Yarn, PostgreSQL 12, and build tools
+(`gcc`, `g++`, `make`, `libpq-dev`). Then:
 
 ```bash
 bundle install
@@ -107,8 +109,8 @@ for a subset of specs.
 
 `app/javascript/libfigure/*.js` is the figure engine used by React **and** by
 Rails via `lib/jslibfigure.rb`, which strips imports and evaluates the files in
-`mini_racer` (`libv8`). Server-side figure rendering therefore depends on
-`mini_racer`.
+`mini_racer` (V8 via `libv8-node`). Server-side figure rendering therefore
+depends on `mini_racer`.
 
 - Edit `app/javascript/libfigure/*.js`.
 - There is no generated copy any more: the legacy entrypoint imports the ESM
@@ -171,7 +173,7 @@ The search filter is a nested JSON array (`Filter` in
 
 ## Testing
 
-RSpec lives in `spec/`; factories use **FactoryGirl** (not FactoryBot). The
+RSpec lives in `spec/`; factories use **FactoryBot** (`factory_bot_rails`). The
 suite is transactional; the test DB is created with
 `RAILS_ENV=test bin/rails db:create db:schema:load` and is **not seeded** — tests
 create their own data (including the id-1 choreographer when needed).
@@ -262,9 +264,9 @@ so prune only what you created.
 
 ## Conventions
 
-- Match the surrounding style; this is a long-lived Rails 5.2 app, not a greenfield.
+- Match the surrounding style; this is a long-lived Rails app, not a greenfield.
 - Commit messages are short and lowercase (e.g. `fix probable bug in search ...`).
-- Ruby: `FactoryGirl` in specs; `Arel.sql` for `lower(...)` ordering; enums with
+- Ruby: `FactoryBot` in specs; `Arel.sql` for `lower(...)` ordering; enums with
   `_prefix` where present.
 - JS/TS: Prettier 3 is a devDependency (`yarn prettier`), configured for **no
   semicolons** and `trailingComma: es5`; TypeScript 7 is strict; React function

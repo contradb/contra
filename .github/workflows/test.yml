@@ -24,7 +24,8 @@ concurrency:
 jobs:
   build:
     name: continuous integration
-    # ubuntu-latest is 26.04 now, which cannot run Ruby 2.6.6.
+    # ubuntu-22.04 keeps the postgres 11.6 service and the Chrome used by the
+    # browser specs; Ruby 3.4 installs there via ruby/setup-ruby.
     runs-on: ubuntu-22.04
     services:
       postgres:
@@ -72,7 +73,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: 2.7.8
+          ruby-version: 3.4.13
           bundler-cache: true
 
       - name: initialize database
