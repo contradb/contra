@@ -4,22 +4,19 @@ gem 'bootsnap'
 gem 'listen'
 
 # Bundle edge Rails instead: gem 'rails', github: 'rails/rails'
-gem 'rails', '~> 7.0.8'
-
-# 1.3.5 removed the logger require that Rails < 7.1.3.3 depends on, which breaks
-# boot with "uninitialized constant ActiveSupport::LoggerThreadSafeLevel::Logger".
-# Drop this pin when the ladder reaches Rails 7.1.3.3 or later.
-gem 'concurrent-ruby', '< 1.3.5'
+gem 'rails', '~> 7.1.6'
 
 gem 'pg'
-gem 'puma', '~> 5.6'   # 5.6.x is the security-fixed 5.x line; puma 8 comes with Ruby 3.4 in the Rails ladder
+# 5.6 is the security-fixed 5.x line, but only puma 6.6+ builds on Ruby 3.4.
+# Puma 8/systemd is a separate step of the deployment ladder.
+gem 'puma', '~> 6.6'
 gem 'sd_notify'
 
 # Sass for the stylesheet that dart-sass does not compile (i.e. nothing today;
 # kept for the Sprockets engine until Phase 5 removes Sprockets).
 gem 'sassc-rails'
 
-gem 'mini_racer'
+gem 'mini_racer'   # 0.19+ ships libv8-node; the old mini_racer 0.2/libv8 6.7 pair cannot build on Ruby 3.x
 
 # jQuery, jQuery UI, AngularJS, Bootstrap and friends are npm packages now and
 # are bundled by esbuild; the asset-pipeline gems for them are gone.
@@ -42,15 +39,21 @@ group :development do
 end
 
 group :development, :test do
-  gem 'rspec-rails'             # we need it in develop for it's generators
-  gem 'factory_girl_rails'
+  # 4.0.2 sets the deprecated `fixture_path=`, which Rails 7.1 warns about and
+  # 7.2 removes. 6.1 is the release that supports Rails 7.1.
+  gem 'rspec-rails', '~> 6.1'   # we need it in develop for it's generators
+  gem 'factory_bot_rails'
   gem 'pry'
   gem 'pry-doc'
-  gem 'pry-stack_explorer', '~> 0.4.9.3'
+  # The old 0.4.9 pin pulled pry 0.12/binding_of_caller 0.8, which do not load
+  # on Ruby 3.4 (`=~` was removed from Module in 3.2).
+  gem 'pry-stack_explorer'
 end
 
 group :test do
-  gem 'capybara'
+  # 3.33 required the `matrix` stdlib, which stopped being a default gem in
+  # Ruby 3.1 and is absent from 3.4. 3.40 drops it and still supports Ruby 2.7+.
+  gem 'capybara', '~> 3.40'
   gem 'capybara-selenium'
   gem 'simplecov', '~> 0.21.2', require: false
 end
