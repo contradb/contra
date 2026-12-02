@@ -3,8 +3,8 @@ require 'rails_helper'
 require 'support/scrutinize_layout'
 
 describe 'Showing programs', js: true do
-  let (:dance) {FactoryGirl.create(:dance, preamble: 'mousetrap allemande')}
-  let (:program) {FactoryGirl.create(:program)}
+  let (:dance) {FactoryBot.create(:dance, preamble: 'mousetrap allemande')}
+  let (:program) {FactoryBot.create(:program)}
   
   it "renders stored values" do
     program.append_new_activity(dance: dance)

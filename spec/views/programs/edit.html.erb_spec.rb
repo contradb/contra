@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe "programs/edit", type: :view do
   before(:each) do
-    @program = FactoryGirl.build_stubbed(:program)
+    @program = FactoryBot.build_stubbed(:program)
   end
 
   it "renders the edit program form" do

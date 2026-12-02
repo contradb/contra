@@ -6,7 +6,7 @@ def with_login(user: nil, admin: false, password: nil, &block)
   raise "can't both pass a user and specify admin - pick one" if user && admin
   raise "can't both pass a user and specify password - pick one" if user && password
   password ||= 'aaaaaaaa'
-  user ||= FactoryGirl.create(:user, password: password, admin: admin)
+  user ||= FactoryBot.create(:user, password: password, admin: admin)
   login_as(user)
   begin
     block.call user

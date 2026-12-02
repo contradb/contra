@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe "dances/edit", type: :view do
   before(:each) do
-    @dance = assign(:dance, FactoryGirl.build_stubbed(:box_the_gnat_contra))
+    @dance = assign(:dance, FactoryBot.build_stubbed(:box_the_gnat_contra))
   end
 
   it "renders the edit dance form" do

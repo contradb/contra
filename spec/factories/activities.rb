@@ -1,8 +1,8 @@
-FactoryGirl.define do
+FactoryBot.define do
   factory :activity do
-    index   
-    program 
-    dance nil
+    index { 0 }
+    program
+    dance { nil }
     sequence(:text){|n| 'announcement #' + (n+1).to_s }
   end
 end

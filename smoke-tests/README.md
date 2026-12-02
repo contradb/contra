@@ -1,5 +1,9 @@
 # Test Plan for Contradb
 
+> The automated critical-path checks live in `spec/features/smoke_spec.rb`
+> (run with `bin/rspec --tag smoke`). This file is still the manual checklist
+> for the parts that need a browser, production-sized data, or a human eye.
+
 ## URLs
 
 All these links should redirect to [https://contradb.com](https://contradb.com):
