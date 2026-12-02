@@ -73,9 +73,9 @@ RSpec.describe ProgramsController, type: :controller do
 
     it "If not logged in as program owner, refuses to show page" do
       sign_in FactoryGirl.create(:user)
-      request.env["HTTP_REFERER"] = "where_i_came_from"
+      request.env["HTTP_REFERER"] = "/where_i_came_from"
       get :edit, params: {:id => program.to_param}
-      expect(response).to redirect_to "where_i_came_from"
+      expect(response).to redirect_to "/where_i_came_from"
     end
   end
 
@@ -119,9 +119,9 @@ RSpec.describe ProgramsController, type: :controller do
 
     it "with wrong login redirects and does not change data" do
       sign_in FactoryGirl.create(:user)
-      request.env["HTTP_REFERER"] = "where_i_came_from"
+      request.env["HTTP_REFERER"] = "/where_i_came_from"
       put :update, params: {:id => program.to_param, :program => new_attributes}
-      expect(response).to redirect_to "where_i_came_from"
+      expect(response).to redirect_to "/where_i_came_from"
       program.reload
       new_attributes.each do |k,v|
         expect(program.public_send(k)).to_not eq(v)
@@ -169,7 +169,7 @@ RSpec.describe ProgramsController, type: :controller do
   describe "DELETE #destroy" do
     before(:each) do
       sign_in program.user;
-      request.env["HTTP_REFERER"] = "where_i_came_from"
+      request.env["HTTP_REFERER"] = "/where_i_came_from"
     end
 
     it "destroys the requested program" do
@@ -180,7 +180,7 @@ RSpec.describe ProgramsController, type: :controller do
 
     it "redirects to the programs list" do
       delete :destroy, params: {:id => program.to_param}
-      expect(response).to redirect_to("where_i_came_from")
+      expect(response).to redirect_to("/where_i_came_from")
     end
   end
 
