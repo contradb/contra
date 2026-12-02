@@ -10,6 +10,7 @@ on:
     branches:
       - master
       - dev-in-2026
+      - "frontend/**"
   pull_request:
     branches:
       - master
@@ -110,3 +111,71 @@ jobs:
           CONTRADB_DATABASE_HOST: localhost
           COVERAGE: "true"
         run: bundle exec rspec spec
+
+  # The React editors replace DOM subtrees as they re-render. Run the dance
+  # browser suite in several independent browser processes and seeds so a
+  # stale WebDriver node or a Chrome renderer crash fails a visible job instead
+  # of hiding inside the long full-suite run.
+  browser-stability:
+    name: browser stability (dances, seed ${{ matrix.seed }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [11, 22, 33]
+    services:
+      postgres:
+        image: postgres:11.6
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+        env:
+          POSTGRES_DB: contratest
+          POSTGRES_USER: runner
+          POSTGRES_PASSWORD: "balance+swing"
+    env:
+      RAILS_ENV: test
+      CONTRADB_DATABASE_HOST: localhost
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26.14.0
+
+      - name: install yarn
+        run: npm install --global yarn@1.22.22
+
+      - name: install frontend dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: install postgres client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpq-dev
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+          bundler-cache: true
+
+      - name: initialize database
+        run: bin/rails db:create db:schema:load
+
+      - name: precompile assets
+        env:
+          NODE_ENV: test
+        run: bundle exec rails assets:precompile
+
+      - name: dance browser specs
+        run: bundle exec rspec spec/features/dances --seed ${{ matrix.seed }}
+
+      - name: upload browser failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-failure-${{ matrix.seed }}
+          path: |
+            log/test.log
+            tmp/capybara
+          if-no-files-found: ignore
