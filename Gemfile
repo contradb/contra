@@ -53,7 +53,7 @@ group :test do
   # 3.33 required the `matrix` stdlib, which stopped being a default gem in
   # Ruby 3.1 and is absent from 3.4. 3.40 drops it and still supports Ruby 2.7+.
   gem 'capybara', '~> 3.40'
-  gem 'capybara-selenium'
+  gem 'selenium-webdriver', '~> 4.0'
   gem 'simplecov', '~> 0.21.2', require: false
 end
 

@@ -13,17 +13,6 @@ require 'spec_helper'
 
 require "selenium/webdriver"
 
-# Capybara 3.40 references Selenium 4's ShadowRoot constant; this branch still
-# ships selenium-webdriver 3.142.7 (Phase 3 has not replaced it yet). The
-# placeholder only satisfies the constant lookup in unwrap_script_result.
-unless defined?(Selenium::WebDriver::ShadowRoot)
-  module Selenium
-    module WebDriver
-      ShadowRoot = Class.new
-    end
-  end
-end
-
 Capybara.register_driver :chrome do |app|
   Capybara::Selenium::Driver.new(app, browser: :chrome)
 end
@@ -32,24 +21,23 @@ STANDARD_SCREEN_WIDTH = 2048
 STANDARD_SCREEN_HEIGHT = 1400
 
 Capybara.register_driver :headless_chrome do |app|
-  capabilities = Selenium::WebDriver::Remote::Capabilities.chrome(
-    chromeOptions: {
-      args: [
-        "window-size=#{STANDARD_SCREEN_WIDTH},#{STANDARD_SCREEN_HEIGHT}",
-        "headless",
-        "--no-sandbox",
-        "--disable-dev-shm-usage",
-        "--disable-gpu",
-      ],
-      w3c: false,
-    }
+  options = Selenium::WebDriver::Chrome::Options.new
+  options.add_argument("--headless=new")
+  options.add_argument(
+    "--window-size=#{STANDARD_SCREEN_WIDTH},#{STANDARD_SCREEN_HEIGHT}",
   )
+  options.add_argument("--no-sandbox")
+  options.add_argument("--disable-dev-shm-usage")
+  options.add_argument("--disable-gpu")
 
-  Capybara::Selenium::Driver.new(app, browser: :chrome, desired_capabilities: capabilities)
+  Capybara::Selenium::Driver.new(app, browser: :chrome, options: options)
 end
 
 
 Capybara.javascript_driver = :headless_chrome
+# The rewritten editors mount React after the page load; the browser tests are
+# slower than the old server-rendered markup but not less deterministic.
+Capybara.default_max_wait_time = 5
 # Capybara.javascript_driver = :chrome
 
 # this only kinda works in headed mode, because of minimum sized chrome restrictions.
