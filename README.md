@@ -155,7 +155,7 @@ docker compose up --build
 
 Then open http://localhost:3000.
 
-The image is built from `Dockerfile`: Ruby 2.6.6 on Debian buster (the pinned
+The image is built from `Dockerfile`: Ruby 2.7.8 on Debian bullseye (the pinned
 `pg 0.18` and `mini_racer`/`libv8` gems need that old toolchain) plus Node
 14.15.3 and Yarn. It installs the gems and npm packages, precompiles the
 Webpacker pack, and runs as the non-root `contra` user. The code is copied into
