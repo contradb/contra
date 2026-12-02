@@ -1,6 +1,25 @@
 name: Test
 
-on: [push]
+# Branch pushes keep the integration branches green; pull_request runs give every
+# PR (including the Dependabot ones) a status check. Upstream branch protection
+# on master can only require checks that actually report on PRs, so this trigger
+# is a prerequisite for making those checks required.
+# workflow_dispatch allows running a branch that has no PR open yet.
+on:
+  push:
+    branches:
+      - master
+      - dev-in-2026
+  pull_request:
+    branches:
+      - master
+      - dev-in-2026
+  workflow_dispatch:
+
+# A new push to the same branch/PR cancels the older run on the same ref.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -18,9 +37,9 @@ jobs:
           POSTGRES_PASSWORD: "balance+swing"
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 14.15.3
 
@@ -28,7 +47,7 @@ jobs:
         run: npm install --global yarn@1.22.22
 
       - name: cache yarn install
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: cache-yarn-install
         with:
           path: node_modules
@@ -58,6 +77,18 @@ jobs:
           RAILS_ENV: test
           CONTRADB_DATABASE_HOST: localhost
         run: bin/rails db:create db:schema:load
+
+      # Production precompiles assets but the test suite never touches the
+      # pipeline, so a broken asset path (a gem moving a file, a manifest
+      # directive) passes CI and fails the deploy. Precompiling in the test
+      # environment catches that; it also builds packs-test once for the
+      # browser specs instead of rebuilding on demand.
+      - name: precompile assets
+        env:
+          RAILS_ENV: test
+          NODE_ENV: test
+          CONTRADB_DATABASE_HOST: localhost
+        run: bundle exec rails assets:precompile
 
       - name: rspec tests
         env:
