@@ -162,7 +162,7 @@ docker compose up --build
 
 Then open http://localhost:3000.
 
-The image is built from `Dockerfile`: Ruby 3.4.13 on Debian 13 trixie (whose
+The image is built from `Dockerfile`: Ruby 4.0.10 on Debian 13 trixie (whose
 glibc can load `libv8-node`'s prebuilt V8; it also carries the toolchain `pg
 1.6`, `sassc 2.4` and `ffi 1.17` need) plus Node 26.14.0 and Yarn. It installs
 the gems and npm packages, runs `yarn build` for the esbuild bundles and the

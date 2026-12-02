@@ -15,7 +15,7 @@ Read these first when relevant:
 
 | Piece | Version |
 | --- | --- |
-| Ruby | 3.4.13 (`.ruby-version`, `.tool-versions`) |
+| Ruby | 4.0.10 (`.ruby-version`, `.tool-versions`); CI matrix also runs 3.4.13 |
 | Rails | 8.1.4.1 |
 | Node | 26.14.0 (`.nvmrc`) |
 | Yarn | 1.22.x |
@@ -24,12 +24,15 @@ Read these first when relevant:
 | React | 19.3 + TanStack Table 9 + TypeScript 7 |
 | Bootstrap/jQuery/Angular | legacy esbuild bundle |
 
-**Do not bump Ruby, Node, Rails, or the bundler casually.** Ruby 3.4 needs the
+**Do not bump Ruby, Node, Rails, or the bundler casually.** Ruby 4.0 needs the
 trixie-era toolchain (Debian 13: `gcc`/`g++`, libpq headers) and the current
 native gems (`pg 1.6`, `mini_racer`/`libv8-node`, `sassc 2.4`, `ffi 1.17`), and
-the esbuild/@swc native binaries are tied to the Node major. Update dependencies
-as a deliberate project, with the full suite (including browser specs) as the
-safety net.
+the esbuild/@swc native binaries are tied to the Node major. Ruby 4.0 also drops
+several gems from its default set (`ostruct`, `observer`, `csv`, `mutex_m`, and
+more), so under `bundle exec` a `require` of one that is not in the lockfile is a
+hard `LoadError` where 3.4 merely warned: declare it in the Gemfile instead.
+Update dependencies as a deliberate project, with the full suite (including
+browser specs) as the safety net.
 
 ## Running it
 
@@ -56,7 +59,7 @@ Use Docker/WSL2 or Linux/macOS.
 
 ### Native / CI-style
 
-Install Ruby 3.4.13, Node 26.14.0, Yarn, PostgreSQL 12, and build tools
+Install Ruby 4.0.10, Node 26.14.0, Yarn, PostgreSQL 12, and build tools
 (`gcc`, `g++`, `make`, `libpq-dev`). Then:
 
 ```bash
