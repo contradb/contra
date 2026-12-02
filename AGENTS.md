@@ -21,7 +21,7 @@ Read these first when relevant:
 | Yarn | 1.22.x |
 | Build | esbuild 0.28 + dart-sass 1.108 (`yarn build`) |
 | PostgreSQL | 12 in Docker, 11.6 in CI |
-| React | 16 + TypeScript 3.7 |
+| React | 19.3 + TanStack Table 9 + TypeScript 7 |
 | Bootstrap/jQuery/Angular | legacy esbuild bundle |
 
 **Do not bump Ruby, Node, Rails, or the bundler casually.** Ruby 2.6 needs the
@@ -266,8 +266,11 @@ so prune only what you created.
 - Commit messages are short and lowercase (e.g. `fix probable bug in search ...`).
 - Ruby: `FactoryGirl` in specs; `Arel.sql` for `lower(...)` ordering; enums with
   `_prefix` where present.
-- JS/TS: Prettier is configured for **no semicolons** and `trailingComma: es5`;
-  TypeScript is strict; React function components/hooks live in `app/javascript`.
+- JS/TS: Prettier 3 is a devDependency (`yarn prettier`), configured for **no
+  semicolons** and `trailingComma: es5`; TypeScript 7 is strict; React function
+  components/hooks live in `app/javascript`. There is no lint step: ESLint and
+  `eslint-loader` were webpack-only and went with it, and the table is TanStack
+  Table 9.
 - Prefer model/request/controller specs for logic. Add JS tests for hooks and
   pure components. Reserve `js: true` for behavior that truly needs a browser.
 - New search behavior needs a `filter_dances` spec and a `doc/search.md` update.

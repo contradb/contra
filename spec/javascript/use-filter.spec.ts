@@ -1,4 +1,4 @@
-import { renderHook, act } from "@testing-library/react-hooks"
+import { renderHook, act } from "@testing-library/react"
 
 import useFilter from "../../app/javascript/use-filter"
 import { Filter } from "../../app/javascript/filter"

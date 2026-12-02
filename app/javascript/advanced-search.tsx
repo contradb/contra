@@ -26,7 +26,7 @@ export const AdvancedSearch = ({
 }: {
   dialect: Dialect
   tags: string[]
-}): JSX.Element => {
+}): React.JSX.Element => {
   const [searchDancesJson, setSearchDancesJson] = useState({
     dances: [] as SearchDancesDanceJson[],
     numberSearched: 0,
@@ -151,8 +151,8 @@ export const AdvancedSearch = ({
 
 const provideDialect = (
   dialect: Dialect,
-  component: JSX.Element
-): JSX.Element => (
+  component: React.JSX.Element
+): React.JSX.Element => (
   <DialectContext.Provider value={dialect}>{component}</DialectContext.Provider>
 )
 
