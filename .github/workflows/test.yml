@@ -23,11 +23,20 @@ concurrency:
 
 jobs:
   build:
-    name: continuous integration
+    name: continuous integration (ruby ${{ matrix.ruby-version }})
     # Ubuntu 24.04: libv8-node's prebuilt V8 needs glibc >= 2.38 (`__isoc23_*`
     # symbols), which 22.04's glibc 2.35 lacks. Postgres and Chrome come from
     # the same images as before.
+    #
+    # Ruby 4.0 is the target runtime (see .ruby-version and the Dockerfile) and
+    # 3.4 is kept as the fallback job: Ruby 4.0 stops bundling several stdlib
+    # gems, so a transitive dependency can turn a warning into a hard LoadError.
+    # fail-fast is off so one version failing never hides the other's result.
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby-version: ["3.4.13", "4.0"]
     services:
       postgres:
         image: postgres:11.6
@@ -74,7 +83,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: 3.4.13
+          ruby-version: ${{ matrix.ruby-version }}
           bundler-cache: true
 
       - name: initialize database
