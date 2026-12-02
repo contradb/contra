@@ -145,6 +145,37 @@ Libfigure is the js code that understands contra figures. It runs both on the cl
 
 To change things correctly edit the code that lives in `app/javascript`. Then run `bin/rake libfigure:compile` to copy the code into asset pipeline.
 
+## Docker
+
+The app can run without installing Ruby, Node, or Postgres locally:
+
+```
+docker compose up --build
+```
+
+Then open http://localhost:3000.
+
+The image is built from `Dockerfile`: Ruby 2.7.8 on Debian bullseye (the pinned
+`pg 0.18` and `mini_racer`/`libv8` gems need that old toolchain) plus Node
+14.15.3 and Yarn. It installs the gems and npm packages, precompiles the
+Webpacker pack, and runs as the non-root `contra` user. The code is copied into
+the image, so rebuild after changing it; there is no bind mount.
+
+`docker-compose.yml` adds Postgres 12 with the user, password, and database
+`database.yml` expects, plus named volumes for the database and Active Storage
+uploads. On startup, `docker-entrypoint.sh` waits for Postgres, creates the
+database, loads the schema on a fresh volume (or migrates an existing one),
+seeds the reference rows, and starts Puma on port 3000.
+
+```
+docker compose logs -f web   # Rails log
+docker compose down          # stop; data persists
+docker compose down -v       # stop and wipe the database/uploads
+```
+
+There is no `master.key` in the image, so outbound email (password resets,
+etc.) will not send.
+
 ## Deployment
 
 [Deployment instructions](https://github.com/contradb/contra/wiki/Installing-new-git-version-onto-production-server) are in the wiki.
@@ -162,6 +193,21 @@ bin/rspec
 ```
 
 will run lots of ruby tests.
+
+The critical-path smoke checks are tagged, so you can run just those quickly:
+
+```
+bin/rspec --tag smoke
+```
+
+To measure coverage locally:
+
+```
+COVERAGE=true bin/rspec spec
+```
+
+and open `coverage/index.html`. CI sets `COVERAGE=true` and enforces the
+minimum configured in `spec/spec_helper.rb`.
 
 ```
 yarn test
