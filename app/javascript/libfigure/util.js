@@ -1,3 +1,7 @@
+import { peek } from "./words"
+import { moves, parameters } from "./define-figure"
+import { chooser, dancerMenuForChooser, dancers } from "./chooser"
+import { formalParamIsDancers } from "./param"
 export const PUNCTUATION_CHARSET_STRING =
   "[\u2000-\u206F\u2E00-\u2E7F'!\"#$%&()*+,/:;<=>?@\\[\\]^_`{|}~\\.-]"
 
@@ -11,7 +15,7 @@ export const throw_up = str => {
 }
 
 // a little weird that this takes a Words now, not a string
-function indefiniteArticleFor(w) {
+export function indefiniteArticleFor(w) {
   var str = peek(w)
   return /[aeiou]/.test(str) ? "an" : "a"
 }
@@ -101,7 +105,7 @@ function copyDialect(dialect) {
   }
 }
 
-function textInDialect(dialect) {
+export function textInDialect(dialect) {
   // see also ruby-side implementation
   return !!dialect.text_in_dialect
 }
@@ -115,7 +119,7 @@ export const libfigureObjectCopy = hash => {
   return o
 }
 
-function libfigureUniq(array) {
+export function libfigureUniq(array) {
   // suboptimal O(n^2)
   var output = []
   for (var i = 0; i < array.length; i++) {
@@ -157,7 +161,7 @@ function figuresUseDancers(figures, dancers_term) {
 }
 
 // unpacks a hey length into a pair, [dancer, meeting_count] or ['full', meeting_count]
-function parseHeyLength(hey_length) {
+export function parseHeyLength(hey_length) {
   if (hey_length === "full" || hey_length === "between half and full") {
     return [hey_length, 2]
   } else if (hey_length === "half" || hey_length === "less than half") {
@@ -175,11 +179,11 @@ function parseHeyLength(hey_length) {
   throw_up("unparseable hey length - " + hey_length)
 }
 
-function heyLengthMeetTimes(hey_length) {
+export function heyLengthMeetTimes(hey_length) {
   return parseHeyLength(hey_length)[1]
 }
 
-function dancerIsPair(dancer) {
+export function dancerIsPair(dancer) {
   return dancerMenuForChooser(chooser("chooser_pair")).indexOf(dancer) >= 0
 }
 
