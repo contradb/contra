@@ -121,7 +121,9 @@ Override the list when both builds render every page.
 - The seeded fixture in the comparison is small (a handful of dances, one
   program). It measures framework cost, not large-table rendering.
 - Google Fonts are cross-origin and do not expose resource timing sizes, so
-  their bytes are excluded from both builds.
+  their bytes are excluded. The new app self-hosts PT Sans/PT Serif, so its
+  font bytes are included in the new column; add the old app's Google font
+  bytes (~78 KB on a page using both families) for a like-for-like total.
 - Without gzip the absolute numbers are larger, but the relative comparison is
   still directionally useful.
 - Browser timing is noisy. Use the median of at least five runs and compare
