@@ -1,3 +1,8 @@
+import { FLATTEN_FORMAT_HTML, FLATTEN_FORMAT_SAFE_TEXT, FLATTEN_FORMAT_UNSAFE_TEXT, lingoLineWords, words } from "./words"
+import { PUNCTUATION_CHARSET_STRING, longestFirstSortFn, regExpEscape } from "./util"
+import { Words } from "./words"
+import { formalParamIsDancers } from "./param"
+import { parseHeyLength, textInDialect } from "./util"
 //  ____  _____ _____ ___ _   _ _____      _____ ___ ____ _   _ ____  _____
 // |  _ \| ____|  ___|_ _| \ | | ____|    |  ___|_ _/ ___| | | |  _ \| ____|
 // | | | |  _| | |_   | ||  \| |  _| _____| |_   | | |  _| | | | |_) |  _|
@@ -10,7 +15,7 @@
 import { libfigureObjectCopy, throw_up } from "./util"
 
 // always freshly allocated
-function newFigure(optional_progression) {
+export function newFigure(optional_progression) {
   var m = { move: "stand still", parameter_values: [8] }
   if (optional_progression) {
     m.progression = 1
@@ -18,14 +23,14 @@ function newFigure(optional_progression) {
   return m
 }
 
-function figureBeats(f) {
+export function figureBeats(f) {
   var defaultBeats = 8
   if (!f.move) return defaultBeats
   var idx = find_parameter_index_by_name("beats", parameters(f.move))
   return idx < 0 ? defaultBeats : f.parameter_values[idx]
 }
 
-function sumBeats(figures, optional_limit) {
+export function sumBeats(figures, optional_limit) {
   var acc = 0
   var n = Number.isInteger(optional_limit) ? optional_limit : figures.length
   for (var i = 0; i < n; i++) {
@@ -106,11 +111,11 @@ function find_parameter_index_by_name(name, parameters) {
 
 // ================
 
-function parameter_strings(move, parameter_values, dialect) {
+export function parameter_strings(move, parameter_values, dialect) {
   return parameter_strings_or_words(move, parameter_values, dialect, false)
 }
 
-function parameter_words(move, parameter_values, dialect) {
+export function parameter_words(move, parameter_values, dialect) {
   return parameter_strings_or_words(move, parameter_values, dialect, true)
 }
 
@@ -145,7 +150,7 @@ function parameterSubstitution(formal_parameter, actual_parameter, dialect) {
 }
 
 // called when we do know the parameter is a dancer
-function dancerSubstitution(dancer_term, dialect) {
+export function dancerSubstitution(dancer_term, dialect) {
   return dialect.dancers[dancer_term] || dancer_term
 }
 
@@ -157,7 +162,7 @@ export const dancerMenuLabel = function(dancer_term, dialect) {
   }
 }
 
-function heyLengthSubstitution(hey_length, dialect) {
+export function heyLengthSubstitution(hey_length, dialect) {
   var hey_arr = parseHeyLength(hey_length)
   var hey0 = hey_arr[0]
   if (hey0 === "full" || hey0 === "half") {
@@ -173,12 +178,12 @@ function heyLengthSubstitution(hey_length, dialect) {
 
 var moveSubstitutionPercentSRegexp = / *%S */g
 
-function moveSubstitution(move_term, dialect) {
+export function moveSubstitution(move_term, dialect) {
   var sub = moveSubstitutionWithEscape(move_term, dialect)
   return sub.replace(moveSubstitutionPercentSRegexp, " ").trim()
 }
 
-function moveSubstitutionWithEscape(move_term, dialect) {
+export function moveSubstitutionWithEscape(move_term, dialect) {
   return dialect.moves[move_term] || move_term
 }
 
@@ -193,7 +198,7 @@ function moveSubstitutionWithEscape(move_term, dialect) {
 // Oh hey, the word 'form' and the word 'a' are both entered by the
 // user, and so are optional.
 // Check the specs for lots of examples.
-function moveSubstitutionWithoutForm(
+export function moveSubstitutionWithoutForm(
   move_term,
   dialect,
   add_article,
@@ -299,7 +304,7 @@ function move(figure) {
   return figure.move
 }
 
-function alias(figure) {
+export function alias(figure) {
   var fn = moveProp(figure.move, "alias", move)
   return fn(figure)
 }
@@ -543,7 +548,7 @@ function dialectRegExp(dialect) {
 
 ////
 
-function goodBeatsWithContext(figures, index) {
+export function goodBeatsWithContext(figures, index) {
   var figure = figures[index]
   if (
     0 !==

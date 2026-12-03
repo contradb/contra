@@ -1,0 +1,20 @@
+/*
+ * Small additive rules that replace one-off inline styles. The frozen
+ * Bootstrap 3 stylesheet stays untouched; this file only gives those few
+ * declarations a class so the CSP can drop style attributes page by page.
+ */
+.about-title {
+  margin-bottom: 1em;
+}
+
+.validation-toggle-help {
+  margin-top: 0.5em;
+}
+
+.signup-agreement {
+  margin-top: 2em;
+}
+
+.signin-container {
+  max-width: 40em;
+}

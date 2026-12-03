@@ -5,8 +5,8 @@ require 'email_vault'
 describe 'Showing dances' do
   include DancesHelper
   it 'displays fields' do
-    user = FactoryGirl.create(:user, moderation: :collaborative)
-    dance = FactoryGirl.create(:box_the_gnat_contra, publish: :sketchbook, user: user)
+    user = FactoryBot.create(:user, moderation: :collaborative)
+    dance = FactoryBot.create(:box_the_gnat_contra, publish: :sketchbook, user: user)
     visit dance_path dance.id
     expect(page).to have_css('h1', text: dance.title)
     expect(page).to have_content(dance.hook)
@@ -26,8 +26,8 @@ describe 'Showing dances' do
   end
 
   it 'displays moderation link' do
-    user = FactoryGirl.create(:user, moderation: :collaborative, email: 'sue@yahoo.com')
-    dance = FactoryGirl.create(:dance, user: user)
+    user = FactoryBot.create(:user, moderation: :collaborative, email: 'sue@yahoo.com')
+    dance = FactoryBot.create(:dance, user: user)
     with_login(admin: true) do
       visit dance_path dance.id
       expect(page).to have_text("Collaborative - moderators may edit or unpublish the dance, emailing sue@yahoo.com the original text")
@@ -41,7 +41,7 @@ describe 'Showing dances' do
     let (:email_sentence) { "please report problems to #{EmailVault.get(:data_maven, :email)}." }
 
     it 'on the page' do
-      dance = FactoryGirl.create(:dance)
+      dance = FactoryBot.create(:dance)
       visit dance_path(dance)
       expect(page).to have_link(email, href: link_href)
       # does not test that the body of the message looks like this:
@@ -51,7 +51,7 @@ describe 'Showing dances' do
 
     it 'except when logged in as the owner' do
       with_login do |user|
-        dance = FactoryGirl.create(:dance, user: user)
+        dance = FactoryBot.create(:dance, user: user)
         visit dance_path(dance)
         expect(page).to_not have_link(email, href: link_href)
         expect(page).to_not have_text(email_sentence)
@@ -59,7 +59,7 @@ describe 'Showing dances' do
     end
 
     it 'except when not shared' do
-      dance = FactoryGirl.create(:dance, publish: :sketchbook)
+      dance = FactoryBot.create(:dance, publish: :sketchbook)
       visit dance_path(dance)
       expect(page).to_not have_link(email, href: link_href)
       expect(page).to_not have_text(email_sentence)
@@ -80,7 +80,7 @@ describe 'Showing dances' do
   end
 
   it 'shows appropriate A1B2 and beat labels' do
-    dance = FactoryGirl.create(:box_the_gnat_contra)
+    dance = FactoryBot.create(:box_the_gnat_contra)
     visit dance_path dance.id
     expect(page).to have_words('A1 8 neighbors right hand balance & box the gnat 8 partners left hand balance & swat the flea')
     expect(page).to have_words('A2 16 neighbors balance & swing')
@@ -90,7 +90,7 @@ describe 'Showing dances' do
 
   it 'respects dialect' do
     expect(JSLibFigure).to receive(:default_dialect).at_least(:once).and_return(JSLibFigure.test_dialect)
-    dance = FactoryGirl.create(:box_the_gnat_contra, preamble: "gyre Ladles.Rory O'More-allemande")
+    dance = FactoryBot.create(:box_the_gnat_contra, preamble: "gyre Ladles.Rory O'More-allemande")
     visit dance_path dance.id
     expect(page).to have_text ('ravens almond right 1½')
     expect(page).to_not have_text ('ladles')
@@ -100,7 +100,7 @@ describe 'Showing dances' do
   end
 
   it 'displays pilcrow' do
-    dance = FactoryGirl.build(:box_the_gnat_contra, preamble: "gyre Ladles.Rory O'More-allemande")
+    dance = FactoryBot.build(:box_the_gnat_contra, preamble: "gyre Ladles.Rory O'More-allemande")
     figures = dance.figures.dup
     figures.last['progression'] = 1
     dance.update!(figures: figures)
@@ -111,7 +111,7 @@ describe 'Showing dances' do
   describe 'actions buttons' do
     it 'has only the copy button if we do not own the dance' do
       with_login do |user|
-        dance = FactoryGirl.create(:dance)
+        dance = FactoryBot.create(:dance)
         visit dance_path dance.id
         expect(page).to have_link('Copy')
         expect(page).to_not have_link('Edit')
@@ -121,7 +121,7 @@ describe 'Showing dances' do
 
     it 'has copy, edit, and delete buttons if we do own the dance' do
       with_login do |user|
-        dance = FactoryGirl.create(:dance, user: user)
+        dance = FactoryBot.create(:dance, user: user)
         visit dance_path dance.id
         expect(page).to have_link('Copy')
         expect(page).to have_link('Edit')
@@ -131,7 +131,7 @@ describe 'Showing dances' do
 
     it 'has copy, edit, and delete buttons if we are an admin' do
       with_login(admin: true) do |user|
-        dance = FactoryGirl.create(:dance)
+        dance = FactoryBot.create(:dance)
         visit dance_path dance.id
         expect(page).to have_link('Copy')
         expect(page).to have_link('Edit')
@@ -141,7 +141,7 @@ describe 'Showing dances' do
   end
 
   it "shows '1st shadow' and '2nd neighbor' when appropriate" do
-    dance = FactoryGirl.create(:dance_with_all_shadows_and_neighbors)
+    dance = FactoryBot.create(:dance_with_all_shadows_and_neighbors)
     visit dance_path dance.id
     expect(page).to have_content('prev neighbors')
     expect(page).to have_content('2nd neighbors')
@@ -155,7 +155,7 @@ describe 'Showing dances' do
   end
 
   it "filters out unapproved html" do
-    dance = FactoryGirl.create(:malicious_dance)
+    dance = FactoryBot.create(:malicious_dance)
     visit dance_path(dance)
     expect(page).to have_content('<b>neighbors</b>')
     expect(page).to have_content('<b>bold</b>')
@@ -164,7 +164,7 @@ describe 'Showing dances' do
   end
 
   it "shows lingo lines for hook, preamble, and dance notes" do
-    dance = FactoryGirl.create(:dance, notes: 'box circulate', preamble: "* first gentlespoon\n* second gentlespoon\n\n> four score and seven years", hook: 'women')
+    dance = FactoryBot.create(:dance, notes: 'box circulate', preamble: "* first gentlespoon\n* second gentlespoon\n\n> four score and seven years", hook: 'women')
     visit dance_path(dance)
     expect(page).to have_css('s', text: 'women')
     expect(page).to have_css('u', text: 'box circulate')
@@ -177,8 +177,8 @@ describe 'Showing dances' do
   end
 
   it "gives helpful feedback to users seeking to access their private dance" do
-    user = FactoryGirl.create(:user, password: 'abc%123%ABC')
-    dance = FactoryGirl.create(:dance, publish: :off, user: user)
+    user = FactoryBot.create(:user, password: 'abc%123%ABC')
+    dance = FactoryBot.create(:dance, publish: :off, user: user)
     visit dance_path(dance)
     expect(page).to have_content("the link to that dance is not shared - maybe it's yours and you could see it if you logged in?")
     expect(page).to have_current_path(new_user_session_path)
@@ -190,7 +190,7 @@ describe 'Showing dances' do
   end
 
   it "gives helpful feedback to users seeking to access someone else's private dance" do
-    dance = FactoryGirl.create(:dance, publish: :off)
+    dance = FactoryBot.create(:dance, publish: :off)
     with_login do |user|
       visit dance_path(dance)
       expect(page).to have_content("the link to that dance is not shared, so you can't see it")

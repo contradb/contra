@@ -10,7 +10,7 @@ export const FigureSearchExEditorExtras = ({
 }: {
   searchEx: FigureSearchEx
   setSearchEx: (se: SearchEx) => void
-}): JSX.Element => {
+}): React.JSX.Element => {
   const dialect = useContext(DialectContext)
   const moveIsAsterisk = searchEx.move === "*"
   const skipParams = moveIsAsterisk || !searchEx.ellipsis
@@ -94,7 +94,7 @@ const ChooserChooser = ({
   setValue: (x: any) => void
   dialect: Dialect
   move: string
-}): JSX.Element => {
+}): React.JSX.Element => {
   if (presentChooserWithRadio(chooser)) {
     return <ChooserRadios chooser={chooser} value={value} setValue={setValue} />
   } else if (presentChooserWithSelect(chooser)) {
@@ -120,7 +120,7 @@ const ChooserRadios = ({
   chooser: Chooser
   value: any
   setValue: (x: any) => void
-}): JSX.Element => {
+}): React.JSX.Element => {
   const options: [string, string][] = (radioChooserOptions as any)[chooser.name]
   return (
     <div className="chooser-radio-container">
@@ -151,7 +151,7 @@ const ChooserSelect = ({
   setValue: (x: any) => void
   dialect: Dialect
   move: string
-}): JSX.Element => {
+}): React.JSX.Element => {
   const optionsfn: (
     move: string,
     d: Dialect
@@ -181,7 +181,7 @@ const ChooserText = ({
 }: {
   value: any
   setValue: (x: any) => void
-}): JSX.Element => {
+}): React.JSX.Element => {
   const [bouncyValue, setBouncyValue] = useState(value)
   const debouncedValue = useDebounce(bouncyValue)
   useEffect(() => setValue(debouncedValue), [debouncedValue, setValue])
@@ -371,7 +371,7 @@ const MoveMenuOptionsHelper = ({
   dialect,
 }: {
   dialect: Dialect
-}): JSX.Element => (
+}): React.JSX.Element => (
   <>
     {[
       { term: "*", substitution: "any figure" },
@@ -396,7 +396,7 @@ export const EllipsisToggle = ({
 }: {
   checked: boolean
   setChecked: (checked: boolean) => void
-}): JSX.Element => {
+}): React.JSX.Element => {
   const classes =
     "search-ex-toggle-parameters btn " +
     (checked ? "btn-primary" : "btn-default")

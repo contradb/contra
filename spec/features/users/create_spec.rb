@@ -14,7 +14,7 @@ describe 'Creating user from welcome page' do
 
   it "Sign Up page works" do
     expect(User.last).to eq(nil)
-    user_attrs = FactoryGirl.attributes_for(:user)
+    user_attrs = FactoryBot.attributes_for(:user)
     visit '/users/sign_up'
     scrutinize_layout page
     expect(page).to have_content("Sign Up")
