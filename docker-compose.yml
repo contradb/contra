@@ -3,7 +3,7 @@
 # Then open http://localhost:3000
 services:
   db:
-    image: postgres:12
+    image: postgres:19
     environment:
       # database.yml hard-codes the password and omits the username, so the
       # role must match the "contra" user the web container runs as.
@@ -11,7 +11,10 @@ services:
       POSTGRES_PASSWORD: "balance+swing"
       POSTGRES_DB: contradev
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      # 19's image keeps the cluster under its major version, so this never
+      # mounts an old 12 data directory. Export the old volume before removing
+      # it; the two clusters are not compatible.
+      - postgres19_data:/var/lib/postgresql/19/docker
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U contra -d contradev"]
       interval: 5s
@@ -32,5 +35,5 @@ services:
       - storage:/app/storage
 
 volumes:
-  postgres_data:
+  postgres19_data:
   storage:

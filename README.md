@@ -71,11 +71,16 @@ then choose
 
 #### Option 1: local
 
-For my OS I followed https://www.digitalocean.com/community/tutorials/how-to-install-and-use-postgresql-on-ubuntu-20-04 , basically:
+For my OS I followed https://www.digitalocean.com/community/tutorials/how-to-install-and-use-postgresql-on-ubuntu-24-04 , basically:
 
 ```
 sudo apt install postgresql postgresql-contrib
 ```
+
+Ubuntu 24.04's archive ships PostgreSQL 16. The app supports it, but CI and
+the production image use 19; add the
+[PGDG repository](https://www.postgresql.org/download/linux/ubuntu/) if you
+want the same major version locally.
 
 
 #### Option 2: containerized
@@ -83,10 +88,10 @@ sudo apt install postgresql postgresql-contrib
 I use Rancher Desktop and claude wrote me this command:
 
 ```
-docker run -d --name contra-postgres -p 127.0.0.1:5432:5432 -e POSTGRES_USER=$USER -e POSTGRES_PASSWORD='balance+swing' -e POSTGRES_DB=contradev -v contra_postgres_data:/var/lib/postgresql/data postgres:12
+docker run -d --name contra-postgres -p 127.0.0.1:5432:5432 -e POSTGRES_USER=$USER -e POSTGRES_PASSWORD='balance+swing' -e POSTGRES_DB=contradev -v contra_postgres19_data:/var/lib/postgresql/19/docker postgres:19
 ```
 
-I chose postgres 12 because that's what's in prod at time of writing, and I wanted to match for image compatibility. 
+The 19 image keeps its cluster under `/var/lib/postgresql/19/docker`, so use that path when mounting a volume. A 12 or 16 cluster cannot be mounted by 19; dump and restore it instead.
 
 After that, you have to tell Rails where to find the db. Put 
 ```
@@ -167,7 +172,7 @@ the gems and npm packages, runs `yarn build` for the esbuild bundles, and runs
 as the non-root `contra` user. The code is copied into the
 image, so rebuild after changing it; there is no bind mount.
 
-`docker-compose.yml` adds Postgres 12 with the user, password, and database
+`docker-compose.yml` adds Postgres 19 with the user, password, and database
 `database.yml` expects, plus named volumes for the database and Active Storage
 uploads. On startup, `docker-entrypoint.sh` waits for Postgres, creates the
 database, loads the schema on a fresh volume (or migrates an existing one),

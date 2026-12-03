@@ -7,9 +7,9 @@ gem 'listen'
 gem 'rails', '~> 8.1.4'
 
 gem 'pg'
-# 5.6 is the security-fixed 5.x line, but only puma 6.6+ builds on Ruby 3.4.
-# Puma 8/systemd is a separate step of the deployment ladder.
-gem 'puma', '~> 6.6'
+# Puma 6.6+ builds on Ruby 3.4; 8.1 is the current line and supports
+# systemd's Type=notify/WatchdogSec.
+gem 'puma', '~> 8.1'
 gem 'sd_notify'
 
 # The stylesheet is frozen in app/assets/stylesheets/application.css; there is

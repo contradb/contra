@@ -20,7 +20,7 @@ Read these first when relevant:
 | Node | 26.14.0 (`.nvmrc`) |
 | Yarn | 1.22.x |
 | Build | esbuild 0.28 (`yarn build`) |
-| PostgreSQL | 12 in Docker, 11.6 in CI |
+| PostgreSQL | 19 in Docker and CI |
 | React | 19.3 + TanStack Table 9 + TypeScript 7 |
 | Visual layer | frozen compiled Bootstrap 3 CSS in `app/assets/stylesheets/application.css` |
 
