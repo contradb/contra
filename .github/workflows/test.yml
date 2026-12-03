@@ -11,6 +11,9 @@ on:
       - master
       - dev-in-2026
       - "frontend/**"
+      - "csp/**"
+      - "infra/**"
+      - "final/**"
   pull_request:
     branches:
       - master
