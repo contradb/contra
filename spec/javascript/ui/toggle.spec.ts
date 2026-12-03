@@ -49,4 +49,26 @@ describe("bootstrap-toggle compatibility", () => {
     enhanceToggles(document)
     expect(document.querySelectorAll(".toggle")).toHaveLength(1)
   })
+
+  it("sets the initial state before inserting the wrapper", () => {
+    document.body.innerHTML = `
+      <div>
+        <input type="checkbox" data-toggle="toggle" data-on="Validate">
+      </div>`
+
+    const insertBefore = jest.spyOn(Node.prototype, "insertBefore")
+    try {
+      enhanceToggles(document)
+
+      const insertion = insertBefore.mock.calls.find(
+        ([node]) => node instanceof Element && node.classList.contains("toggle")
+      )
+      expect(insertion).toBeTruthy()
+      const wrapper = insertion?.[0] as HTMLElement
+      expect(wrapper.classList.contains("off")).toBe(true)
+      expect(wrapper.classList.contains("btn-default")).toBe(true)
+    } finally {
+      insertBefore.mockRestore()
+    }
+  })
 })

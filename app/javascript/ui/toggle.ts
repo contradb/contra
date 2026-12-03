@@ -36,10 +36,10 @@ function enhanceToggle(input: HTMLInputElement) {
   const offClass = `btn-${offStyle}`
   const btnSize = sizeClass(size)
 
+  const parent = input.parentNode
   const wrapper = document.createElement("div")
   wrapper.className = "toggle btn"
   wrapper.dataset.toggle = "toggle"
-  input.parentNode?.insertBefore(wrapper, input)
 
   const group = document.createElement("div")
   group.className = "toggle-group"
@@ -55,7 +55,6 @@ function enhanceToggle(input: HTMLInputElement) {
   const handle = document.createElement("span")
   handle.className = `toggle-handle btn btn-default ${btnSize}`.trim()
 
-  wrapper.appendChild(input)
   group.append(onLabel, offLabel, handle)
   wrapper.appendChild(group)
 
@@ -64,6 +63,12 @@ function enhanceToggle(input: HTMLInputElement) {
     wrapper.classList.add(input.checked ? onClass : offClass)
     if (!input.checked) wrapper.classList.add("off")
   }
+
+  // Apply the state before insertion. Otherwise the browser computes an "on"
+  // position for the new .toggle-group and then transitions it to "off".
+  sync()
+  parent?.insertBefore(wrapper, input)
+  wrapper.appendChild(input)
 
   const measure = () => {
     const fallback = FALLBACK_SIZE[size] ?? FALLBACK_SIZE.normal
@@ -87,7 +92,6 @@ function enhanceToggle(input: HTMLInputElement) {
   ;[btnSize, extraStyle].filter(Boolean).forEach((name) => {
     wrapper.classList.add(name)
   })
-  sync()
 
   wrapper.addEventListener("click", (event) => {
     if (input.disabled) return
