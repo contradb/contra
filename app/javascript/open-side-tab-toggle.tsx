@@ -6,7 +6,7 @@ export const OpenSideTabToggle = ({
 }: {
   label: "program" | "filters"
   onToggle: () => void
-}): JSX.Element => {
+}): React.JSX.Element => {
   const onRightSide = label === "program"
   const buttonClass = label === "program" ? "toggle-program" : "toggle-filters"
   const sidePanelToggleOpenSide = onRightSide

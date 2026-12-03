@@ -28,8 +28,8 @@ RSpec.describe ChoreographersController, type: :controller do
 
   let(:invalid_attributes) {{name: "Li"}}
 
-  let(:admin) {FactoryGirl.create(:user, admin: true)}
-  let(:user) {FactoryGirl.create(:user, admin: false)}
+  let(:admin) {FactoryBot.create(:user, admin: true)}
+  let(:user) {FactoryBot.create(:user, admin: false)}
 
   # This should return the minimal set of values that should be in the session
   # in order to pass any filters (e.g. authentication) defined in
