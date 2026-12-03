@@ -3,8 +3,8 @@ require 'rails_helper'
 RSpec.describe "choreographers/index", type: :view do
   before(:each) do
     @choreographers = 
-      [FactoryGirl.build_stubbed(:choreographer, name: "name1"),
-       FactoryGirl.build_stubbed(:choreographer, name: "name2")]
+      [FactoryBot.build_stubbed(:choreographer, name: "name1"),
+       FactoryBot.build_stubbed(:choreographer, name: "name2")]
   end
 
   it "renders a list of choreographers" do

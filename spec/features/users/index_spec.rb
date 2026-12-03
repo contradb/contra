@@ -1,8 +1,9 @@
 require 'rails_helper'
 require 'support/scrutinize_layout'
+require 'uri'
 
 describe 'Creating user from welcome page' do
-  let(:user) {FactoryGirl.create(:user, news_email: true)}
+  let(:user) {FactoryBot.create(:user, news_email: true)}
 
   it "shows a table of users" do
     user
@@ -21,12 +22,15 @@ describe 'Creating user from welcome page' do
 
     it "shows when admin" do
       user
-      user2 = FactoryGirl.create(:user, news_email: true)
-      _private_user = FactoryGirl.create(:user, news_email: false)
+      user2 = FactoryBot.create(:user, news_email: true)
+      _private_user = FactoryBot.create(:user, news_email: false)
       with_login(admin: true) do |admin|
-        bccs = User.where(news_email: true).map(&:email).join('%2C').gsub('@','%40')
         visit users_path
-        expect(page).to have_link('write a newsletter...', href: "mailto:#{admin.email}?bcc=#{bccs}")
+
+        href = find_link('write a newsletter...')[:href]
+        expect(href).to start_with("mailto:#{admin.email}?bcc=")
+        bccs = URI.decode_www_form_component(href.split('bcc=', 2).last).split(',')
+        expect(bccs).to match_array(User.where(news_email: true).pluck(:email))
       end
     end
   end

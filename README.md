@@ -32,7 +32,7 @@ bin/rails s
 And optionally in terminal two:
 
 ```
-bin/webpack-dev-server
+yarn watch:js
 ```
 
 But how do I get configured? Contact us for help. Getting contradb
@@ -109,10 +109,11 @@ This is a janky setup depending on both nvm and direnv. Probably better to just 
 
 I had to go install node and yarn to get this to work. I already had `nvm` installed, so 
 ```
-nvm install 14.15.3
+nvm install 26.14.0
 nvm use # references .nvmrc version
 npm install -g yarn@1.22.22
 yarn install --check-files
+yarn build   # esbuild bundles into app/assets/builds
 ```
 
 ### Run `bin/rails server`
@@ -143,7 +144,43 @@ I also did `rake db:seed test`, but that screwed things up by creating Chorograp
 
 Libfigure is the js code that understands contra figures. It runs both on the client side for React, and on the server side for server-side rendering. Because the js environment on the server side (maybe especially in the testing environments) the js is written in an archaic dialect of es5.
 
-To change things correctly edit the code that lives in `app/javascript`. Then run `bin/rake libfigure:compile` to copy the code into asset pipeline.
+Edit the code in `app/javascript/libfigure`; the React bundles import those files directly (Sprockets used to need a generated copy, which is gone). Keep imports on one line and use `export function`/`export const`, because `lib/jslibfigure.rb` strips them with two regexes before evaluating the same files in mini_racer.
+
+### Bundles
+
+`yarn build` runs esbuild over the search page, the shared `ui` runtime and the per-page editor entrypoints, writing to `app/assets/builds`. Sprockets serves that directory. The stylesheet is the frozen compiled layer at `app/assets/stylesheets/application.css`; there is no Sass build. `yarn watch:js` is the development loop; there is no Webpacker dev server any more. Run `yarn build` after checking out or before running feature specs.
+
+## Docker
+
+The app can run without installing Ruby, Node, or Postgres locally:
+
+```
+docker compose up --build
+```
+
+Then open http://localhost:3000.
+
+The image is built from `Dockerfile`: Ruby 4.0.10 on Debian 13 trixie (whose
+glibc can load `libv8-node`'s prebuilt V8; it also carries the toolchain `pg
+1.6` and `ffi 1.17` need) plus Node 26.14.0 and Yarn. It installs
+the gems and npm packages, runs `yarn build` for the esbuild bundles, and runs
+as the non-root `contra` user. The code is copied into the
+image, so rebuild after changing it; there is no bind mount.
+
+`docker-compose.yml` adds Postgres 12 with the user, password, and database
+`database.yml` expects, plus named volumes for the database and Active Storage
+uploads. On startup, `docker-entrypoint.sh` waits for Postgres, creates the
+database, loads the schema on a fresh volume (or migrates an existing one),
+seeds the reference rows, and starts Puma on port 3000.
+
+```
+docker compose logs -f web   # Rails log
+docker compose down          # stop; data persists
+docker compose down -v       # stop and wipe the database/uploads
+```
+
+There is no `master.key` in the image, so outbound email (password resets,
+etc.) will not send.
 
 ## Deployment
 
@@ -163,6 +200,21 @@ bin/rspec
 
 will run lots of ruby tests.
 
+The critical-path smoke checks are tagged, so you can run just those quickly:
+
+```
+bin/rspec --tag smoke
+```
+
+To measure coverage locally:
+
+```
+COVERAGE=true bin/rspec spec
+```
+
+and open `coverage/index.html`. CI sets `COVERAGE=true` and enforces the
+minimum configured in `spec/spec_helper.rb`.
+
 ```
 yarn test
 ```
@@ -170,13 +222,9 @@ yarn test
 will run a few js tests.
 
 ```
-yarn eslint app/javascript/dance-table.tsx
+bin/rails s
 ```
 
-will run the js linter on `app/javascript/dance-table.tsx`. This is currently the only file that is even remotely lintable.
-
-```
-bin/webpack-dev-server
-```
-
-This will indirectly run the typescript compiler in watch mode - for some reason ts compile errors don't stop the ruby, so I keep an eye on this terminal.
+and `yarn watch:js` in another terminal is the development loop. esbuild does not
+typecheck, so `yarn typecheck` (`tsc --noEmit`) is the check for type errors;
+neither stops the Rails server.
