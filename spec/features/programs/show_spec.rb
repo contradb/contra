@@ -1,16 +1,15 @@
 # coding: utf-8
 require 'rails_helper'
 require 'support/scrutinize_layout'
-require 'programs_helper'
 
 describe 'Showing programs' do
   include ProgramsHelper
-  let (:owner) {FactoryGirl.create(:user) }
-  let (:user) {FactoryGirl.create(:user)}
-  let (:admin) {FactoryGirl.create(:user, admin: true)}
-  let (:dance_private) {FactoryGirl.create(:dance, publish: :off, user: owner, title: "Hopscotch")}
-  let (:dance) {FactoryGirl.create(:dance, title: "Awendigo", publish: :sketchbook)} # :sketchbook is good enough to include figures
-  let (:program) {FactoryGirl.create(:program, title: "New Years Eve 2015")}
+  let (:owner) {FactoryBot.create(:user) }
+  let (:user) {FactoryBot.create(:user)}
+  let (:admin) {FactoryBot.create(:user, admin: true)}
+  let (:dance_private) {FactoryBot.create(:dance, publish: :off, user: owner, title: "Hopscotch")}
+  let (:dance) {FactoryBot.create(:dance, title: "Awendigo", publish: :sketchbook)} # :sketchbook is good enough to include figures
+  let (:program) {FactoryBot.create(:program, title: "New Years Eve 2015")}
 
   it "renders stored values" do
     program.append_new_activity(dance: dance, text: 'dancy text')
@@ -78,12 +77,12 @@ describe 'Showing programs' do
   describe 'former view specs' do
     def setup_rang_tang(program)
       activity_text = "some activity text"
-      rang_tang = FactoryGirl.create(
+      rang_tang = FactoryBot.create(
         :dance,
         title: "Rang Tang Contra",
         start_type: "improper",
-        user: FactoryGirl.create(:user, name: "Bob Danceownerson"),
-        choreographer: FactoryGirl.create(:choreographer, name: "Susan MacChoreographer"),
+        user: FactoryBot.create(:user, name: "Bob Danceownerson"),
+        choreographer: FactoryBot.create(:choreographer, name: "Susan MacChoreographer"),
         figures_json: '[{"parameter_values":["neighbor rang tang right",6],"move":"custom"},{"parameter_values":["partner rang tang left",6],"move":"custom"},{"parameter_values":["neighbor rang tang right",6],"move":"custom"},{"parameter_values":["partner rang tang left",6],"move":"custom"},{"parameter_values":["neighbors",false,8],"move":"swing"},{"parameter_values":[true,270,8],"move":"circle"},{"parameter_values":["partners",false,8],"move":"swing"},{"parameter_values":["ladles",true,"across",8],"move":"chain"},{"parameter_values":["hands across",false,360,8],"move":"star"}]',
         notes: 'What are rang tangs? Rang_tang left = allemande left once along sets, gents cross over. Rang_tang right = allemande right once along sets, gents cross over.
 
@@ -96,17 +95,17 @@ https://www.youtube.com/watch?v=jbeDG5jmKvE
     end
 
     def setup_box_the_gnat(program)
-      dance_owner   = FactoryGirl.create(:user, name: "Kevin Gargledancer")
-      choreographer = FactoryGirl.create(:choreographer, name: "Becky Hill")
-      box_the_gnat  = FactoryGirl.create(:box_the_gnat_contra, user: dance_owner, choreographer: choreographer)
+      dance_owner   = FactoryBot.create(:user, name: "Kevin Gargledancer")
+      choreographer = FactoryBot.create(:choreographer, name: "Becky Hill")
+      box_the_gnat  = FactoryBot.create(:box_the_gnat_contra, user: dance_owner, choreographer: choreographer)
       program.append_new_activity(dance: box_the_gnat, text: "Dave's go-to stompy dance")
       box_the_gnat
     end
 
     def setup_custodance(program)
-      user = FactoryGirl.create(:user, name: "Yet Another User")
-      choreographer = FactoryGirl.create(:choreographer, name: "Yet Another Choreographer")
-      custodance =    FactoryGirl.create(:dance,
+      user = FactoryBot.create(:user, name: "Yet Another User")
+      choreographer = FactoryBot.create(:choreographer, name: "Yet Another Choreographer")
+      custodance =    FactoryBot.create(:dance,
                                          title: "Custodance",
                                          user: user,
                                          choreographer: choreographer,

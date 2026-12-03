@@ -19,18 +19,22 @@ usermod -a -G rails ubuntu
 usermod -a -G rails contradbd
 
 
-# install yarn
-curl -sS https://dl.yarnpkg.com/debian/pubkey.gpg | sudo apt-key add -
-echo "deb https://dl.yarnpkg.com/debian/ stable main" | sudo tee /etc/apt/sources.list.d/yarn.list
+# install yarn (keyring; apt-key is deprecated on 24.04)
+apt-get update
+apt-get install -y --no-install-recommends gnupg
+curl -fsSL https://dl.yarnpkg.com/debian/pubkey.gpg | gpg --dearmor -o /usr/share/keyrings/yarn-archive-keyring.gpg
+echo "deb [signed-by=/usr/share/keyrings/yarn-archive-keyring.gpg] https://dl.yarnpkg.com/debian/ stable main" | tee /etc/apt/sources.list.d/yarn.list
 apt-get update
 # install without node, since we'll install that via asdf later
 apt-get install -y --no-install-recommends yarn
 
-# required for building ruby
-apt-get install -y autoconf bison build-essential libssl-dev libyaml-dev libreadline6-dev zlib1g-dev libncurses5-dev libffi-dev libgdbm6 libgdbm-dev libdb-dev
+# required for building ruby (24.04 package names)
+apt-get install -y autoconf bison build-essential libssl-dev libyaml-dev libreadline-dev zlib1g-dev libncurses-dev libffi-dev libgdbm-dev libdb-dev
 
-# required for postgres (and also compilation of ruby?)
-apt-get install -y postgresql postgresql-contrib libpq-dev
+# PostgreSQL 19 from PGDG; Ubuntu 24.04's archive ships 16.
+apt-get install -y postgresql-common
+/usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+apt-get install -y postgresql-19 postgresql-contrib-19 libpq-dev
 
 apt-get install -y nginx
 

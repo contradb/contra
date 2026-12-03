@@ -15,9 +15,9 @@
           <%= check_box_tag('checked', 'yeah', !!dut, {class: 'tag-checkbox', data: {url: '/duts', remote: true, method: :post, params: {dance_id: dance.id, tag_id: _tag.id}.to_query, size: :mini, toggle: :toggle}}.merge(_tag.bootstrap_color? ? {'data-onstyle': _tag.bootstrap_color} : {})) %>
         <% end %>
         <div class='tag-documentation-container'>
-          <%= content_tag :span, _tag.documentation(other_count: other_duts_count, me: false), class: 'off-sentence understated', style: (dut ? 'display: none;' : '') %>
+          <%= content_tag :span, _tag.documentation(other_count: other_duts_count, me: false), class: "off-sentence understated#{dut ? ' hidden' : ''}" %>
 
-          <%= content_tag :span, _tag.documentation(other_count: other_duts_count, me: true), class: 'on-sentence understated', style: (dut ? '' : 'display: none;') %>
+          <%= content_tag :span, _tag.documentation(other_count: other_duts_count, me: true), class: "on-sentence understated#{dut ? '' : ' hidden'}" %>
         <div>
       </td>
     </tr>

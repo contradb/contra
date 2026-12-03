@@ -11,7 +11,7 @@ class Dance < ApplicationRecord
 
   scope :alphabetical, ->() { order Arel.sql("lower(title)") }
 
-  enum publish: [ :off, :sketchbook, :all ], _prefix: true
+  enum :publish, [ :off, :sketchbook, :all ], prefix: true
 
   scope :readable_by, ->(user=nil) {
     if user.nil?

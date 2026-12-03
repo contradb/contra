@@ -1,8 +1,20 @@
-<div id='dialect-json'><%= @dialect_json %></div>
+<% content_for :page_javascript do %>
+  <script type="application/json" id="dialect-json"><%= raw json_escape(@dialect_json) %></script>
+  <script type="application/json" id="choreographer-names-json"><%= raw json_escape(Choreographer.all.map(&:name).to_json) %></script>
+  <script type="application/json" id="dance-editor-data"><%= raw json_escape({
+    figures: @dance.figures,
+    title: @dance.title,
+    choreographer_name: @choreographer ? @choreographer.name : @dance.choreographer_name,
+    start_type: @dance.start_type,
+    preamble: @dance.preamble,
+    notes: @dance.notes,
+    hook: @dance.hook,
+    publish: @dance.publish
+  }.to_json) %></script>
+  <%= javascript_include_tag 'dance_editor', defer: true %>
+<% end %>
 
-<% debug_figure_json = false %>
-
-<div class="dance-editor" ng-app="contra">
+<div class="dance-editor">
   <%= form_for(@dance) do |f| %>
     <% if @dance.errors.any? %>
       <div id="error_explanation">
@@ -21,202 +33,72 @@
       </section>
     <% end %>
 
-    <section class="dance-header-editors">
-      <%= f.text_field :title, {class: "dance-title-edit form-control input-lg",
-          value: (@dance.title.blank? ? "Untitled" : @dance.title)} %>
-      <%= f.text_field :choreographer_name,
-          {id: "choreographer-autocomplete", placeholder: "Choreographer", class: 'form-control'}.
-          merge(@choreographer ? {value: @choreographer.name} : {}) %>
-      <%= f.text_field :start_type, id: "start-type-autocomplete", placeholder: "Formation", class: 'form-control' %>
-      <script>
-        var __choreographers__secret = <%= a_to_safe_str(Choreographer.all.map &:name) %>
-      </script>
-    </section>
+    <div id="dance-editor-root">
+      <%# Server-rendered fallback for the no-JS view; React replaces it on mount. %>
+      <section class="dance-header-editors">
+        <%= f.text_field :title, {class: "dance-title-edit form-control input-lg",
+            value: (@dance.title.blank? ? "Untitled" : @dance.title)} %>
+        <%= f.text_field :choreographer_name,
+            {id: "choreographer-autocomplete", placeholder: "Choreographer", class: "form-control"}.
+            merge(@choreographer ? {value: @choreographer.name} : {}) %>
+        <%= f.text_field :start_type, id: "start-type-autocomplete", placeholder: "Formation", class: "form-control" %>
+      </section>
 
-    <section>
-      <%= f.label :preamble %>
-      <%= f.text_area :preamble,
-                      placeholder:
-                      "Instruct dancers on how to get into formations such as wavy lines. Instruct dancers to identify out-of-set dancers like shadows.",
-                      class: 'form-control', rows: 2 %>
-      <%= render 'markdown_dialect_advertisement' %>
-    </section>
+      <section>
+        <%= f.label :preamble %>
+        <%= f.text_area :preamble,
+                        placeholder: "Instruct dancers on how to get into formations such as wavy lines. Instruct dancers to identify out-of-set dancers like shadows.",
+                        class: "form-control", rows: 2 %>
+        <%= render 'markdown_dialect_advertisement' %>
+      </section>
 
-
-    <%# ============================ figure editors ==================== %>
-
-    <section>
-      <div ng-controller="FiguresController as figures" id="figures">
-        <div class="display:none"
-             ng-init="figures.arr=defaultFigures(<%= @dance.figures_json %>)">
-        </div>
+      <section>
         <div class="actions figure-editor-actions">
           <%= f.label :figures %>
           <div class="btn-group btn-group-justified btn-group-lg" role="group">
-            <div class="btn-group">
-              <button name="button" type="button" ng-click='addFigure()' class="btn btn-default add-figure"
-                      title="add a new figure" 
-                      aria-label="add a new figure at the end of the list">
-                <%= plus_icon_html() %> Add</button>
-            </div>
-            <div class="btn-group">
-              <button name="button" type="button" ng-click='deleteFigure()' 
-                      ng-disabled="0 == edit_index_box.length"
-                      class="btn btn-default delete-figure"
-                      title="delete the current figure" 
-                      aria-label="delete the last figure">
-                <%= x_icon_html() %> Remove</button>
-            </div>
-            <div class="btn-group">
-              <button name="button" type="button" ng-click='rotateFigures()' 
-                      ng-disabled="figures.arr.length < 2" class="btn btn-default rotate-figures"
-                      title="rotate figures, putting the last one first and bumping the rest down" 
-                      aria-label="rotate figures, putting the last one first and bumping the rest down">
-                <%= rotate_icon_html() %> Rotate</button>
-            </div>
+            <div class="btn-group"><button name="button" type="button" class="btn btn-default add-figure" title="add a new figure" aria-label="add a new figure at the end of the list"><span class="glyphicon glyphicon-plus" aria-hidden="true"></span> Add</button></div>
+            <div class="btn-group"><button name="button" type="button" class="btn btn-default delete-figure" title="delete the current figure" aria-label="delete the last figure" disabled="disabled"><span class="glyphicon glyphicon-remove" aria-hidden="true"></span> Remove</button></div>
+            <div class="btn-group"><button name="button" type="button" class="btn btn-default rotate-figures" title="rotate figures, putting the last one first and bumping the rest down" aria-label="rotate figures, putting the last one first and bumping the rest down"><span class="glyphicon glyphicon-retweet" aria-hidden="true"></span> Rotate</button></div>
           </div>
         </div>
+        <table class="figures-edit"></table>
+        <%= f.text_field :figures_json, name: "dance[figures_json]", id: "dance-figures-json", hidden: true %>
+      </section>
 
+      <section>
+        <div class="field" id="dance-notes">
+          <%= f.label :notes %>
+          <%= f.text_area :notes, rows: 3, class: 'form-control', placeholder: "include nuanced teaching notes, history, and links to other representations of the dance" %>
+          <%= render 'markdown_dialect_advertisement' %>
+        </div>
+      </section>
 
-        <table class="figures-edit">
-          <tr ng-repeat-start="(figureIdx, figure) in figures.arr">
-            <td ng-class="classesForFigureA1B2(figures.arr, figureIdx, edit_index_box, true)" class="a1b2">
-              {{labelForBeats(sumBeats(figures.arr,figureIdx))}}&nbsp;
-            </td>
-            <td ng-class="classesForFigureBeats(figures.arr, figureIdx, edit_index_box, true)" class=beats-column>
-              {{figureBeats(figure)}}
-            </td>
-            <td class="figure-edit-text-and-menu-dots">
-              <span class="dropdown" style="float: right" aria-label="menu">
-                <a href="#" role="button" class="dropdown-toggle" ng-attr-id="{{'figure-menu-'+figureIdx}}"  data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-                  <span class="glyphicon glyphicon-option-vertical"></span>
-                </a>
-                <ul class="dropdown-menu dropdown-menu-right" ng-attr-aria-labelledby="{{'figure-menu-'+figureIdx}}">
-                  <li><a href="#" ng-click="toggleProgression(figureIdx)">{{hasProgression(figureIdx) ? 'Remove' : 'Add'}} ⁋rogression</a></li>
-                  <li><a href="#" ng-click="duplicateIdx(figureIdx)">Duplicate</a></li>
-                  <li role="separator" class="divider"></li>
-                  <li><a href="#" ng-click="deleteFigureIdx(figureIdx)">Delete Figure</a></li>
-                  <li role="separator" class="divider"></li>
-                  <li ng-repeat="figmenu in figures.arr" ng-click="menuMove(figureIdx, $index)" ng-if="$index !== figureIdx"><a href="#">{{menuMoveLabel(figureIdx, $index)}}</a></li>
-                </ul>
-              </span>
-              <a ng-click="clickFigure(figureIdx);"
-                 href="" class="figure-view" ng-attr-id="{{'figure-'+figureIdx}}">
-                <span ng-bind-html="figureToHtml(figures.arr[figureIdx], dialectForFigures(dialect, figures.arr))"></span>
-                <%# It is unfortunate that I can't figure out how to
-                store the value of dialectForFigures() somewhere. It
-                irks me that we have to compute it once per figure,
-                especially because each time it runs, it touches every
-                figures, so the figure editor is O(n^2) -dm 12-26-2017 %>
-              </a>
-            </td>
-          </tr>
-          <tr ng-repeat-end ng-if="edit_index_box.indexOf(figureIdx) >= 0">
-            <td class="a1b2" ng-class="classesForFigureA1B2(figures.arr, figureIdx, edit_index_box, false)">
-              &nbsp;
-            </td>
-            <td ng-class="classesForFigureBeats(figures.arr, figureIdx, edit_index_box, false)" class=beats-column></td>
-            <td>
+      <section>
+        <%= f.label :hook %>
+        <%= f.text_field :hook, maxlength: Dance::HOOK_MAX_LENGTH, class: 'form-control', placeholder: "catches out of Rory O'More spins" %>
+        <div class="fiddly-explanation">
+          briefly: what niche does ths dance fill? <span class="hide-at-low-res">&mdash; translated into dialect</span>
+        </div>
+      </section>
 
-              <label class="figure-edit-label"><span class="figure-edit-label-text">move</span>
-                <div class='figure-value-setter-div'>
-                  <select ng-model="figure.alias"
-                          ng-options="m.term as m.substitution for m in moveTermsAndSubstitutionsForSelect"
-                          ng-change="userChangedMove(figure)"
-                          ng-attr-id="{{'move-'+figureIdx}}"
-                          class='form-control'>
-                  </select>
-                </div>
-              </label>
-              <div ng-repeat="p in parameters(figure.move)">
-                <label class="figure-edit-label" ng-init="set_if_unset(figure.parameter_values, $index, p.value)">
-                  <span class="figure-edit-label-text">{{parameterLabel(figure.move, $index)}}</span>
-                  <div class='figure-value-setter-div'>
-                    <%= render 'chooser' %>
-                  </div>
-                </label>
-              </div>
-              <div>
-                <label class="figure-edit-label"><span class='figure-edit-label-text'>note</span>
-                  <div class='figure-value-setter-div'>
-                    <input type='text' ng-model='figure.note' class='form-control'/>
-                  </div>
-                </label>
-              </div>
-
-            </td>
-          </tr>
-        </table>
-        <div>
-          <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
-          <%# drill in to debug with
-              angular.element(document.getElementById('figures')).scope().figures.arr
-              or
-              angular.element(document.getElementById('figures')).scope().figures.arr[4].parameter_values %>
-          <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
-
-
-          <!-- debugger -->
-          <% if debug_figure_json then  %>
-          <div><strong style="color: red">debug_figure_json = true </strong></div>
-          <div>edit_index_box == {{edit_index_box}}</div>
-          <div ng-repeat="figure in figures.arr">
-            <div>{{$index}}: {{figure}}</div>
-          </div>
-          <% end %> 
-
-
-
-          <!-- hidden IO field for communicating with Rails -->
-
-          <div class="field" <%= debug_figure_json ?  '' : 'hidden=hidden' %> >
-            <%= f.label :figures_json %>
-            <div>{{toJson(figures.arr)}}</div>
-          </div>
-          <%= f.text_field :figures_json, name: "dance[figures_json]", id: "dance-figures-json", hidden: true %>
-
-        </div> <!-- figures controller -->
-      </div>
-    </section>
-
-    <%# ============================ end figure editors ================ %>
-
-    <section>
-      <div class="field" id="dance-notes">
-        <%= f.label :notes %>
-        <%= f.text_area :notes, rows: 3, class: 'form-control', placeholder: "include nuanced teaching notes, history, and links to other representations of the dance" %>
-        <%= render 'markdown_dialect_advertisement' %>
-      </div>
-    </section>
-
-    <section ng-controller="HookController as hookcon">
-      <div id='dance-hook-initializer'><%= @dance.hook %></div>
-      <%= f.label :hook %>
-      <%= f.text_field :hook,
-          {'ng-model': 'hook', 'maxlength': Dance::HOOK_MAX_LENGTH, class: 'form-control', placeholder: "catches out of Rory O'More spins"} %>
-      <div class="fiddly-explanation">
-        briefly: what niche does ths dance fill? <span class="hide-at-low-res">&mdash; translated into dialect</span> &mdash; {{<%= Dance::HOOK_MAX_LENGTH %> - hook.length}} characters remaining
-      </div>
-    </section>
-
-    <section>
-      <label>Share</label>
-      <div class='publish-edit'>
-        <%= f.label :publish, value: 'all' do %>
-          <%= f.radio_button :publish, 'all' %>
-          everywhere
-        <% end %>
-        <%= f.label :publish, value: 'sketchbook' do %>
-          <%= f.radio_button :publish, 'sketchbook' %>
-          sketchbook
-        <% end %>
-        <%= f.label :publish, value: 'off' do %>
-          <%= f.radio_button :publish, 'off' %>
-          private
-        <% end %>
-      </div>
-
-    </section>
+      <section>
+        <label>Share</label>
+        <div class='publish-edit'>
+          <%= f.label :publish, value: 'all' do %>
+            <%= f.radio_button :publish, 'all' %>
+            everywhere
+          <% end %>
+          <%= f.label :publish, value: 'sketchbook' do %>
+            <%= f.radio_button :publish, 'sketchbook' %>
+            sketchbook
+          <% end %>
+          <%= f.label :publish, value: 'off' do %>
+            <%= f.radio_button :publish, 'off' %>
+            private
+          <% end %>
+        </div>
+      </section>
+    </div>
 
     <section>
       <div class="actions">
@@ -224,5 +106,5 @@
       </div>
     </section>
     <br>
-    <% end %>
+  <% end %>
 </div>
