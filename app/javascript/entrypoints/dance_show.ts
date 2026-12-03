@@ -21,8 +21,8 @@ function setVisual(constellation: Element, checked: boolean, count: number) {
 
   if (multiplier) multiplier.textContent = count === 0 ? "" : String(count)
   label?.classList.toggle("tag-label-untagged", count === 0)
-  if (onSentence) onSentence.style.display = checked ? "" : "none"
-  if (offSentence) offSentence.style.display = checked ? "none" : ""
+  onSentence?.classList.toggle("hidden", !checked)
+  offSentence?.classList.toggle("hidden", checked)
 
   if (glyphicon) {
     const realClass = glyphicon.dataset.contraGlyphiconClass ?? ""

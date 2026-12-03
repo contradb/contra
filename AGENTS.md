@@ -292,6 +292,16 @@ so prune only what you created.
 
 ## Gotchas / traps
 
+- **CSP is enforced:** `script-src` is `'self'` plus a per-request nonce, so
+  inline event handlers (`onclick=`) and inline `<script>` blocks are blocked.
+  Put behavior in a TypeScript entrypoint and bind with `addEventListener`.
+  `style-src` still allows `'unsafe-inline'` for React style props and the
+  figures link cloud's computed sizes; prefer a class for new static styles.
+  Set `CSP_REPORT_ONLY=1` to try a change without enforcing it.
+- **Fonts are self-hosted:** PT Sans and PT Serif live in
+  `app/assets/fonts/pt/` and are declared in
+  `app/assets/stylesheets/fonts.css.erb`. Do not add the Google Fonts link
+  back; `font-src` is `'self'`.
 - **CRLF:** Windows checkouts give `bin/*` CRLF, which breaks Linux shebangs
   (`ruby\r`). The Dockerfile strips `\r` from `bin/*` and the entrypoint in the
   image. If you add a script, use LF.

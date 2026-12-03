@@ -21,11 +21,8 @@ module DancesHelper
   end
 
   def admin_moderation_display(user)
-    email = mail_to(user.email, nil, target: '_blank',
-                    onClick: "javascript:window.open('mailto:#{user.email}', 'mail');event.preventDefault()")
+    email = mail_to(user.email, nil)
     s = ''.html_safe            # html_safe seed
-    # onclick behavior is a workaround to open in a new window in
-    # firefox, which has a longstanding bug ignoring target
     case user.moderation
     when 'collaborative'
       s + "Collaborative - moderators may edit or unpublish the dance, emailing " + email + " the original text"

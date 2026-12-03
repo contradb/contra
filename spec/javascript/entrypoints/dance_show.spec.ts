@@ -15,7 +15,7 @@ function constellation(checked = false) {
                    ${checked ? "checked" : ""}>
           </div>
           <span class="off-sentence">off</span>
-          <span class="on-sentence" style="display:none">on</span>
+          <span class="on-sentence hidden">on</span>
         </td>
       </tr></table>
     </div>`
@@ -54,8 +54,11 @@ describe("dance show tag constellation", () => {
         ?.classList.contains("tag-label-untagged")
     ).toBe(false)
     expect(
-      (document.querySelector(".on-sentence") as HTMLElement).style.display
-    ).toBe("")
+      document.querySelector(".on-sentence")?.classList.contains("hidden")
+    ).toBe(false)
+    expect(
+      document.querySelector(".off-sentence")?.classList.contains("hidden")
+    ).toBe(true)
   })
 
   it("reverts when the request fails", async () => {
@@ -67,5 +70,11 @@ describe("dance show tag constellation", () => {
 
     expect(checkbox.checked).toBe(false)
     expect(document.querySelector(".tag-multiplier")?.textContent).toBe("2")
+    expect(
+      document.querySelector(".on-sentence")?.classList.contains("hidden")
+    ).toBe(true)
+    expect(
+      document.querySelector(".off-sentence")?.classList.contains("hidden")
+    ).toBe(false)
   })
 })

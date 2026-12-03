@@ -5,3 +5,5 @@
 //= link_tree ../fonts
 //= link_tree ../builds .js
 //= link application.css
+//= link fonts.css
+//= link app.css
