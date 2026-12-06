@@ -47,10 +47,18 @@ class ChoreographersController < ApplicationController
   end
 
   def destroy
-    @choreographer.destroy
-    respond_to do |format|
-      format.html { redirect_to choreographers_url, notice: 'Choreographer was successfully destroyed.' }
-      format.json { head :no_content }
+    if @choreographer.destroy
+      respond_to do |format|
+        format.html { redirect_to choreographers_url, notice: 'Choreographer was successfully destroyed.' }
+        format.json { head :no_content }
+      end
+    else
+      message = @choreographer.errors.full_messages.to_sentence.presence ||
+                'Choreographer could not be destroyed.'
+      respond_to do |format|
+        format.html { redirect_to choreographers_url, alert: message }
+        format.json { render json: @choreographer.errors, status: :unprocessable_entity }
+      end
     end
   end
 
