@@ -35,7 +35,9 @@ class DutsController < ApplicationController
 
   def tag_without_login
     flash[:notice] = 'Login to tag dances'
-    session[:after_login] = request.env['HTTP_REFERER']
+    # Keep only a same-origin path: storing the raw Referer would let another
+    # site choose where the user lands after signing in.
+    session[:after_login] = same_origin_path(request.referrer) || root_path
     redirect_to(new_user_session_path)
   end
 

@@ -53,6 +53,10 @@ Rails.application.configure do
   # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
   # TODO fix to CONTRA_DOMAIN CONTRADB_DOMAIN being set should make this true:
   config.force_ssl = true
+
+  # Rails 5.2 predates `config.action_controller.action_on_open_redirect`
+  # (Rails 7.0), so it cannot be enabled here. ApplicationController validates
+  # every Referer / stored return path with `same_origin_path` instead.
   
   # Use the lowest log level to ensure availability of diagnostic information
   # when problems arise.
