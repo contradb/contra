@@ -69,10 +69,10 @@ build {
     source      = "./provisioning/packer.sh"
   }
 
-  provisioner "file" {
-    destination = "/home/ubuntu/master.key"
-    source      = "../config/master.key"
-  }
+  # The Rails master key is deliberately NOT copied into the image. It is
+  # fetched from SSM Parameter Store at provisioning time and kept in
+  # /home/ubuntu/rails-env.d/ with restricted permissions (see ec2.tf and
+  # provisioning/fetch-ssm-parameter).
 
   provisioner "shell" {
     inline = [

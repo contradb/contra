@@ -24,6 +24,7 @@ describe 'Choreographer show' do
     friendly = FactoryBot.create(:friendly_choreographer)
     visit choreographer_path(friendly)
     expect(page).to have_link(friendly.website)
+    expect(page).to have_selector("a[href='#{friendly.website_url}'][target='_blank'][rel='noopener noreferrer']")
     expect(page).to have_text("Permission to publish dances: #{friendly.publish.titleize}")
   end
 end

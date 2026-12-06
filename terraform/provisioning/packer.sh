@@ -36,6 +36,9 @@ apt-get install -y postgresql-common
 /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
 apt-get install -y postgresql-19 postgresql-contrib-19 libpq-dev
 
+# required to fetch runtime secrets (RAILS_MASTER_KEY) from SSM Parameter Store
+apt-get install -y --no-install-recommends awscli
+
 apt-get install -y nginx
 
 # for puma pipe
@@ -61,7 +64,6 @@ sudo -u ubuntu -g rails git clone 'https://github.com/contradb/contra.git' --bra
 sudo -u ubuntu -g rails mkdir /home/ubuntu/contra/tmp
 sudo chgrp rails  /home/ubuntu/contra/log
 sudo -u ubuntu -g rails chmod 770 /home/ubuntu/contra/tmp /home/ubuntu/contra/log
-sudo install -o ubuntu -g rails --mode 640 /home/ubuntu/master.key /home/ubuntu/contra/config/master.key
 
 
 sudo -u ubuntu -g rails git config --global advice.detachedHead false # rubybuild plugin, part of asdf, otherwise vomits on packer build log

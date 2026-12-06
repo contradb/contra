@@ -12,6 +12,14 @@ server {
 %{ endif ~}
   index index.html;
 
+%{ if domain_name != "" ~}
+  # Reject requests for any other name instead of passing an arbitrary
+  # client-supplied Host header to Rails.
+  if ($host !~* ^(?:${domain_name_regex}|www\.${domain_name_regex})$) {
+    return 444;
+  }
+%{ endif ~}
+
   if ($host = www.${domain_name}) {
       return 301 https://${domain_name}$request_uri;
   }
@@ -35,7 +43,8 @@ server {
   location @app {
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $scheme;
-    proxy_set_header Host $http_host;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Host $host;
     proxy_redirect off;
     proxy_pass http://app;
   }

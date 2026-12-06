@@ -114,14 +114,55 @@ rm s3-backend.tf
 terraform init
 ```
 
+## Rails master key (SSM Parameter Store)
+
+The Packer image no longer contains `config/master.key`. Terraform gives the
+instance an IAM role that can read exactly one SSM parameter (default
+`/contradb/production/rails_master_key`, override with
+`-var=rails_master_key_ssm_parameter=...`), and provisioning fetches it into
+`/home/ubuntu/rails-env.d/RAILS_MASTER_KEY` (mode 0640, owner `ubuntu:rails`).
+
+Before the first `terraform apply`, create the parameter as a `SecureString`.
+Do not paste the key into a command line or terminal history:
+
+```
+aws ssm put-parameter \
+  --name /contradb/production/rails_master_key \
+  --type SecureString \
+  --value "file://${HOME}/contra/config/master.key"
+```
+
+If the parameter does not exist the deployment fails before Rails starts.
+The Packer build no longer precompiles assets (that step would need the key);
+`provisioning/rails` precompiles them at deploy time, after fetching the key
+from SSM.
+
+## Database password and Terraform state
+
+The production PostgreSQL password is generated on the instance by
+`terraform/provisioning/database-password` (called from `provisioning/rails`)
+and written to `/home/ubuntu/rails-env.d/database-password` with mode 0640,
+owner `ubuntu:rails`. `config/database.yml` reads it from
+`CONTRADB_DATABASE_PASSWORD`; it is not stored in this repository or in
+Terraform state. Terraform state and Packer manifests are still sensitive:
+keep the bucket private, restrict access to the deploy role, and never commit
+`.tfstate` or plan files (they are ignored).
+
 ## Terraform it up
 
 ```
-terraform plan -var=domain_name=example.com -out=the.tfplan
+terraform plan -var=domain_name=example.com -var='ssh_cidr_blocks=["203.0.113.10/32"]' -out=the.tfplan
 terraform apply the.tfplan
 ```
 
-Obviously replace `example.com` with your domain. If you don't want a domain, omit the whole `-var=...` argument.
+Obviously replace `example.com` with your domain and the CIDR with the public
+address of the machine you administer from. If you don't want a domain, omit
+the `-var=domain_name=...` argument.
+
+`ssh_cidr_blocks` is required and has no default. It must not contain
+`0.0.0.0/0` or `::/0`. Pass `-var='ssh_cidr_blocks=[]'` to create no inbound
+SSH rule at all and connect through AWS Systems Manager Session Manager
+instead (the preferred option; see below).
 
 Consider adding the flag `-var="environment_tag=production"` -- see the documentation for that variable for details.
 
@@ -130,13 +171,28 @@ Consider adding the flag `-var-file=staging.tfvars` if you want a 2nd environmen
 For prod, Dave, the plan command you'll want is probably:
 
 ```
-terraform plan -var=domain_name=contradb.com -var="environment_tag=production" -out=the.tfplan
+terraform plan -var=domain_name=contradb.com -var='ssh_cidr_blocks=["203.0.113.10/32"]' -var="environment_tag=production" -out=the.tfplan
 ```
 
 When you run terraform apply, you'll get a bunch of outputs from
 Terraform. Note them, you'll need them later.
 
 ## Test ssh
+
+The preferred way to reach the instance is AWS Systems Manager Session Manager,
+which needs no inbound port. That requires the SSM Agent on the instance and an
+instance profile granting it (for example) `AmazonSSMManagedInstanceCore`.
+Start a session from the AWS console or with:
+
+```
+aws ssm start-session --target <instance-id>
+```
+
+If you passed `ssh_cidr_blocks=[]`, inbound SSH is disabled and Session Manager
+is the only option.
+
+For direct SSH, add your own address to `ssh_cidr_blocks` when planning and
+connect with the keypair:
 
 ```
 ssh -i ~/.ssh/contradb-terraform ubuntu@ec2-52-3-67-40.compute-1.amazonaws.com
@@ -148,6 +204,10 @@ Where the placeholder `ec2-52-3-67-40.compute-1.amazonaws.com` is
 replaced with the `domain` output from terraform. Accept the
 unfamiliar fingerprint and _welcome to your sever!_ Type `exit` to
 quit.
+
+Do not open port 22 to `0.0.0.0/0`; the variable validation rejects it. If SSH
+must be reachable from changing addresses, prefer Session Manager or a bastion
+over a broad CIDR.
 
 ## No-DNS: Finish config
 

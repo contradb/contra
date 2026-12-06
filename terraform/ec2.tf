@@ -5,7 +5,12 @@ locals {
   packer_manifest      = jsondecode(file("${path.module}/packer-manifest.json"))
   region_and_ami_id    = local.packer_manifest.builds[length(tolist(local.packer_manifest.builds)) - 1].artifact_id
   ami_id               = regex(":(.+)$", local.region_and_ami_id)[0]
+
+  rails_master_key_parameter_name = "/${trimprefix(var.rails_master_key_ssm_parameter, "/")}"
 }
+
+data "aws_caller_identity" "current" {}
+data "aws_region" "current" {}
 
 resource "aws_instance" "server" {
   ami           = local.ami_id
@@ -16,7 +21,14 @@ resource "aws_instance" "server" {
     aws_security_group.allow_web.id,
     aws_security_group.allow_outbound.id,
   ]
-  subnet_id = aws_subnet.web.id
+  subnet_id            = aws_subnet.web.id
+  iam_instance_profile = aws_iam_instance_profile.server.name
+
+  # Require IMDSv2 (no IMDSv1 fallback).
+  metadata_options {
+    http_endpoint = "enabled"
+    http_tokens   = "required"
+  }
 
   tags = {
     Name = "contradb"
@@ -28,14 +40,16 @@ resource "aws_instance" "server" {
 data "template_file" "nginx_site_config_no_ssl" {
   template = file("${path.module}/nginx-no-ssl.tpl")
   vars = {
-    domain_name = null == var.domain_name ? "" : var.domain_name
+    domain_name       = null == var.domain_name ? "" : var.domain_name
+    domain_name_regex = replace(null == var.domain_name ? "" : var.domain_name, ".", "\\.")
   }
 }
 
 data "template_file" "nginx_site_config_certbot" {
   template = file("${path.module}/nginx-certbot.tpl")
   vars = {
-    domain_name = null == var.domain_name ? "" : var.domain_name
+    domain_name       = null == var.domain_name ? "" : var.domain_name
+    domain_name_regex = replace(null == var.domain_name ? "" : var.domain_name, ".", "\\.")
   }
 }
 
@@ -68,18 +82,14 @@ resource "null_resource" "server" {
   }
   provisioner "remote-exec" {
     inline = [
-      <<EOF
-sudo -u postgres psql -c "CREATE USER contradbd WITH CREATEDB PASSWORD '${random_password.postgres.result}';"
-sudo -u postgres psql -c "CREATE USER ubuntu WITH CREATEDB PASSWORD '${random_password.postgres.result}';"
-EOF
-      ,
       "sudo rm /etc/nginx/sites-enabled/default",
       "sudo cp /home/ubuntu/etc-nginx-sites-avaiable-contradb-no-ssl /etc/nginx/sites-available/contradb-no-ssl",
       "sudo cp /home/ubuntu/etc-nginx-sites-avaiable-contradb-certbot /etc/nginx/sites-available/contradb-certbot",
       "sudo ln -s /etc/nginx/sites-available/contradb-no-ssl /etc/nginx/sites-enabled/contradb",
       "sudo systemctl reload nginx",
       "umask 022 && cd /home/ubuntu/contra && git fetch && git checkout ${var.branch} && git pull --no-edit",
-      "sudo -g rails /home/ubuntu/contra/terraform/provisioning/rails ${random_password.postgres.result}",
+      "sudo -u ubuntu -g rails /home/ubuntu/contra/terraform/provisioning/fetch-ssm-parameter '${local.rails_master_key_parameter_name}' RAILS_MASTER_KEY",
+      "sudo -g rails /home/ubuntu/contra/terraform/provisioning/rails",
       "sudo -u postgres psql contraprod -c 'GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO contradbd; GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO contradbd;'",
       "sudo install --mode 644 /home/ubuntu/contra/terraform/puma.service /etc/systemd/system/puma.service",
       "sudo systemctl enable puma",
@@ -98,15 +108,20 @@ resource "aws_key_pair" "contra_key" {
 
 resource "aws_security_group" "allow_ssh" {
   name        = "allow_ssh"
-  description = "Allow ssh inbound traffic"
+  description = "Allow ssh inbound traffic from administrator CIDRs"
   vpc_id      = aws_vpc.contra_vpc.id
 
-  ingress {
-    description = "ssh"
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+  # No rule at all when ssh_cidr_blocks is empty: that is the recommended
+  # SSM Session Manager-only configuration.
+  dynamic "ingress" {
+    for_each = length(var.ssh_cidr_blocks) > 0 ? [1] : []
+    content {
+      description = "ssh"
+      from_port   = 22
+      to_port     = 22
+      protocol    = "tcp"
+      cidr_blocks = var.ssh_cidr_blocks
+    }
   }
 
   tags = {
@@ -157,7 +172,46 @@ resource "aws_security_group" "allow_outbound" {
   }
 }
 
-resource "random_password" "postgres" {
-  length  = 26
-  special = false
+resource "aws_iam_role" "server" {
+  name = "contradb-server-${var.environment_tag}"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Principal = {
+        Service = "ec2.amazonaws.com"
+      }
+      Action = "sts:AssumeRole"
+    }]
+  })
+
+  tags = {
+    Name = "contradb"
+  }
+}
+
+resource "aws_iam_role_policy" "read_rails_master_key" {
+  name = "read-rails-master-key"
+  role = aws_iam_role.server.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Action = [
+        "ssm:GetParameter",
+      ]
+      Resource = "arn:aws:ssm:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:parameter/${trimprefix(local.rails_master_key_parameter_name, "/")}"
+    }]
+  })
+}
+
+resource "aws_iam_instance_profile" "server" {
+  name = "contradb-server-${var.environment_tag}"
+  role = aws_iam_role.server.name
+
+  tags = {
+    Name = "contradb"
+  }
 }
