@@ -40,6 +40,16 @@ variable "ssh_private_key_path" {
   default = "~/.ssh/contradb-terraform"
 }
 
+variable "rails_master_key_ssm_parameter" {
+  type        = string
+  default     = "/contradb/production/rails_master_key"
+  description = <<EOF
+Name of the SSM Parameter Store SecureString holding the Rails master key.
+The key is no longer baked into the Packer AMI; the instance role is allowed
+to read only this parameter and provisioning writes it to a 0640 env file.
+EOF
+}
+
 variable "database_path" {
   type        = string
   default     = null
