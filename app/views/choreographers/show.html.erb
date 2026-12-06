@@ -30,7 +30,7 @@
   <%= edit_choreographer_button_html(@choreographer) %>
 <% end %>
 
-<%= new_dance_button_html({choreographer_id: @choreographer.id}) %>
+<%= new_dance_button_html(choreographer_id: @choreographer.id) %>
 
 <%= render partial: "dances/showtable", object: @dances, locals: {choreographer: false} %>
 
