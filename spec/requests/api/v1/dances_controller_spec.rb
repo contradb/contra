@@ -75,6 +75,41 @@ RSpec.describe Api::V1::DancesController do
       end
     end
 
+    it 'caps an oversized count' do
+      expect(FilterDances).to receive(:filter_dances).with(anything, hash_including(count: 100))
+      post(api_v1_dances_path, params: {count: 100_000}, headers: headers)
+    end
+
+    it 'clamps a negative offset to zero' do
+      expect(FilterDances).to receive(:filter_dances).with(anything, hash_including(offset: 0))
+      post(api_v1_dances_path, params: {offset: -5}, headers: headers)
+    end
+
+    it 'falls back to the default count for malformed values' do
+      expect(FilterDances).to receive(:filter_dances).with(anything, hash_including(count: 10))
+      post(api_v1_dances_path, params: {count: 'lots'}, headers: headers)
+    end
+
+    it 'rejects a filter that is not an array' do
+      post(api_v1_dances_path, params: {filter: 'figure'}, headers: headers)
+      expect(response).to have_http_status(:bad_request)
+      expect(JSON.parse(response.body)['error']).to be_present
+    end
+
+    it 'rejects a filter nested too deeply' do
+      filter = ['figure', '*']
+      FilterDances::MAX_FILTER_DEPTH.times { filter = ['no', filter] }
+      post(api_v1_dances_path, params: {filter: filter}, as: :json)
+      expect(response).to have_http_status(:bad_request)
+      expect(JSON.parse(response.body)['error']).to be_present
+    end
+
+    it 'rejects a filter with an overlong term' do
+      filter = ['title', 'x' * (FilterDances::MAX_FILTER_STRING_LENGTH + 1)]
+      post(api_v1_dances_path, params: {filter: filter}, as: :json)
+      expect(response).to have_http_status(:bad_request)
+    end
+
     it 'only performs one sql query'
     # see https://spin.atomicobject.com/2017/07/07/rails-n1-queries-rspec-matcher/
   end
