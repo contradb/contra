@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe Devise::Mailer do
   it "uses https in password reset links" do
-    user = FactoryGirl.create(:user)
+    user = FactoryBot.create(:user)
     host = Rails.application.config.action_mailer.default_url_options[:host]
 
     mail = Devise.mailer.reset_password_instructions(user, "reset-token")

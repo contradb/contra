@@ -225,7 +225,7 @@ RSpec.describe DancesController, type: :controller do
     login_user
     context "with valid params" do
       let(:dance) { FactoryBot.create(:dance) }
-      let(:new_attributes) { {choreographer_name: 'Abe Baker', start_type: 'four face four', figures_json: '[]'} }
+      let(:new_attributes) { {choreographer_name: 'Albacore Tuner', start_type: 'four face four', figures_json: '[]'} }
       before(:each) { @request.env['HTTP_REFERER'] = dance_url(dance) }
 
       it "updates the requested dance" do
@@ -233,7 +233,7 @@ RSpec.describe DancesController, type: :controller do
         put :update, params: {:id => dance.to_param, :dance => new_attributes}
         dance.reload
         expect(dance.start_type).to eq('four face four')
-        expect(dance.choreographer.name).to eq('Abe Baker')
+        expect(dance.choreographer.name).to eq('Albacore Tuner')
       end
 
       it "assigns the requested dance as @dance" do

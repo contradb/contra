@@ -41,7 +41,7 @@ describe 'critical paths', :smoke do
       fill_in 'user_email', with: user.email
       click_button 'Send me reset password instructions'
 
-      expect(page).to have_content('You will receive an email with instructions')
+      expect(page).to have_content('If your email address exists in our database, you will receive a password recovery link')
 
       email = ActionMailer::Base.deliveries.last
       expect(email.to).to eq([user.email])

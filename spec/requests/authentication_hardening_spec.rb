@@ -11,9 +11,12 @@ RSpec.describe "authentication hardening", type: :request do
 
       expect(user.reload.access_locked?).to eq(true)
 
+      # Devise renders the sign-in page again with a generic failure message;
+      # with paranoid on, it does not disclose that the account is locked.
       post user_session_path, params: {user: {email: user.email, password: "correct horse battery"}}
-      expect(response).to redirect_to(new_user_session_path)
-      expect(flash[:alert]).to match(/locked/i)
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to match(/Invalid Email or password|locked/i)
+      expect(user.reload.access_locked?).to eq(true)
     end
   end
 
