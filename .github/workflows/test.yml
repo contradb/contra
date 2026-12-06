@@ -20,10 +20,19 @@ on:
       - dev-in-2026
   workflow_dispatch:
 
+# The workflow only needs to read the repository. Do not hand write tokens to
+# pull requests from forks.
+permissions:
+  contents: read
+
 # A new push to the same branch/PR cancels the older run on the same ref.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
+
+# The scanners below are advisory (continue-on-error) until the existing
+# dependency backlog is cleared, after which continue-on-error should be
+# removed so findings block merges.
 
 jobs:
   build:
@@ -78,6 +87,10 @@ jobs:
       - name: jest tests
         run: yarn test
 
+      - name: yarn audit
+        run: yarn audit --level high
+        continue-on-error: true
+
       - name: build javascript and css
         run: yarn build
 
@@ -90,6 +103,20 @@ jobs:
         with:
           ruby-version: ${{ matrix.ruby-version }}
           bundler-cache: true
+
+      - name: install security scanners
+        run: |
+          gem install bundler-audit --no-document
+          gem install brakeman --no-document
+        continue-on-error: true
+
+      - name: bundler-audit
+        run: bundle audit check --update
+        continue-on-error: true
+
+      - name: brakeman
+        run: brakeman -q --no-pager
+        continue-on-error: true
 
       - name: initialize database
         env:
