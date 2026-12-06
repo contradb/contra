@@ -58,7 +58,18 @@ RSpec.describe ProgramsController, type: :controller do
       get :new, params: {}
       expect(assigns(:program)).to be_a_new(Program)
       json = JSON.parse(assigns(:dance_autocomplete_hash_json))
-      expect(json.map {|d| d['title']}).to contain_exactly(*dances.select{|d| d.searchable?(sketchbook: true)}.map(&:title))
+      expect(json.map {|d| d['title']}).to eq([dances.first.title])
+    end
+
+    it "includes the current user's own sketchbook dances but not other users' sketchbook dances" do
+      user = FactoryGirl.create(:user)
+      sign_in user
+      own_sketchbook = FactoryGirl.create(:dance, publish: :sketchbook, user: user)
+      get :new, params: {}
+      json = JSON.parse(assigns(:dance_autocomplete_hash_json))
+      titles = json.map {|d| d['title']}
+      expect(titles).to include(own_sketchbook.title)
+      expect(titles).to_not include(dances.second.title)
     end
   end
 
@@ -68,7 +79,7 @@ RSpec.describe ProgramsController, type: :controller do
       get :edit, params: {:id => program.to_param}
       expect(assigns(:program)).to eq(program)
       json = JSON.parse(assigns(:dance_autocomplete_hash_json))
-      expect(json.map {|d| d['title']}).to contain_exactly(*dances.select{|d| d.searchable?(sketchbook: true)}.map(&:title))
+      expect(json.map {|d| d['title']}).to eq([dances.first.title])
     end
 
     it "If not logged in as program owner, refuses to show page" do

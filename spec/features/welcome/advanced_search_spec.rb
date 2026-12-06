@@ -525,12 +525,14 @@ describe 'advanced search component', js: true do
         with_login(user: user) do
           visit(search_path)
           6.times {|i| expect(page).send(i.in?([2,5]) ? :to : :to_not, have_content(dances[i].title))}
+          # the sketchbooks filter only surfaces the current user's sketchbook
+          # dances - other users' sketchbook dances are not searchable
           check_filter 'ez-sketchbooks'
-          6.times {|i| expect(page).send(i.in?([1,2,4,5]) ? :to : :to_not, have_content(dances[i].title))}
+          6.times {|i| expect(page).send(i.in?([2,4,5]) ? :to : :to_not, have_content(dances[i].title))}
           uncheck_filter 'ez-shared'
-          6.times {|i| expect(page).send(i.in?([1,4]) ? :to : :to_not, have_content(dances[i].title))}
+          6.times {|i| expect(page).send(i.in?([4]) ? :to : :to_not, have_content(dances[i].title))}
           check_filter 'ez-entered-by-me'
-          6.times {|i| expect(page).send(i.in?([1,3,4,5]) ? :to : :to_not, have_content(dances[i].title))}
+          6.times {|i| expect(page).send(i.in?([3,4,5]) ? :to : :to_not, have_content(dances[i].title))}
           uncheck_filter 'ez-sketchbooks'
           6.times {|i| expect(page).send(i.in?([3,4,5]) ? :to : :to_not, have_content(dances[i].title))}
           check_filter 'ez-shared'

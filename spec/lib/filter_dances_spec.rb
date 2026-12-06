@@ -55,16 +55,26 @@ describe FilterDances do
     end
 
     describe "only finds dances searchable to the provided user" do
-      it 'with user unspecified, it displays only public & sketchbook dances' do
+      it 'with user unspecified, it displays only published (:all) dances' do
         dances = [ :off, :sketchbook, :all ].map {|publish| FactoryBot.create(:dance, publish: publish)}
         filter_results = FilterDances.filter_dances(['figure', '*'], dialect: dialect)[:dances]
-        expect(filter_results.map{|d| d['id']}).to contain_exactly(*dances.drop(1).map(&:id))
+        expect(filter_results.map{|d| d['id']}).to contain_exactly(dances.last.id)
       end
 
       it "with user, displays all that users' dances" do
         dances = [ :off, :sketchbook, :all ].map {|publish| FactoryBot.create(:dance, publish: publish, user: user)}
         filter_results = FilterDances.filter_dances(['figure', '*'], dialect: dialect, user: user)[:dances]
         expect(filter_results.map{|d| d['id']}).to contain_exactly(*dances.map(&:id))
+      end
+
+      it "with user, does not display another user's sketchbook dance" do
+        other_user = FactoryBot.create(:user)
+        other_all = FactoryBot.create(:dance, publish: :all, user: other_user)
+        other_sketchbook = FactoryBot.create(:dance, publish: :sketchbook, user: other_user)
+        own_dances = [ :off, :sketchbook, :all ].map {|publish| FactoryBot.create(:dance, publish: publish, user: user)}
+        filter_results = FilterDances.filter_dances(['figure', '*'], dialect: dialect, user: user)[:dances]
+        expect(filter_results.map{|d| d['id']}).to contain_exactly(other_all.id, *own_dances.map(&:id))
+        expect(filter_results.map{|d| d['id']}).to_not include(other_sketchbook.id)
       end
     end
 
