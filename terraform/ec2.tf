@@ -98,15 +98,20 @@ resource "aws_key_pair" "contra_key" {
 
 resource "aws_security_group" "allow_ssh" {
   name        = "allow_ssh"
-  description = "Allow ssh inbound traffic"
+  description = "Allow ssh inbound traffic from administrator CIDRs"
   vpc_id      = aws_vpc.contra_vpc.id
 
-  ingress {
-    description = "ssh"
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+  # No rule at all when ssh_cidr_blocks is empty: that is the recommended
+  # SSM Session Manager-only configuration.
+  dynamic "ingress" {
+    for_each = length(var.ssh_cidr_blocks) > 0 ? [1] : []
+    content {
+      description = "ssh"
+      from_port   = 22
+      to_port     = 22
+      protocol    = "tcp"
+      cidr_blocks = var.ssh_cidr_blocks
+    }
   }
 
   tags = {
