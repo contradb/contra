@@ -10,7 +10,7 @@
     <span>Permission to publish dances: </span>
     <strong>
       <% if @choreographer.publish.present? %>
-        <%= link_to @choreographer.publish.titleize, "https://github.com/contradb/contra/wiki/Caller-Consent", target: "_blank" %>
+        <%= link_to @choreographer.publish.titleize, "https://github.com/contradb/contra/wiki/Caller-Consent", target: "_blank", rel: "noopener noreferrer" %>
       <% else %>
         Unknown
       <% end %>
@@ -20,7 +20,7 @@
   <% if @choreographer.website.present? %>
   <div>
     <span>Website: </span>
-    <strong><%= link_to @choreographer.website_label, @choreographer.website_url, target: '_blank' %></strong>
+    <strong><%= link_to @choreographer.website_label, @choreographer.website_url, target: '_blank', rel: 'noopener noreferrer' %></strong>
   </div>
   <% end %>
 </p>

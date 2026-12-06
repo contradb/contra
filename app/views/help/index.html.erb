@@ -6,7 +6,7 @@
 
       <dl class=help-faq>
         <dt>Why are we here?</dt> <dd><%= link_to "the ‘About’ page", about_path %></dd>
-        <dt>How do I enter a dance?</dt> <dd><a href="https://youtu.be/1NSr-_tx08s" target="_blank">video tutorial</a>, and perhaps <a href="https://github.com/contradb/contra/wiki/Curating-Dances" target="_blank">community guidelines for curating dances</a></dd>
+        <dt>How do I enter a dance?</dt> <dd><a href="https://youtu.be/1NSr-_tx08s" target="_blank" rel="noopener noreferrer">video tutorial</a>, and perhaps <a href="https://github.com/contradb/contra/wiki/Curating-Dances" target="_blank" rel="noopener noreferrer">community guidelines for curating dances</a></dd>
         <dt>How do I search for dances?</dt> <dd><a href="https://github.com/contradb/contra/wiki/Dance-Figure-Filters" target="_">wiki page</a></dd>
         <dt>What is a gentlespoon?</dt> <dd>that's our default dialect. Don't like it? Log in and adjust it using the <%= link_to("dialect editor", dialect_path) %>. There's a ton you do with dialects, see <a href="https://www.youtube.com/watch?v=ENMyXnJurKc&t=0s" target="_">this video tutorial</a></dd>
         <dt>Can someone talk me through this?</dt> <dd><%= mail_to EmailVault.get(:help_desk, :email), EmailVault.get(:help_desk, :name), encode: 'hex' %> is happy to help you through using the site</dd>
