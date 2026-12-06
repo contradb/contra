@@ -43,10 +43,21 @@ describe 'Showing programs' do
     let (:figure_txt) {JSLibFigure.figure_to_unsafe_text(dance_private.figures.first, JSLibFigure.default_dialect)}
     before(:each) {program.append_new_activity(dance: dance_private)}
 
-    it "does not display figures of a private dance" do
+    it "does not display figures, title, or choreographer of a private dance" do
       visit program_path(program)
       expect(page).to_not have_content(figure_txt)
+      expect(page).to_not have_content(dance_private.title)
+      expect(page).to_not have_content(dance_private.choreographer.name)
+      expect(page).to have_content('A private dance')
       expect(page).to have_content('This dance is not published')
+    end
+
+    it "displays the title and choreographer of a private dance to its owner" do
+      with_login(user: owner) do
+        visit program_path(program)
+        expect(page).to have_content(dance_private.title)
+        expect(page).to have_content(dance_private.choreographer.name)
+      end
     end
 
     it "does display figures of a private dance if owner" do
