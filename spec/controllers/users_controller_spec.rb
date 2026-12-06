@@ -58,4 +58,33 @@ RSpec.describe UsersController, type: :controller do
       end
     end
   end
+
+  describe "PUT #update_preferences" do
+    let!(:victim) { FactoryGirl.create(:user, moderation: :owner, news_email: true) }
+    let!(:attacker) { FactoryGirl.create(:user, moderation: :collaborative, news_email: true) }
+
+    it "only updates the signed-in user, not the user id in the path" do
+      sign_in attacker
+      put :update_preferences, params: {user_id: victim.to_param,
+                                        user: {moderation: 'hermit', news_email: 'false'}}
+
+      expect(response).to redirect_to(root_path)
+      expect(attacker.reload.moderation).to eq('hermit')
+      expect(attacker.news_email?).to eq(false)
+
+      expect(victim.reload.moderation).to eq('owner')
+      expect(victim.news_email?).to eq(true)
+    end
+
+    it "does not allow the primary key to be changed" do
+      attacker_id = attacker.id
+      victim_id = victim.id
+      sign_in attacker
+      put :update_preferences, params: {user_id: victim.to_param,
+                                        user: {id: 987654321, moderation: 'hermit'}}
+
+      expect(attacker.reload.id).to eq(attacker_id)
+      expect(victim.reload.id).to eq(victim_id)
+    end
+  end
 end
