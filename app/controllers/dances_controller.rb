@@ -31,20 +31,28 @@ class DancesController < ApplicationController
   end
 
   def create
-    @dance = Dance.new(canonical_params(dance_params_with_real_choreographer(intern_choreographer)))
+    choreographer = intern_choreographer
+    @dance = Dance.new(canonical_params(dance_params_with_real_choreographer(choreographer)))
     @dance.user_id = current_user.id
-    if @dance.save
+    if choreographer.nil?
+      reject_unknown_choreographer(:new)
+    elsif @dance.save
       redirect_to @dance, notice: 'Dance was successfully created.'
     else
+      @choreographer = choreographer
       @dance.set_text_to_dialect(dialect)
       render :new
     end
   end
 
   def update
-    if @dance.update(canonical_params(dance_params_with_real_choreographer(intern_choreographer)))
+    choreographer = intern_choreographer
+    if choreographer.nil?
+      reject_unknown_choreographer(:edit)
+    elsif @dance.update(canonical_params(dance_params_with_real_choreographer(choreographer)))
       redirect_to @dance, notice: 'Dance was successfully updated.'
     else
+      @choreographer = choreographer
       @dance.set_text_to_dialect(dialect)
       render :edit
     end
@@ -103,7 +111,19 @@ class DancesController < ApplicationController
     end
 
     def intern_choreographer
-      Choreographer.find_or_create_by(name: dance_params["choreographer_name"])
+      name = dance_params["choreographer_name"]
+      choreographer = Choreographer.find_by(name: name)
+      # Only admins may add new choreographers. Everyone else must choose an
+      # existing name from the form's autocomplete.
+      choreographer ||= Choreographer.find_or_create_by(name: name) if current_user&.admin?
+      choreographer
+    end
+
+    def reject_unknown_choreographer(template)
+      @choreographer = Choreographer.new(name: dance_params["choreographer_name"])
+      @dance.errors.add(:choreographer_name, 'must be an existing choreographer')
+      @dance.set_text_to_dialect(dialect)
+      render template
     end
 
     # consider a move to a Dance class method?
