@@ -48,5 +48,8 @@ production:
   # terraform/provisioning/database-password and exported from
   # /home/ubuntu/rails-env.d/database-password. It is deliberately not stored
   # in this file or in Terraform state.
-  password: <%= ENV.fetch('CONTRADB_DATABASE_PASSWORD') %>
+  #
+  # This ERB runs for every environment, so only require the secret when Rails
+  # is actually booting production; development and test must load without it.
+  password: <%= ENV['RAILS_ENV'] == 'production' ? ENV.fetch('CONTRADB_DATABASE_PASSWORD') : nil %>
   database: contraprod
