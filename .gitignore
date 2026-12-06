@@ -14,23 +14,20 @@
 .byebug_history
 /node_modules
 /spec/examples.txt
-/public/packs
-/public/packs-test
-/node_modules
-yarn-debug.log*
-.yarn-integrity
-/public/packs
-/public/packs-test
-/node_modules
+/coverage
+/public/assets
 /yarn-error.log
 yarn-debug.log*
 .yarn-integrity
-/public/assets
 /terraform/.terraform
 /terraform/.terraform.lock.hcl
 /terraform/*.tfplan
 /terraform/terraform.tfstate*
 /terraform/wwt.tfbackend
+# esbuild + dart-sass output (`yarn build`); Sprockets serves it, git does not
+# store it.
+/app/assets/builds
+
 # Ignore master key for decrypting credentials and more.
 /config/master.key
 /vendor/bundle

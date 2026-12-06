@@ -1,3 +1,4 @@
+import { deAliasMove } from "./define-figure"
 //       __  __  _____     _______
 //      |  \/  |/ _ \ \   / / ____|
 //      | |\/| | | | \ \ / /|  _|
@@ -17,7 +18,7 @@ var moveCaresAboutRotationsHash = {
   "mad robin": true,
 }
 // it now seems to me that this should be defined by defineFigure -dm 03-07-2017
-function moveCaresAboutRotations(move) {
+export function moveCaresAboutRotations(move) {
   return moveCaresAboutRotationsHash[deAliasMove(move)]
 }
 
@@ -29,7 +30,7 @@ var moveCaresAboutPlacesHash = {
   "box circulate": true,
 }
 // it now seems to me that this should be defined by defineFigure -dm 03-07-2017
-function moveCaresAboutPlaces(move) {
+export function moveCaresAboutPlaces(move) {
   return moveCaresAboutPlacesHash[deAliasMove(move)]
 }
 
@@ -72,7 +73,7 @@ export const degreesToWords = function(degrees, optional_move) {
   return degrees.toString() + " degrees"
 }
 
-function degreesToRotations(degrees) {
+export function degreesToRotations(degrees) {
   if (degrees) {
     return degrees2rotations[degrees] || degrees.toString() + " degrees"
   } else {
@@ -80,7 +81,7 @@ function degreesToRotations(degrees) {
   }
 }
 
-function degreesToPlaces(degrees) {
+export function degreesToPlaces(degrees) {
   if (degrees) {
     return degrees2places[degrees] || degrees.toString() + " degrees"
   } else {

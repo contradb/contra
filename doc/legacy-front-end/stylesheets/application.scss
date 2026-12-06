@@ -1,0 +1,265 @@
+/*
+ * Dart Sass entry point for the app stylesheet. `yarn build:css` compiles this
+ * to app/assets/builds/application.css; Sprockets only serves the output (it no
+ * longer compiles Sass itself).
+ *
+ * The partials below are still @import-ed in one compilation because they rely
+ * on the $contra-* globals defined further down (a Rails 5.2-era workaround).
+ */
+
+@use "sass:meta";
+
+///////////////// LIBRARIES
+// Bootstrap 3 and the jQuery plugins come from npm now (they were Sprockets
+// gems before). bootstrap-sass (npm) is the SCSS port of Bootstrap 3; the npm
+// `bootstrap` package only ships LESS, so it is still required for Phase 4.
+$icon-font-path: "bootstrap/";
+@import "bootstrap-sass/assets/stylesheets/bootstrap";
+@include meta.load-css("bootstrap-toggle/css/bootstrap-toggle");
+
+// jquery-ui and the other jQuery plugins ship plain CSS only; meta.load-css
+// inlines it into this stylesheet so no node_modules paths leak to the browser.
+@include meta.load-css("jquery-ui/themes/base/core");
+@include meta.load-css("jquery-ui/themes/base/menu");
+@include meta.load-css("jquery-ui/themes/base/theme");
+@include meta.load-css("jquery-ui/themes/base/autocomplete");
+@include meta.load-css("angucomplete-alt/angucomplete-alt");
+
+///////////////// SCSS GLOBALS (unsuccessfully*) REFERENCED IN OTHER FILES (*as of rails 5.2)
+$contra-bg: #faf7e0;
+$contra-grey: #F0F0EA;
+$contra-fg: #333333;
+
+// should probably put the font here, eh? -dm 12-17-2017
+
+
+///////////////// PROJECT FILES
+// because rails 5 / sass isn't as sexy as rails 4, we have to manually list every scss file we use here. 
+// https://stackoverflow.com/questions/8887824/persisting-scss-variables-in-rails-asset-pipeline 
+// -dm 12-17-2017
+@import "about";
+@import "choreographers";
+@import "dances";
+@import "figures";
+@import "programs";
+@import "users";
+@import "dialects";
+@import "welcome";
+@import "search-ex";
+@import "help";
+
+///////////////// CSS GLOBALS
+
+// global color and font
+body {
+  font-family: 'PT Sans', sans-serif;
+  background-color: $contra-bg;
+  color: $contra-fg;
+}
+
+#dances-table-vue, .dances-table-react {
+  background-color: white;
+}
+
+.navbar {
+  background-color: $contra-grey;
+}
+
+.contra-table-nonfluid {
+  background-color: white;
+}
+
+label {
+  font-weight: bold;
+}
+
+.show-figure {
+  font-family: 'PT Serif', serif;
+  /* indent all but first line */
+  text-indent: -1em;
+  padding-left: 1em;
+}
+
+// make dance table not expand-to-fit ala
+// http://stackoverflow.com/questions/10687306/why-do-twitter-bootstrap-tables-always-have-100-width
+.contra-table-nonfluid {width: auto !important;}
+
+.contra-btn-midpage {margin-bottom: 1em;}
+
+.autocomplete-match-text { color: red; font-weight: bold; }
+
+.contra-label { font-weight: bold; }
+
+.understated { color: #888; }
+.very-understated { color: #AAA; }
+
+.fiddly-explanation {
+  color: #888;
+  font-size: smaller;
+}
+
+
+.notice { 
+  font-weight: bold;
+  text-align: center;
+}
+
+.alert { 
+  font-weight: bold;
+  text-align: center;
+  font-weight: bold;
+  color: #F43;
+}
+
+.contra-drop-conceivable {
+ padding: 0.2em 0em;
+}
+
+.contra-drop-enthusiastic {
+  background-color: #CFC;
+}
+
+.contra-drag-origin {
+  color: #333;
+  background-color: #BBB;
+}
+
+.contra-rotate-90 { 
+  transform: rotate(90deg);
+}
+
+.angucomplete-dropdown { 
+  top: 32px;
+  left: 25%; /* 25% at time of writing this is because we're in the 3rd column of 12 */
+}
+
+.contra-markdown-inline p {
+  display: inline;
+}
+.contra-markdown-inline div {
+  display: inline;
+}
+.contra-markdown-block {
+}
+
+#dialect-json,
+#tag-names-json {
+  display: none;
+}
+
+/* fix ugly mozilla selects https://stackoverflow.com/a/38187626/5158597 */
+/* PART 1 of 2 - keep this hack in sync*/
+_:-moz-tree-row(hover),  select.form-control {
+  padding-right: 25px;
+  background-image: url("data:image/svg+xml,\
+      <svg version='1.1' xmlns='http://www.w3.org/2000/svg' width='14px'\
+           height='14px' viewBox='0 0 1200 1000' fill='rgb(51,51,51)'>\
+        <path d='M1100 411l-198 -199l-353 353l-353 -353l-197 199l551 551z'/>\
+      </svg>");
+  background-repeat: no-repeat;
+  background-position: calc(100% - 7px) 50%;
+  -moz-appearance: none;
+  appearance: none;
+}
+/* PART 2 of 2 - keep this hack in sync */
+@-moz-document url-prefix() {
+  select.form-control {
+    padding-right: 25px;
+    background-image: url("data:image/svg+xml,\
+      <svg version='1.1' xmlns='http://www.w3.org/2000/svg' width='14px'\
+           height='14px' viewBox='0 0 1200 1000' fill='rgb(51,51,51)'>\
+        <path d='M1100 411l-198 -199l-353 353l-353 -353l-197 199l551 551z'/>\
+      </svg>");
+    background-repeat: no-repeat;
+    background-position: calc(100% - 7px) 50%;
+    -moz-appearance: none;
+    appearance: none;
+  }
+}
+
+
+.margin-bottom-50 {
+  margin-bottom: 50px;
+}
+
+.margin-bottom-30 {
+  margin-bottom: 30px;
+}
+
+.margin-bottom-20 {
+  margin-bottom: 20px;
+}
+
+.margin-bottom-10 {
+  margin-bottom: 10px;
+}
+
+ul.no-bullets {
+  list-style-type: none;
+  padding: 0;
+}
+
+s {
+  text-decoration-color: #D00;
+}
+
+.no-lingo-lines {
+  s, u {
+    text-decoration: none;
+  }
+}
+
+@media print {
+  .non-printing-lingo-lines {
+    s, u {
+      text-decoration: none;
+    }
+  }
+}
+
+@media print {
+  .col-print-12 { width: 100% }
+}
+
+/* turn off bootstrap toggle animation in testing  */
+.rails-env-test .toggle-group { transition: none; -webkit-transition: none; }
+
+/* panel headings aren't really designed to be anywhere but the top of a panel in bootstrap 3, and I need them mid-panel */
+.panel-heading.panel-heading-mid-panel-hack {
+  border-top: 1px solid rgb(221, 221, 221); /* hardcoding this color here is derfinerfly a hack, what if the mixin changes upstream? */
+  border-top-left-radius: 0px;
+  border-top-right-radius: 0px;
+}
+
+/* Don't print link hrefs, bootstrap */
+@media print {
+  a[href]:after {
+    content: none
+  }
+}
+
+
+.glyphicon-spin {
+  -webkit-animation: spin 1000ms infinite linear;
+  animation: spin 1000ms infinite linear;
+}
+@-webkit-keyframes spin {
+  0% {
+    -webkit-transform: rotate(0deg);
+    transform: rotate(0deg);
+  }
+  100% {
+    -webkit-transform: rotate(359deg);
+    transform: rotate(359deg);
+  }
+}
+@keyframes spin {
+  0% {
+    -webkit-transform: rotate(0deg);
+    transform: rotate(0deg);
+  }
+  100% {
+    -webkit-transform: rotate(359deg);
+    transform: rotate(359deg);
+  }
+}
