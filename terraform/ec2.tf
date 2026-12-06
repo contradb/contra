@@ -68,18 +68,13 @@ resource "null_resource" "server" {
   }
   provisioner "remote-exec" {
     inline = [
-      <<EOF
-sudo -u postgres psql -c "CREATE USER contradbd WITH CREATEDB PASSWORD '${random_password.postgres.result}';"
-sudo -u postgres psql -c "CREATE USER ubuntu WITH CREATEDB PASSWORD '${random_password.postgres.result}';"
-EOF
-      ,
       "sudo rm /etc/nginx/sites-enabled/default",
       "sudo cp /home/ubuntu/etc-nginx-sites-avaiable-contradb-no-ssl /etc/nginx/sites-available/contradb-no-ssl",
       "sudo cp /home/ubuntu/etc-nginx-sites-avaiable-contradb-certbot /etc/nginx/sites-available/contradb-certbot",
       "sudo ln -s /etc/nginx/sites-available/contradb-no-ssl /etc/nginx/sites-enabled/contradb",
       "sudo systemctl reload nginx",
       "umask 022 && cd /home/ubuntu/contra && git fetch && git checkout ${var.branch} && git pull --no-edit",
-      "sudo -g rails /home/ubuntu/contra/terraform/provisioning/rails ${random_password.postgres.result}",
+      "sudo -g rails /home/ubuntu/contra/terraform/provisioning/rails",
       "sudo -u postgres psql contraprod -c 'GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO contradbd; GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO contradbd;'",
       "sudo install --mode 644 /home/ubuntu/contra/terraform/puma.service /etc/systemd/system/puma.service",
       "sudo systemctl enable puma",
@@ -155,9 +150,4 @@ resource "aws_security_group" "allow_outbound" {
   tags = {
     Name = "contradb"
   }
-}
-
-resource "random_password" "postgres" {
-  length  = 26
-  special = false
 }

@@ -2,36 +2,37 @@
 
 # configure rails
 
-# running as user ubuntu group rails
+# Runs as root via `sudo -g rails` from Terraform, after the code checkout.
+# Database credentials are generated on the host (never passed as an argument)
+# and exported through /home/ubuntu/rails-env.sh, which puma also uses.
 
-POSTGRES_PASSWORD=$1
+set -eu
 
-set -e
-set -x
+ENV_DIR=/home/ubuntu/rails-env.d
+
+# Create the roles and write /home/ubuntu/rails-env.d/database-password
+# (mode 0640, owner ubuntu:rails) without exposing the password in logs or
+# process arguments.
+/home/ubuntu/contra/terraform/provisioning/database-password
 
 . /home/ubuntu/rails-env.sh
 
-if [ -z "$POSTGRES_PASSWORD" ]
-then
-  1>&2 echo "expected required argument POSTGRES_PASSWORD"
+if [ -z "${CONTRADB_DATABASE_PASSWORD:-}" ]; then
+  1>&2 echo "expected CONTRADB_DATABASE_PASSWORD from $ENV_DIR/database-password"
   exit 1
 fi
 
 umask 022
 
-cd ~/contra
+cd /home/ubuntu/contra
 
-sed -i "s/CONTRADB_PRODUCTION_PASSWORD_GOES_HERE/$POSTGRES_PASSWORD/g" config/database.yml
-
-echo "export RAILS_ENV=production" > ~/rails-env.d/rails
+echo "export RAILS_ENV=production" > "$ENV_DIR/rails"
 export RAILS_ENV=production
 
 bin/rails db:create
-psql contraprod < ~/db.sql
+psql contraprod < /home/ubuntu/db.sql
 
 EXECJS_RUNTIME=Node bundle exec rake assets:precompile
 rm -rf /home/ubuntu/contra/tmp/* # clear bootsnap cache so contradbd can write it
 chmod ug+rw /home/ubuntu/contra/log/*
 chgrp rails /home/ubuntu/contra/log/*
-
-
