@@ -210,6 +210,12 @@ RSpec.describe ChoreographersController, type: :controller do
   end
 
   describe "DELETE #destroy" do
+    before(:each) do
+      # `id 1` is reserved for the unknown choreographer. Advance the sequence
+      # so the choreographers created by these examples get a higher id.
+      FactoryGirl.create(:choreographer).delete
+    end
+
     it "destroys the requested choreographer" do
       @request.env["devise.mapping"] = Devise.mappings[:user]
       sign_in admin
@@ -225,6 +231,19 @@ RSpec.describe ChoreographersController, type: :controller do
       choreographer = Choreographer.create! valid_attributes
       delete :destroy, params: {:id => choreographer.to_param}, session: valid_session
       expect(response).to redirect_to(choreographers_url)
+    end
+
+    it "refuses to destroy the unknown choreographer" do
+      @request.env["devise.mapping"] = Devise.mappings[:user]
+      sign_in admin
+      unknown = Choreographer.create!(id: 1, name: 'unknown')
+
+      expect {
+        delete :destroy, params: {:id => unknown.to_param}, session: valid_session
+      }.to_not change(Choreographer, :count)
+
+      expect(response).to redirect_to(choreographers_url)
+      expect(flash[:alert]).to match(/unknown choreographer cannot be destroyed/i)
     end
   end
 

@@ -100,10 +100,12 @@ describe Choreographer do
       expect(dances.map { |dance| dance.reload.choreographer_id }).to eq([1, 1])
     end
 
-    it 'can destroy the unknown choreographer without reattributing to itself' do
+    it 'cannot destroy the unknown choreographer' do
       dance = FactoryBot.create(:dance, choreographer: unknown)
 
-      expect { unknown.destroy! }.to change(Choreographer, :count).by(-1)
+      expect(unknown.destroy).to eq(false)
+      expect(unknown.errors.full_messages.to_sentence).to match(/unknown choreographer cannot be destroyed/i)
+      expect(Choreographer.exists?(1)).to eq(true)
       expect(dance.reload.choreographer_id).to eq(1)
     end
   end
