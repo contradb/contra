@@ -80,6 +80,17 @@ RSpec.describe ProgramsController, type: :controller do
   end
 
   describe "POST #create" do
+    context "without login" do
+      it "redirects to sign in instead of erroring" do
+        @request.env["devise.mapping"] = Devise.mappings[:user]
+        expect {
+          post :create, params: {:program => FactoryGirl.attributes_for(:program)}
+        }.to_not change(Program, :count)
+
+        expect(response).to redirect_to(new_user_session_path)
+      end
+    end
+
     before(:each) {sign_in FactoryGirl.create(:user)}
     context "with valid params" do
       it "creates a new Program" do
