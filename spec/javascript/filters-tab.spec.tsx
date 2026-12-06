@@ -42,6 +42,16 @@ const clearCookie = () => {
   document.cookie = "signed_in=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"
 }
 
+const renderTab = (isAdmin: boolean, dictionary = makeDictionary()) =>
+  render(
+    <FiltersTab
+      dictionary={dictionary}
+      isClear={false}
+      clear={jest.fn()}
+      isAdmin={isAdmin}
+    />
+  )
+
 describe("FiltersTab", () => {
   afterEach(clearCookie)
 
@@ -49,9 +59,7 @@ describe("FiltersTab", () => {
     const dictionary = makeDictionary()
     dictionary.title = "Baby"
 
-    const { container } = render(
-      <FiltersTab dictionary={dictionary} isClear={false} clear={jest.fn()} />
-    )
+    const { container } = renderTab(false, dictionary)
 
     const title = container.querySelector(".ez-title-filter") as HTMLInputElement
     expect(title.value).toBe("Baby")
@@ -62,9 +70,7 @@ describe("FiltersTab", () => {
 
   it("sends text edits to the matching setter", () => {
     const dictionary = makeDictionary()
-    const { container } = render(
-      <FiltersTab dictionary={dictionary} isClear={false} clear={jest.fn()} />
-    )
+    const { container } = renderTab(false, dictionary)
 
     fireEvent.change(container.querySelector(".ez-title-filter") as Element, {
       target: { value: "Baby" },
@@ -75,9 +81,7 @@ describe("FiltersTab", () => {
 
   it("sends checkbox changes to the matching setter", () => {
     const dictionary = makeDictionary()
-    const { container } = render(
-      <FiltersTab dictionary={dictionary} isClear={false} clear={jest.fn()} />
-    )
+    const { container } = renderTab(false, dictionary)
 
     fireEvent.click(container.querySelector("#ez-verified") as Element)
 
@@ -85,13 +89,7 @@ describe("FiltersTab", () => {
   })
 
   it("disables signed-in-only filters when signed out", () => {
-    const { container } = render(
-      <FiltersTab
-        dictionary={makeDictionary()}
-        isClear={false}
-        clear={jest.fn()}
-      />
-    )
+    const { container } = renderTab(false)
 
     const verifiedByMe = container.querySelector(
       "#ez-verified-by-me"
@@ -102,13 +100,26 @@ describe("FiltersTab", () => {
     expect(container.querySelector("#ez-private")).toBeNull()
   })
 
-  it("shows the private filter to admins", () => {
+  it("enables signed-in filters from the presence of the signed cookie", () => {
+    document.cookie = "signed_in=true--signature; path=/"
+    const { container } = renderTab(false)
+
+    expect(container.querySelector("#ez-verified-by-me")).not.toBeDisabled()
+    expect(container.querySelector("#ez-entered-by-me")).not.toBeDisabled()
+  })
+
+  it("does not treat the signed_in cookie value as a role", () => {
     document.cookie = "signed_in=admin; path=/"
+    const { container } = renderTab(false)
+
+    expect(container.querySelector("#ez-private")).toBeNull()
+  })
+
+  it("shows the private filter when the server says the user is an admin", () => {
+    document.cookie = "signed_in=true--signature; path=/"
     const dictionary = makeDictionary()
 
-    const { container } = render(
-      <FiltersTab dictionary={dictionary} isClear={false} clear={jest.fn()} />
-    )
+    const { container } = renderTab(true, dictionary)
 
     const privateFilter = container.querySelector("#ez-private") as Element
     expect(privateFilter).toBeTruthy()
@@ -120,8 +131,14 @@ describe("FiltersTab", () => {
 
   it("hides the clear button when the filter is already clear", () => {
     const clear = jest.fn()
+    const dictionary = makeDictionary()
     const { container, rerender } = render(
-      <FiltersTab dictionary={makeDictionary()} isClear={true} clear={clear} />
+      <FiltersTab
+        dictionary={dictionary}
+        isClear={true}
+        clear={clear}
+        isAdmin={false}
+      />
     )
 
     const button = container.querySelector(".clear-button") as HTMLButtonElement
@@ -131,7 +148,12 @@ describe("FiltersTab", () => {
     expect(clear).toHaveBeenCalled()
 
     rerender(
-      <FiltersTab dictionary={makeDictionary()} isClear={false} clear={clear} />
+      <FiltersTab
+        dictionary={makeDictionary()}
+        isClear={false}
+        clear={clear}
+        isAdmin={false}
+      />
     )
     expect(
       (container.querySelector(".clear-button") as HTMLButtonElement).style

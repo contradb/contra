@@ -8,14 +8,17 @@ export const FiltersTab = ({
   dictionary,
   isClear,
   clear,
+  isAdmin,
 }: {
   dictionary: any
   isClear: boolean
   clear: () => void
+  isAdmin: boolean
 }): React.JSX.Element => {
   const d = dictionary
-  const [signedIn] = useState(() => Cookie.get("signed_in"))
-  const isAdmin = signedIn === "admin"
+  // The signed_in cookie is a hint only. Its presence means "signed in"; the
+  // value is signed and must never be read as a role or used for authorization.
+  const [signedIn] = useState(() => Boolean(Cookie.get("signed_in")))
 
   return (
     <div className="filters-tab">

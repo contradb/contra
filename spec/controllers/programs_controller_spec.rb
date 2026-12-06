@@ -92,6 +92,8 @@ RSpec.describe ProgramsController, type: :controller do
 
   describe "POST #create" do
     context "without login" do
+      before(:each) { sign_out :user }
+
       it "redirects to sign in instead of erroring" do
         @request.env["devise.mapping"] = Devise.mappings[:user]
         expect {
