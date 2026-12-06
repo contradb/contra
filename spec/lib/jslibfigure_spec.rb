@@ -112,6 +112,25 @@ RSpec.describe JSLibFigure do
       expect(JSLibFigure.deslugify_move('box-the-gnat')).to eq('box the gnat')
     end
 
+    it 'deslugify_move returns nil for malformed or unknown slugs instead of raising' do
+      ['(', ')', '[', 'box-the-gnat(', 'box(.*)gnat', 'a b', 'flibbergibit', ''].each do |slug|
+        expect(JSLibFigure.deslugify_move(slug)).to be_nil
+      end
+    end
+
+    it 'deslugify_move returns nil for a non-string' do
+      expect(JSLibFigure.deslugify_move(nil)).to be_nil
+      expect(JSLibFigure.deslugify_move(['box-the-gnat'])).to be_nil
+    end
+
+    it 'deslugify_move is case insensitive' do
+      expect(JSLibFigure.deslugify_move('BOX-THE-GNAT')).to eq('box the gnat')
+    end
+
+    it 'deslugify_move accepts the space-separated slug used by some figure links' do
+      expect(JSLibFigure.deslugify_move('see saw')).to eq('see saw')
+    end
+
     JSLibFigure.moves.each do |move|
       it "#{move.inspect} >> slugify_move >> deslugify_move == #{move.inspect}" do
         expect(JSLibFigure.deslugify_move(JSLibFigure.slugify_move(move))).to eq(move)
@@ -247,21 +266,21 @@ RSpec.describe JSLibFigure do
     let (:empty_dialect) {{'dancers' => {}, 'moves' => {}, 'text_in_dialect' => false}}
 
     it 'does nothing to a dance that is all in-set' do
-      expect(JSLibFigure.dialect_for_figures(empty_dialect,FactoryGirl.build(:box_the_gnat_contra).figures)).to eq(empty_dialect)
+      expect(JSLibFigure.dialect_for_figures(empty_dialect,FactoryBot.build(:box_the_gnat_contra).figures)).to eq(empty_dialect)
     end
 
     it "rewrites 'next neighbors' to '2nd neighbors' when '3rd neighbors' are present" do
-      figures = FactoryGirl.build(:dance_with_pair, pair: '3rd neighbors').figures
+      figures = FactoryBot.build(:dance_with_pair, pair: '3rd neighbors').figures
       expect(JSLibFigure.dialect_for_figures(empty_dialect, figures)['dancers']).to include({'next neighbors' => '2nd neighbors'})
     end
 
     it "rewrites 'neighbors' to '1st neighbors' when '3rd neighbors' are present" do
-      figures = FactoryGirl.build(:dance_with_pair, pair: '3rd neighbors').figures
+      figures = FactoryBot.build(:dance_with_pair, pair: '3rd neighbors').figures
       expect(JSLibFigure.dialect_for_figures(empty_dialect, figures)['dancers']).to include({'neighbors' => '1st neighbors'})
     end
 
     it "rewrites 'shadows' to '1st shadows' when '2nd shadows' are present" do
-      figures = FactoryGirl.build(:dance_with_pair, pair: '2nd shadows').figures
+      figures = FactoryBot.build(:dance_with_pair, pair: '2nd shadows').figures
       expect(JSLibFigure.dialect_for_figures(empty_dialect, figures)['dancers']).to include({'shadows' => '1st shadows'})
     end
   end

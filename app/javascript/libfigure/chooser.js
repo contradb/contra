@@ -1,3 +1,5 @@
+import { throw_up } from "./util"
+import { libfigureUniq } from "./util"
 //        ____ _   _  ___   ___  ____  _____ ____
 //       / ___| | | |/ _ \ / _ \/ ___|| ____|  _ \
 //      | |   | |_| | | | | | | \___ \|  _| | |_) |
@@ -194,7 +196,7 @@ export const dancers = function() {
   return dancerMenuForChooser(chooser("chooser_dancers"))
 }
 
-var heyLengthMenu = (function() {
+export const heyLengthMenu = (function() {
   var pairz = dancerMenuForChooser(chooser("chooser_pairz"))
   var acc = ["full", "half"]
   for (var i = 0; i < pairz.length; i++) {

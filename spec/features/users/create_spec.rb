@@ -14,7 +14,7 @@ describe 'Creating user from welcome page' do
 
   it "Sign Up page works" do
     expect(User.last).to eq(nil)
-    user_attrs = FactoryGirl.attributes_for(:user)
+    user_attrs = FactoryBot.attributes_for(:user)
     visit '/users/sign_up'
     scrutinize_layout page
     expect(page).to have_content("Sign Up")
@@ -40,7 +40,7 @@ describe 'Creating user from welcome page' do
     expect(user.news_email?).to eq(false)
   end
 
-  it "First user is created as admin, second is not" do
+  it "Public sign-up never creates an administrator" do
     visit '/users/sign_up'
     fill_in "user_email",                 with: "admin@yahoo.com"
     fill_in "user_name",                  with: "admin"
@@ -57,7 +57,7 @@ describe 'Creating user from welcome page' do
     fill_in "user_password_confirmation", with: "testing password 1234"
     click_button "Sign Up"
 
-    expect(User.find_by(email: "admin@yahoo.com").admin?).to be(true)
+    expect(User.find_by(email: "admin@yahoo.com").admin?).to be(false)
     expect(User.find_by(email: "user@yahoo.com").admin?).to be(false)
   end
 end

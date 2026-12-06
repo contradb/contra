@@ -10,7 +10,10 @@ postgres: &postgres
   # http://stackoverflow.com/questions/32186349/rails-console-no-password-supply-error
   # CONTRADB_DATABASE_HOST only set on github actions:
   host: <%= ENV['CONTRADB_DATABASE_HOST'] || "" %>
-  password: "balance+swing"
+  # Development/test only. Set CONTRADB_DATABASE_PASSWORD to override the
+  # historical zero-config fallback. This is not a production secret; the
+  # production block sets its own password and does not use this fallback.
+  password: <%= ENV.fetch('CONTRADB_DATABASE_PASSWORD', 'balance+swing') %>
 
 sqlite: &sqlite
   <<: *default
@@ -40,5 +43,13 @@ production:
   # The username can be either ubuntu or contradbd, both same pw
   # but it seems that psql just knows we're authentic by our user id,
   # and doesn't care about the password.
-  password: CONTRADB_PRODUCTION_PASSWORD_GOES_HERE
+  #
+  # The password is generated on the host by
+  # terraform/provisioning/database-password and exported from
+  # /home/ubuntu/rails-env.d/database-password. It is deliberately not stored
+  # in this file or in Terraform state.
+  #
+  # This ERB runs for every environment, so only require the secret when Rails
+  # is actually booting production; development and test must load without it.
+  password: <%= ENV['RAILS_ENV'] == 'production' ? ENV.fetch('CONTRADB_DATABASE_PASSWORD') : nil %>
   database: contraprod

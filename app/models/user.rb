@@ -1,8 +1,9 @@
 class User < ApplicationRecord
   # Include default devise modules. Others available are:
-  # :confirmable, :lockable, :timeoutable and :omniauthable
+  # :confirmable and :omniauthable
   devise :database_authenticatable, :registerable,
-         :recoverable, :rememberable, :trackable, :validatable
+         :recoverable, :rememberable, :trackable, :validatable,
+         :lockable, :timeoutable
   has_many :dances, dependent: :destroy
   has_many :programs, -> { order Arel.sql("lower(title)") }, dependent: :destroy
   has_many :idioms, dependent: :destroy, class_name: 'Idiom::Idiom'
@@ -11,7 +12,7 @@ class User < ApplicationRecord
   # spammers are signing up with usernames of 'https://spamsite.com' - disallow '/':
   validates :name, length: { in: 4..100 }, format: { without: Regexp.new('/'), message: "must not contain the character '/'"}
 
-  enum moderation: %w(unknown hermit owner collaborative), _prefix: true
+  enum :moderation, %w(unknown hermit owner collaborative), prefix: true
 
   # dialect translates cantanerous active record objects into a single
   # nested hash, more suitible for javascript manipulation.

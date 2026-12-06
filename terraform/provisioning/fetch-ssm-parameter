@@ -1,0 +1,38 @@
+#!/usr/bin/bash
+
+# Fetch a SecureString from SSM Parameter Store and write it to
+# /home/ubuntu/rails-env.d/<NAME>, mode 0640, owner ubuntu:rails.
+#
+# The Rails master key used to be copied into the Packer AMI, which meant every
+# instance built from that AMI (and anyone who can read the image) held the key.
+# Fetching it at provisioning time keeps it out of the image; the instance role
+# is allowed to read only this one parameter.
+#
+# usage:
+#   fetch-ssm-parameter <parameter-name> <ENV_VAR_NAME>
+
+set -eu
+
+PARAMETER_NAME=$1
+ENV_VAR_NAME=$2
+
+ENV_DIR=/home/ubuntu/rails-env.d
+ENV_FILE="$ENV_DIR/$ENV_VAR_NAME"
+
+mkdir -p "$ENV_DIR"
+
+umask 077
+TMP_FILE=$(mktemp "$ENV_DIR/.$ENV_VAR_NAME.XXXXXX")
+trap 'rm -f "$TMP_FILE"' EXIT
+
+VALUE=$(aws ssm get-parameter \
+  --name "$PARAMETER_NAME" \
+  --with-decryption \
+  --query 'Parameter.Value' \
+  --output text)
+
+printf 'export %s=%q\n' "$ENV_VAR_NAME" "$VALUE" > "$TMP_FILE"
+chown ubuntu:rails "$TMP_FILE"
+chmod 640 "$TMP_FILE"
+mv "$TMP_FILE" "$ENV_FILE"
+trap - EXIT

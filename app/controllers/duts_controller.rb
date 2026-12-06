@@ -6,7 +6,17 @@ class DutsController < ApplicationController
       return
     end
 
-    dut_params_with_user = dut_params.merge(user_id: current_user.id)
+    # You may only tag dances you can read. This matters for private dances,
+    # whose ids are otherwise enumerable.
+    dance = Dance.readable_by(current_user).find_by(id: dut_params[:dance_id])
+    unless dance
+      head :not_found
+      return
+    end
+
+    # The 'verified' tag is a community action, so any logged-in user may set
+    # it on a readable dance; it is not restricted to the dance owner or admins.
+    dut_params_with_user = dut_params.merge(user_id: current_user.id, dance_id: dance.id)
 
     if checked?
       if Dut.find_or_create_by(dut_params_with_user)
@@ -25,7 +35,9 @@ class DutsController < ApplicationController
 
   def tag_without_login
     flash[:notice] = 'Login to tag dances'
-    session[:after_login] = request.env['HTTP_REFERER']
+    # Keep only a same-origin path: storing the raw Referer would let another
+    # site choose where the user lands after signing in.
+    session[:after_login] = same_origin_path(request.referrer) || root_path
     redirect_to(new_user_session_path)
   end
 

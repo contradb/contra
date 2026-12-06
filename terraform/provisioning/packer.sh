@@ -19,18 +19,25 @@ usermod -a -G rails ubuntu
 usermod -a -G rails contradbd
 
 
-# install yarn
-curl -sS https://dl.yarnpkg.com/debian/pubkey.gpg | sudo apt-key add -
-echo "deb https://dl.yarnpkg.com/debian/ stable main" | sudo tee /etc/apt/sources.list.d/yarn.list
+# install yarn (keyring; apt-key is deprecated on 24.04)
+apt-get update
+apt-get install -y --no-install-recommends gnupg
+curl -fsSL https://dl.yarnpkg.com/debian/pubkey.gpg | gpg --dearmor -o /usr/share/keyrings/yarn-archive-keyring.gpg
+echo "deb [signed-by=/usr/share/keyrings/yarn-archive-keyring.gpg] https://dl.yarnpkg.com/debian/ stable main" | tee /etc/apt/sources.list.d/yarn.list
 apt-get update
 # install without node, since we'll install that via asdf later
 apt-get install -y --no-install-recommends yarn
 
-# required for building ruby
-apt-get install -y autoconf bison build-essential libssl-dev libyaml-dev libreadline6-dev zlib1g-dev libncurses5-dev libffi-dev libgdbm6 libgdbm-dev libdb-dev
+# required for building ruby (24.04 package names)
+apt-get install -y autoconf bison build-essential libssl-dev libyaml-dev libreadline-dev zlib1g-dev libncurses-dev libffi-dev libgdbm-dev libdb-dev
 
-# required for postgres (and also compilation of ruby?)
-apt-get install -y postgresql postgresql-contrib libpq-dev
+# PostgreSQL 19 from PGDG; Ubuntu 24.04's archive ships 16.
+apt-get install -y postgresql-common
+/usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+apt-get install -y postgresql-19 postgresql-contrib-19 libpq-dev
+
+# required to fetch runtime secrets (RAILS_MASTER_KEY) from SSM Parameter Store
+apt-get install -y --no-install-recommends awscli
 
 apt-get install -y nginx
 
@@ -52,12 +59,11 @@ sudo -u ubuntu -g rails sed -i '1s|^|. /home/ubuntu/rails-env.sh\n\n|' /home/ubu
 sudo -u ubuntu -g rails bash -c "echo 'for f in /home/ubuntu/rails-env.d/*; do  . \$f ; done' > /home/ubuntu/rails-env.sh"
 sudo -u ubuntu -g rails chmod 755 /home/ubuntu/rails-env.sh
 
-sudo -u ubuntu -g rails git clone 'https://github.com/contradb/contra.git' --branch $BRANCH /home/ubuntu/contra
+sudo -u ubuntu -g rails git clone 'https://github.com/contradb/contra.git' --branch "$BRANCH" /home/ubuntu/contra
 
 sudo -u ubuntu -g rails mkdir /home/ubuntu/contra/tmp
 sudo chgrp rails  /home/ubuntu/contra/log
 sudo -u ubuntu -g rails chmod 770 /home/ubuntu/contra/tmp /home/ubuntu/contra/log
-sudo install -o ubuntu -g rails --mode 640 /home/ubuntu/master.key /home/ubuntu/contra/config/master.key
 
 
 sudo -u ubuntu -g rails git config --global advice.detachedHead false # rubybuild plugin, part of asdf, otherwise vomits on packer build log

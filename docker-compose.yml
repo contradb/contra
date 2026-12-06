@@ -1,0 +1,39 @@
+# Run the ContraDB development server with:
+#   docker compose up --build
+# Then open http://localhost:3000
+services:
+  db:
+    image: postgres:19
+    environment:
+      # database.yml hard-codes the password and omits the username, so the
+      # role must match the "contra" user the web container runs as.
+      POSTGRES_USER: contra
+      POSTGRES_PASSWORD: "balance+swing"
+      POSTGRES_DB: contradev
+    volumes:
+      # 19's image keeps the cluster under its major version, so this never
+      # mounts an old 12 data directory. Export the old volume before removing
+      # it; the two clusters are not compatible.
+      - postgres19_data:/var/lib/postgresql/19/docker
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U contra -d contradev"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  web:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      CONTRADB_DATABASE_HOST: db
+    ports:
+      - "3000:3000"
+    volumes:
+      # Active Storage uses the local disk; keep uploads across container runs.
+      - storage:/app/storage
+
+volumes:
+  postgres19_data:
+  storage:

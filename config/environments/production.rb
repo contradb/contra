@@ -1,10 +1,12 @@
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
   config.domain = ENV.fetch('CONTRADB_DOMAIN') unless ENV['BUILDING_PACKER_IMAGE']
-  config.action_mailer.default_url_options = {host: config.domain}
+  # Password-reset and other mailer links must be https; production redirects
+  # http to https, but a token sent in the first http request is already exposed.
+  config.action_mailer.default_url_options = {host: config.domain, protocol: 'https'}
   
   # Code is not reloaded between requests.
-  config.cache_classes = true
+  config.enable_reloading = false
   
   # Eager load code on boot. This eager loads most of Rails and
   # your application in memory, allowing both threaded web servers
@@ -24,10 +26,10 @@ Rails.application.configure do
   # Apache or NGINX already handles this.
   config.public_file_server.enabled = ENV['RAILS_SERVE_STATIC_FILES'].present?
   
-  # Don't Compress JavaScripts - angular likes unmunged variable names. 
-  config.assets.js_compressor = Uglifier.new(mangle: false) # was: :uglifier
-  # On the glorious day when we cut our Angular dependency, compress JavaScripts and CSS:
-  #   config.assets.js_compressor = :uglifier
+  # The JavaScript bundles are already minified by esbuild (`yarn build`).
+  # The stylesheet is the frozen, already minified visual layer.
+  config.assets.js_compressor = nil
+  config.assets.css_compressor = nil
 
   
   # Do not fallback to assets pipeline if a precompiled asset is missed.
@@ -53,6 +55,10 @@ Rails.application.configure do
   # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
   # TODO fix to CONTRA_DOMAIN CONTRADB_DOMAIN being set should make this true:
   config.force_ssl = true
+
+  # Rails refuses cross-host redirects by default. ApplicationController also
+  # validates every Referer / stored return path with `same_origin_path`, so a
+  # link from another site cannot choose where the user lands.
   
   # Use the lowest log level to ensure availability of diagnostic information
   # when problems arise.

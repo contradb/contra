@@ -3,9 +3,10 @@ class Choreographer < ApplicationRecord
 
   validates :name, length: { in: 4..100 }
 
+  before_destroy :prevent_destroy_of_unknown
   before_destroy :reattribute_dances_to_unknown
 
-  enum publish: {never: 0, sometimes: 5, always: 10, deceased_and_unknown: 9}, _prefix: true
+  enum :publish, {never: 0, sometimes: 5, always: 10, deceased_and_unknown: 9}, prefix: true
 
   # human readable website
   def website_label
@@ -24,6 +25,12 @@ class Choreographer < ApplicationRecord
   end
 
   protected
+   def prevent_destroy_of_unknown
+     return unless 1 == self.id
+     errors.add(:base, 'the unknown choreographer cannot be destroyed')
+     throw(:abort)
+   end
+
    def reattribute_dances_to_unknown
      # attribute my dances to 1 - the unknown choreographer
      if 1 != self.id then
@@ -31,9 +38,9 @@ class Choreographer < ApplicationRecord
          puts "we're rejiggering #{d.title}'s choreographer from #{self.id} to 1."
          d.choreographer_id = 1
          d.save
-         return self
-       } 
+       }
      end
+     true
    end
 
 end

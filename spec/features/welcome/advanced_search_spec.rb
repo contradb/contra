@@ -11,7 +11,7 @@ describe 'advanced search component', js: true do
   end
 
   it "displays dances" do
-    dances = 12.times.map {|i| FactoryGirl.create(:dance, title: "Dance #{i}.", created_at: now - i.days)}
+    dances = 12.times.map {|i| FactoryBot.create(:dance, title: "Dance #{i}.", created_at: now - i.days)}
     tag_all_dances
     visit(search_path)
     dances.each_with_index do |dance, i|
@@ -32,7 +32,7 @@ describe 'advanced search component', js: true do
       "button[data-testid=#{label.inspect}]#{disabled ? '[disabled]' : ''}"
     end
 
-    let! (:dances) { 52.times.map {|i| FactoryGirl.create(:dance, title: "dance-#{i}.", created_at: now - i.hours)} }
+    let! (:dances) { 52.times.map {|i| FactoryBot.create(:dance, title: "dance-#{i}.", created_at: now - i.hours)} }
     before { tag_all_dances }
     it "turning pages" do
       visit(search_path)
@@ -99,7 +99,7 @@ describe 'advanced search component', js: true do
   end
 
   describe 'columns' do
-    let (:dances) {[:dance, :box_the_gnat_contra, :call_me].map {|d| FactoryGirl.create(d)}}
+    let (:dances) {[:dance, :box_the_gnat_contra, :call_me].map {|d| FactoryBot.create(d)}}
     let (:all_columns) {%w[Title Choreographer Hook Formation Updated Sharing Figures User Entered]}
     let (:columns_visible_xs) {%w[Title Choreographer Hook]}
     let (:columns_invisible_xs) {all_columns - columns_visible_xs}
@@ -248,7 +248,7 @@ describe 'advanced search component', js: true do
 
   it "sentence displays how many search results match" do
     dbsize = 12
-    dbsize.times.map {|i| FactoryGirl.create(:dance, created_at: now - i.hours)}
+    dbsize.times.map {|i| FactoryBot.create(:dance, created_at: now - i.hours)}
     tag_all_dances
     visit(search_path)
     expect(page).to have_content("Showing 1 to 10 of #{dbsize} dances.")
@@ -258,7 +258,7 @@ describe 'advanced search component', js: true do
     it "clicking a header displays that column in descending order" do
       shuffled_ints = [7, 0, 10, 8, 9, 2, 11, 6, 3, 5, 1, 4]
       dances = shuffled_ints.map.with_index {|shuffled_int, i|
-        FactoryGirl.create(:dance, title: "dance-#{shuffled_int.to_s.rjust(2, '0')}", created_at: now - i.hours)
+        FactoryBot.create(:dance, title: "dance-#{shuffled_int.to_s.rjust(2, '0')}", created_at: now - i.hours)
       }
       dances_sorted = dances.dup.sort_by(&:title)
       tag_all_dances
@@ -305,7 +305,7 @@ describe 'advanced search component', js: true do
 
     it "no weird monkey business with client side sorting" do
       titles = ['40 Years of Penguin Pam', "A Crafty Wave", "24th of June"]
-      titles.each {|title| FactoryGirl.create(:dance, title: title)}
+      titles.each {|title| FactoryBot.create(:dance, title: title)}
       titles_sorted = titles.dup.sort
       tag_all_dances
       visit(search_path)
@@ -315,7 +315,7 @@ describe 'advanced search component', js: true do
 
     it "you can't sort by matching figures" do
       dances = [:dance, :box_the_gnat_contra, :call_me].each_with_index.map do |t, i|
-        FactoryGirl.create(t, created_at: now - i.hours)
+        FactoryBot.create(t, created_at: now - i.hours)
       end
       the_ordered_regexp = Regexp.new(dances.map(&:title).join('(?:.*\n)+'))
       tag_all_dances
@@ -330,7 +330,7 @@ describe 'advanced search component', js: true do
 
     it "sorting all columns (except matching figure) does not give error" do
       [:dance, :box_the_gnat_contra, :call_me].each_with_index.map do |t, i|
-        FactoryGirl.create(t, created_at: now - i.hours)
+        FactoryBot.create(t, created_at: now - i.hours)
       end
       tag_all_dances
       visit(search_path)
@@ -363,10 +363,10 @@ describe 'advanced search component', js: true do
   end
 
   describe "ez-filters" do
-    let(:user) { FactoryGirl.create(:user) }
+    let(:user) { FactoryBot.create(:user) }
 
     describe "title" do
-      let(:dances) { [:dance, :box_the_gnat_contra, :call_me].map {|name| FactoryGirl.create(name)} }
+      let(:dances) { [:dance, :box_the_gnat_contra, :call_me].map {|name| FactoryBot.create(name)} }
 
       it "works" do
         call_me = dances.last
@@ -382,7 +382,7 @@ describe 'advanced search component', js: true do
     end
 
     describe "choreographer" do
-      let(:dances) { [:dance, :box_the_gnat_contra, :call_me].map {|name| FactoryGirl.create(name)} }
+      let(:dances) { [:dance, :box_the_gnat_contra, :call_me].map {|name| FactoryBot.create(name)} }
 
       it "works" do
         call_me = dances.last
@@ -398,7 +398,7 @@ describe 'advanced search component', js: true do
     end
 
     describe "user" do
-      let(:dances) { [:dance, :box_the_gnat_contra, :call_me].map {|name| FactoryGirl.create(name)} }
+      let(:dances) { [:dance, :box_the_gnat_contra, :call_me].map {|name| FactoryBot.create(name)} }
 
       it "works" do
         call_me = dances.last
@@ -415,8 +415,8 @@ describe 'advanced search component', js: true do
 
     describe "hook" do
       it "works on the word 'easy'" do
-        easy_dance = FactoryGirl.create(:dance, hook: "so easy-peazy", title: "Mr. Toad's Wild Ride")
-        hard_dance = FactoryGirl.create(:dance, hook: "complicated", title: "hard mcguard" )
+        easy_dance = FactoryBot.create(:dance, hook: "so easy-peazy", title: "Mr. Toad's Wild Ride")
+        hard_dance = FactoryBot.create(:dance, hook: "complicated", title: "hard mcguard" )
         tag_all_dances
         visit(search_path)
         with_filters_excursion { find('.ez-hook-filter').fill_in(with: "easy") }
@@ -425,8 +425,8 @@ describe 'advanced search component', js: true do
       end
 
       it "works with dialect" do
-        lark_dance = FactoryGirl.create(:dance, hook: "gentlespoons can go fish", title: "abcde")
-        wombat_dance = FactoryGirl.create(:dance, hook: "wombats can go fish", title: "tuvwxyz")
+        lark_dance = FactoryBot.create(:dance, hook: "gentlespoons can go fish", title: "abcde")
+        wombat_dance = FactoryBot.create(:dance, hook: "wombats can go fish", title: "tuvwxyz")
         tag_all_dances
         allow_any_instance_of(User).to receive(:dialect).and_return(JSLibFigure.test_dialect)
         with_login(user: user) do
@@ -440,11 +440,11 @@ describe 'advanced search component', js: true do
 
     describe "verified" do
       let! (:dances) do
-        %w(unverified yaverified verified-by-me).map {|s| FactoryGirl.create(:dance, title: s)}
+        %w(unverified yaverified verified-by-me).map {|s| FactoryBot.create(:dance, title: s)}
       end
-      let (:verified) { FactoryGirl.create(:tag, :verified) }
-      let! (:dut_somebody_else) { FactoryGirl.create(:dut, tag: verified, dance: dances[1]) }
-      let! (:dut_by_me) { FactoryGirl.create(:dut, tag: verified, dance: dances[2], user: user) }
+      let (:verified) { FactoryBot.create(:tag, :verified) }
+      let! (:dut_somebody_else) { FactoryBot.create(:dut, tag: verified, dance: dances[1]) }
+      let! (:dut_by_me) { FactoryBot.create(:dut, tag: verified, dance: dances[2], user: user) }
       let (:unverified_dance) { dances[0] }
       let (:verified_dance) { dances[1] }
       let (:verified_by_me_dance) { dances[2] }
@@ -510,14 +510,14 @@ describe 'advanced search component', js: true do
     end
 
     describe "shared" do
-      let(:user2) { FactoryGirl.create(:user) }
+      let(:user2) { FactoryBot.create(:user) }
       let!(:dances) { [{user: user2, publish: :off},
                        {user: user2, publish: :sketchbook},
                        {user: user2, publish: :all},
                        {user: user, publish: :off},
                        {user: user, publish: :sketchbook},
                        {user: user, publish: :all}
-                      ].each_with_index.map {|props, i| FactoryGirl.create(:dance, title: "Dance-#{i}", **props)}}
+                      ].each_with_index.map {|props, i| FactoryBot.create(:dance, title: "Dance-#{i}", **props)}}
       before { tag_all_dances }
       let(:private_checkbox_css) { "#ez-private" }
       
@@ -525,12 +525,14 @@ describe 'advanced search component', js: true do
         with_login(user: user) do
           visit(search_path)
           6.times {|i| expect(page).send(i.in?([2,5]) ? :to : :to_not, have_content(dances[i].title))}
+          # the sketchbooks filter only surfaces the current user's sketchbook
+          # dances - other users' sketchbook dances are not searchable
           check_filter 'ez-sketchbooks'
-          6.times {|i| expect(page).send(i.in?([1,2,4,5]) ? :to : :to_not, have_content(dances[i].title))}
+          6.times {|i| expect(page).send(i.in?([2,4,5]) ? :to : :to_not, have_content(dances[i].title))}
           uncheck_filter 'ez-shared'
-          6.times {|i| expect(page).send(i.in?([1,4]) ? :to : :to_not, have_content(dances[i].title))}
+          6.times {|i| expect(page).send(i.in?([4]) ? :to : :to_not, have_content(dances[i].title))}
           check_filter 'ez-entered-by-me'
-          6.times {|i| expect(page).send(i.in?([1,3,4,5]) ? :to : :to_not, have_content(dances[i].title))}
+          6.times {|i| expect(page).send(i.in?([3,4,5]) ? :to : :to_not, have_content(dances[i].title))}
           uncheck_filter 'ez-sketchbooks'
           6.times {|i| expect(page).send(i.in?([3,4,5]) ? :to : :to_not, have_content(dances[i].title))}
           check_filter 'ez-shared'
@@ -579,9 +581,9 @@ describe 'advanced search component', js: true do
 
     describe "formation" do
       it "works" do
-        becket = FactoryGirl.create(:call_me)
-        improper = FactoryGirl.create(:box_the_gnat_contra)
-        wingnut = FactoryGirl.create(:dance, start_type: "I'm a user. Guess I'll make up something for this one dance! Durdee dur dur!")
+        becket = FactoryBot.create(:call_me)
+        improper = FactoryBot.create(:box_the_gnat_contra)
+        wingnut = FactoryBot.create(:dance, start_type: "I'm a user. Guess I'll make up something for this one dance! Durdee dur dur!")
         tag_all_dances
         expect(becket.start_type).to eq('Becket ccw')
         expect(improper.start_type).to eq('improper')
@@ -656,7 +658,7 @@ describe 'advanced search component', js: true do
     end
 
     it 'result tab displays number of matches' do
-      %i(dance call_me box_the_gnat_contra).each {|d| FactoryGirl.create(d)}
+      %i(dance call_me box_the_gnat_contra).each {|d| FactoryBot.create(d)}
       tag_all_dances
       visit(search_path)
       expect(page).to have_css('.search-tabs button', text: /3 dances/i)
@@ -710,7 +712,7 @@ describe 'advanced search component', js: true do
   end
 
   describe 'back button' do
-      let(:dances) { [:dance, :box_the_gnat_contra, :call_me].map {|name| FactoryGirl.create(name)} }
+      let(:dances) { [:dance, :box_the_gnat_contra, :call_me].map {|name| FactoryBot.create(name)} }
       let(:call_me) { dances.last }
       let(:dont_call_me) { dances[0, dances.length-2] }
 
@@ -745,7 +747,7 @@ describe 'advanced search component', js: true do
     end
 
     it 'preserves a string ez-filter' do
-      dances = [:dance, :box_the_gnat_contra, :call_me].map {|name| FactoryGirl.create(name)}
+      dances = [:dance, :box_the_gnat_contra, :call_me].map {|name| FactoryBot.create(name)}
       call_me = dances.last
       dont_call_me = dances[0, dances.length-2]
       tag_all_dances
@@ -822,9 +824,9 @@ describe 'advanced search component', js: true do
     end
   end
 
-  def tag_all_dances(tag: FactoryGirl.create(:tag, :verified), user: FactoryGirl.create(:user))
+  def tag_all_dances(tag: FactoryBot.create(:tag, :verified), user: FactoryBot.create(:user))
     Dance.all.each do |dance|
-      FactoryGirl.create(:dut, dance: dance, tag: tag, user: user)
+      FactoryBot.create(:dut, dance: dance, tag: tag, user: user)
     end
   end
 
@@ -847,11 +849,11 @@ describe 'advanced search component', js: true do
     find('.search-tabs button', text: /[0-9]+ dances?/i).click
   end
 
-  def check_filter(*check_args)
-    with_filters_excursion { check(*check_args) }
+  def check_filter(locator, **options)
+    with_filters_excursion { check(locator, **options) }
   end
 
-  def uncheck_filter(*uncheck_args)
-    with_filters_excursion { uncheck(*uncheck_args) }
+  def uncheck_filter(locator, **options)
+    with_filters_excursion { uncheck(locator, **options) }
   end
 end

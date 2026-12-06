@@ -15,7 +15,10 @@ module JSLibFigure
   end
 
   def self.figure_to_safe_text(figure_ruby_hash, dialect)
-    self.eval("figureToSafeText(#{figure_ruby_hash.to_json},#{dialect.to_json})")
+    # function declarations such as figureToSafeText are global properties, so
+    # MiniRacer can call them directly and JSON-encode the arguments; no
+    # Ruby value is ever interpolated into JavaScript source.
+    context.call('figureToSafeText', figure_ruby_hash, dialect)
   end
 
   def self.beats(figure_ruby_hash)
@@ -127,11 +130,23 @@ module JSLibFigure
   end
 
   def self.deslugify_move(slug)
+    # Only accept the slug alphabet produced by slugify_move (plus the literal
+    # spaces some figure links use). This keeps client input out of the regexp
+    # below: slugs are punctuation-free, and other input simply does not name a
+    # move.
+    return nil unless slug.is_a?(String)
+    slug = slug.downcase
+    return nil unless slug =~ /\A[a-z0-9 -]+\z/
+
     # sorry for the regexp
     # split..join takes the string apart, and allows punctuation between any character, and puts it back together
     # split(_,-1) tacks a null string on the end of the split
     # unshift '' tacks a null string on the beginning of the split
-    regexp = /\A#{slug.gsub('-and-', ' & ').gsub('-',' ').split('',-1).tap {|s| s.unshift ''}.join("[^a-z0-9]*")}\z/i
+    pattern = slug.gsub('-and-', ' & ').gsub('-',' ').split('',-1).
+              tap {|s| s.unshift ''}.
+              map {|c| Regexp.escape(c)}.
+              join("[^a-z0-9]*")
+    regexp = /\A#{pattern}\z/i
     moves.find {|move| regexp =~ move}
   end
 
@@ -235,6 +250,15 @@ module JSLibFigure
   end
 
   private
+  # Prefer `context.call(function_name, *arguments)` for new calls: MiniRacer
+  # JSON-encodes the arguments, so a value can never become JavaScript source.
+  # call() only reaches functions defined as global properties; the libfigure
+  # files define several helpers as top-level `const` arrow functions
+  # (stringInDialect, figureToHtml, ...), which are not global properties, so
+  # those still need eval(). The eval() call sites interpolate static snippets
+  # or values that are already `.to_json`/`.inspect`-escaped, and a few need a
+  # JavaScript expression (e.g. `.toHtml()`) that call() cannot express. Keep
+  # new code out of this list.
   def self.eval(string_of_javascript)
     context.eval(string_of_javascript)
   end

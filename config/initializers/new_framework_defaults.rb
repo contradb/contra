@@ -15,9 +15,9 @@ Rails.application.config.action_controller.per_form_csrf_tokens = true
 # Enable origin-checking CSRF mitigation. Previous versions had false.
 Rails.application.config.action_controller.forgery_protection_origin_check = true
 
-# Make Ruby 2.4 preserve the timezone of the receiver when calling `to_time`.
-# Previous versions had false.
-ActiveSupport.to_time_preserves_timezone = true
+# Preserve the full timezone of the receiver when calling `to_time`. This is
+# the Rails 8.1 default; opting in here removes the 8.0 deprecation warning.
+Rails.application.config.active_support.to_time_preserves_timezone = :zone
 
 # Require `belongs_to` associations by default. Previous versions had false.
 Rails.application.config.active_record.belongs_to_required_by_default = true

@@ -2,11 +2,20 @@
 
 
 class Program < ApplicationRecord
+  MAX_ACTIVITIES = 200
+
   belongs_to :user
   validates :title, length: { in: 4..100 }  
   has_many :activities, dependent: :destroy, inverse_of: :program
   has_many :dances, through: :activities
   accepts_nested_attributes_for :activities
+  validate :activities_within_limit
+
+  def activities_within_limit
+    if activities.size > MAX_ACTIVITIES
+      errors.add(:activities, "has more than #{MAX_ACTIVITIES} entries")
+    end
+  end
 
   def activities_sorted
     self.activities.sort_by &:index

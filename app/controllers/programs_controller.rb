@@ -1,7 +1,7 @@
 class ProgramsController < ApplicationController
   before_action :set_program, only: [:show, :edit, :update, :destroy]
 
-  before_action :authenticate_user!, only: [:new, :edit, :update, :destroy]
+  before_action :authenticate_user!, only: [:new, :create, :edit, :update, :destroy]
   before_action :authenticate_program_ownership!, only: [:edit, :update, :destroy]
 
   # GET /programs
@@ -53,21 +53,27 @@ class ProgramsController < ApplicationController
   # PATCH/PUT /programs/1
   # PATCH/PUT /programs/1.json
   def update
-    # wipe out all associated activities and start fresh
-    @program.activities.destroy(@program.activities)
+    pp = program_params_with_activity_indices
 
-    # install 'index' attribute into pp hash
-    pp = program_params.deep_dup
-    ppaa = pp["activities_attributes"]
-    i = 0
-    while ppaa[i.to_s] do
-      ppaa[i.to_s]["index"] = i
-      i += 1
-    end unless ppaa.nil?
+    # The form replaces every activity rather than updating them in place.
+    # Validate the submitted attributes on a copy first, so an invalid update
+    # does not delete the activities that are already stored.
+    candidate = @program.dup
+    candidate.assign_attributes(pp)
+
+    updated = false
+    if candidate.valid?
+      Program.transaction do
+        @program.activities.destroy(@program.activities)
+        updated = @program.update(pp)
+        raise ActiveRecord::Rollback unless updated
+      end
+    else
+      @program.errors.copy!(candidate.errors)
+    end
 
     respond_to do |format|
-      # pp hash is deltas to @program, try to save it...
-      if @program.update(pp)
+      if updated
         format.html { redirect_to @program, notice: 'Program was successfully updated.' }
         format.json { render :show, status: :ok, location: @program }
       else
@@ -84,7 +90,7 @@ class ProgramsController < ApplicationController
     @program.destroy
     respond_to do |format|
       coming_from_program_view = /.*\/programs\/.+/ =~ request.referrer
-      url = coming_from_program_view ? user : request.referrer
+      url = coming_from_program_view ? user : safe_referer_path(root_path)
       format.html {redirect_to url, notice: 'Program was successfully destroyed.' }
       format.json { head :no_content }
     end
@@ -105,8 +111,21 @@ class ProgramsController < ApplicationController
       params.require(:program).permit(:title, :copy_program_id, activities_attributes: [:text, :dance_id])
     end
 
+    # Activities arrive in a hash keyed by their position in the editor. Install
+    # the 'index' attribute before handing the hash to accepts_nested_attributes_for.
+    def program_params_with_activity_indices
+      pp = program_params.deep_dup
+      ppaa = pp["activities_attributes"]
+      i = 0
+      while ppaa[i.to_s] do
+        ppaa[i.to_s]["index"] = i
+        i += 1
+      end unless ppaa.nil?
+      pp
+    end
+
     def dance_autocomplete_hash_json
-      JSON.generate(Dance.searchable_by(current_user, sketchbook: true).map do |dance|
+      JSON.generate(Dance.searchable_by(current_user).map do |dance|
                       {"title" => dance.title,
                        "choreographer" => dance.choreographer.name,
                        "id" => dance.id}

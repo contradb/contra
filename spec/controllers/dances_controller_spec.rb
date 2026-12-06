@@ -2,6 +2,8 @@ require 'rails_helper'
 
 RSpec.describe DancesController, type: :controller do
 
+  let!(:existing_choreographer) { FactoryBot.create(:choreographer, name: 'Albacore Tuner') }
+
   # This should return the minimal set of attributes required to create a valid
   # Dance. As you add validations to Dance, be sure to
   # adjust the attributes here as well.
@@ -17,19 +19,19 @@ RSpec.describe DancesController, type: :controller do
     {asdfasdf: 56,
      start_type: '',
      figures_json: "[]",
-     user: FactoryGirl.create(:user),
+     user: FactoryBot.create(:user),
      choreographer_name: 'no'}
   }
 
   describe "GET #show" do
     it "assigns the requested dance as @dance" do
-      dance = FactoryGirl.create(:dance)
+      dance = FactoryBot.create(:dance)
       get :show, params: {:id => dance.to_param}
       expect(assigns(:dance)).to eq(dance)
     end
 
     describe "Dance#searchable?" do
-      let!(:dance) { FactoryGirl.create(:dance) }
+      let!(:dance) { FactoryBot.create(:dance) }
 
       it "false - then it has the robots-noindex header" do
         expect_any_instance_of(Dance).to receive(:searchable?).and_return(false)
@@ -58,12 +60,35 @@ RSpec.describe DancesController, type: :controller do
       editor_dialect = JSLibFigure.dialect_with_text_translated(subject.current_user.dialect)
       expect(assigns(:dialect_json)).to eq(editor_dialect.to_json)
     end
+
+    describe "copying a dance" do
+      let(:other_user) { FactoryBot.create(:user) }
+
+      it "does not disclose another user's private dance" do
+        private_dance = FactoryBot.create(:dance, user: other_user, publish: :off)
+        expect {
+          get :new, params: {copy_dance_id: private_dance.to_param}
+        }.to raise_error(ActiveRecord::RecordNotFound)
+      end
+
+      it "allows copying another user's published dance" do
+        dance = FactoryBot.create(:dance, user: other_user, publish: :all)
+        get :new, params: {copy_dance_id: dance.to_param}
+        expect(assigns(:dance).title).to eq("#{dance.title} variation")
+      end
+
+      it "allows copying the current user's own private dance" do
+        dance = FactoryBot.create(:dance, user: subject.current_user, publish: :off)
+        get :new, params: {copy_dance_id: dance.to_param}
+        expect(assigns(:dance).title).to eq("#{dance.title} variation")
+      end
+    end
   end
 
   describe "GET #edit" do
 
     context 'regular user' do
-      let (:user) { FactoryGirl.create(:user) }
+      let (:user) { FactoryBot.create(:user) }
 
       before(:each) do
         @request.env["devise.mapping"] = Devise.mappings[:user]
@@ -72,13 +97,13 @@ RSpec.describe DancesController, type: :controller do
 
       it "assigns the requested dance as @dance" do
         @request.env['HTTP_REFERER'] = 'http://yahoo.com' # set it to whatever nonsense just to not get an error.
-        dance = FactoryGirl.create(:dance)
+        dance = FactoryBot.create(:dance)
         get :edit, params: {:id => dance.to_param}
         expect(assigns(:dance)).to eq(dance)
       end
 
       it "assigns @dialect_json" do
-        dance = FactoryGirl.create(:dance, user: subject.current_user)
+        dance = FactoryBot.create(:dance, user: subject.current_user)
         get :edit, params: {:id => dance.to_param}
         expect(assigns(:dialect_json)).to be_a(String)
         editor_dialect = JSLibFigure.dialect_with_text_translated(subject.current_user.dialect)
@@ -87,14 +112,14 @@ RSpec.describe DancesController, type: :controller do
 
       it "does not render template if not owner" do
         @request.env['HTTP_REFERER'] = 'http://yahoo.com' # set it to whatever nonsense just to not get an error.
-        dance = FactoryGirl.create(:dance)
+        dance = FactoryBot.create(:dance)
         get :edit, params: {:id => dance.to_param}
         expect(response).to_not render_template("edit")
       end
 
       it "does render template if owner" do
         @request.env['HTTP_REFERER'] = 'http://yahoo.com' # set it to whatever nonsense just to not get an error.
-        dance = FactoryGirl.create(:dance, user: user)
+        dance = FactoryBot.create(:dance, user: user)
         get :edit, params: {:id => dance.to_param}
         expect(response).to render_template("edit")
       end
@@ -102,7 +127,7 @@ RSpec.describe DancesController, type: :controller do
     end
 
     context 'admin user' do
-      let (:admin_user) { FactoryGirl.create(:user, admin: true) }
+      let (:admin_user) { FactoryBot.create(:user, admin: true) }
       before(:each) do
         @request.env["devise.mapping"] = Devise.mappings[:user]
         sign_in admin_user
@@ -110,7 +135,7 @@ RSpec.describe DancesController, type: :controller do
 
       it 'renders the form' do
         @request.env['HTTP_REFERER'] = 'http://yahoo.com' # set it to whatever nonsense just to not get an error.
-        dance = FactoryGirl.create(:dance)
+        dance = FactoryBot.create(:dance)
         get :edit, params: {:id => dance.to_param}
         expect(response).to render_template("edit")
       end
@@ -169,20 +194,46 @@ RSpec.describe DancesController, type: :controller do
         expect {post :create, params: {:dance => invalid_attributes}}.to change(Dance, :count).by(0)
       end
     end
+
+    context "with a choreographer that does not exist" do
+      let(:new_choreographer_name) { 'Brand New Caller' }
+
+      it "does not create a choreographer for a non-admin" do
+        expect {
+          post :create, params: {:dance => valid_attributes.merge(choreographer_name: new_choreographer_name)}
+        }.to_not change(Choreographer, :count)
+
+        expect(assigns(:dance)).to be_a_new(Dance)
+        expect(assigns(:dance).errors[:choreographer_name]).to be_present
+        expect(response).to render_template("new")
+      end
+
+      it "lets an admin create the choreographer from the dance form" do
+        @request.env["devise.mapping"] = Devise.mappings[:user]
+        sign_in FactoryBot.create(:user, admin: true)
+
+        expect {
+          post :create, params: {:dance => valid_attributes.merge(choreographer_name: new_choreographer_name)}
+        }.to change(Choreographer, :count).by(1)
+
+        expect(Dance.last.choreographer.name).to eq(new_choreographer_name)
+      end
+    end
   end
 
   describe "PUT #update" do
     login_user
     context "with valid params" do
-      let(:dance) { FactoryGirl.create(:dance) }
-      let(:new_attributes) { {choreographer_name: 'Abe Baker', start_type: 'four face four'} }
+      let(:dance) { FactoryBot.create(:dance) }
+      let(:new_attributes) { {choreographer_name: 'Albacore Tuner', start_type: 'four face four', figures_json: '[]'} }
       before(:each) { @request.env['HTTP_REFERER'] = dance_url(dance) }
 
-      xit "updates the requested dance" do
+      it "updates the requested dance" do
+        dance = FactoryBot.create(:dance, user: subject.current_user)
         put :update, params: {:id => dance.to_param, :dance => new_attributes}
         dance.reload
         expect(dance.start_type).to eq('four face four')
-        expect(dance.choreographer.name).to eq('Abe Baker')
+        expect(dance.choreographer.name).to eq('Albacore Tuner')
       end
 
       it "assigns the requested dance as @dance" do
@@ -200,19 +251,19 @@ RSpec.describe DancesController, type: :controller do
       login_user
       # I can't mark these pending, because then the test would succeed for the wrong reason.
       # it "assigns the dance as @dance" do
-      #   dance = FactoryGirl.create(:dance)
+      #   dance = FactoryBot.create(:dance)
       #   put :update, params: {:id => dance.to_param, :dance => invalid_attributes}
       #   expect(assigns(:dance)).to eq(dance)
       # end
       #
       # it "re-renders the 'edit' template" do
-      #   dance = FactoryGirl.create(:dance)
+      #   dance = FactoryBot.create(:dance)
       #   put :update, params: {:id => dance.to_param, :dance => invalid_attributes}
       #   expect(response).to render_template("edit")
       # end
 
       it "assigns @dialect_json" do
-        dance = FactoryGirl.create(:dance, user: subject.current_user)
+        dance = FactoryBot.create(:dance, user: subject.current_user)
         post :update, params: {id: dance.to_param, dance: invalid_attributes}
         expect(assigns(:dialect_json)).to be_a(String)
         editor_dialect = JSLibFigure.dialect_with_text_translated(subject.current_user.dialect)
@@ -223,15 +274,15 @@ RSpec.describe DancesController, type: :controller do
 
   describe "DELETE #destroy" do
     login_user
-    xit "destroys the requested dance" do
+    it "destroys the requested dance" do
       @request.env['HTTP_REFERER'] = '/dances'
-      dance = FactoryGirl.create(:dance)
+      dance = FactoryBot.create(:dance, user: subject.current_user)
       expect {delete :destroy, params: {:id => dance.to_param}}.to change(Dance, :count).by(-1)
     end
 
     it "redirects to the dances list" do
       @request.env['HTTP_REFERER'] = '/dances'
-      dance = FactoryGirl.create(:dance)
+      dance = FactoryBot.create(:dance)
       delete :destroy, params: {:id => dance.to_param}
       expect(response).to redirect_to(dances_url)
     end

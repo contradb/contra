@@ -20,10 +20,10 @@ require 'fake_user_helper'
 # that an instance is receiving a specific message.
 
 RSpec.describe ProgramsController, type: :controller do
-  let (:dances) { [FactoryGirl.create(:dance, publish: :all),
-                   FactoryGirl.create(:box_the_gnat_contra, publish: :sketchbook),
-                   FactoryGirl.create(:call_me, publish: :off)] }
-  let (:program) { FactoryGirl.create(:program, dances: dances) }
+  let (:dances) { [FactoryBot.create(:dance, publish: :all),
+                   FactoryBot.create(:box_the_gnat_contra, publish: :sketchbook),
+                   FactoryBot.create(:call_me, publish: :off)] }
+  let (:program) { FactoryBot.create(:program, dances: dances) }
 
   describe "GET #index" do
     it "assigns all programs as @programs" do
@@ -54,11 +54,22 @@ RSpec.describe ProgramsController, type: :controller do
   describe "GET #new" do
     it "assigns @program and @dance_autocomplete_hash_json" do
       program
-      sign_in FactoryGirl.create(:user)
+      sign_in FactoryBot.create(:user)
       get :new, params: {}
       expect(assigns(:program)).to be_a_new(Program)
       json = JSON.parse(assigns(:dance_autocomplete_hash_json))
-      expect(json.map {|d| d['title']}).to contain_exactly(*dances.select{|d| d.searchable?(sketchbook: true)}.map(&:title))
+      expect(json.map {|d| d['title']}).to eq([dances.first.title])
+    end
+
+    it "includes the current user's own sketchbook dances but not other users' sketchbook dances" do
+      user = FactoryBot.create(:user)
+      sign_in user
+      own_sketchbook = FactoryBot.create(:dance, publish: :sketchbook, user: user)
+      get :new, params: {}
+      json = JSON.parse(assigns(:dance_autocomplete_hash_json))
+      titles = json.map {|d| d['title']}
+      expect(titles).to include(own_sketchbook.title)
+      expect(titles).to_not include(dances.second.title)
     end
   end
 
@@ -68,40 +79,53 @@ RSpec.describe ProgramsController, type: :controller do
       get :edit, params: {:id => program.to_param}
       expect(assigns(:program)).to eq(program)
       json = JSON.parse(assigns(:dance_autocomplete_hash_json))
-      expect(json.map {|d| d['title']}).to contain_exactly(*dances.select{|d| d.searchable?(sketchbook: true)}.map(&:title))
+      expect(json.map {|d| d['title']}).to eq([dances.first.title])
     end
 
     it "If not logged in as program owner, refuses to show page" do
-      sign_in FactoryGirl.create(:user)
-      request.env["HTTP_REFERER"] = "where_i_came_from"
+      sign_in FactoryBot.create(:user)
+      request.env["HTTP_REFERER"] = "/where_i_came_from"
       get :edit, params: {:id => program.to_param}
-      expect(response).to redirect_to "where_i_came_from"
+      expect(response).to redirect_to "/where_i_came_from"
     end
   end
 
   describe "POST #create" do
-    before(:each) {sign_in FactoryGirl.create(:user)}
+    context "without login" do
+      before(:each) { sign_out :user }
+
+      it "redirects to sign in instead of erroring" do
+        @request.env["devise.mapping"] = Devise.mappings[:user]
+        expect {
+          post :create, params: {:program => FactoryBot.attributes_for(:program)}
+        }.to_not change(Program, :count)
+
+        expect(response).to redirect_to(new_user_session_path)
+      end
+    end
+
+    before(:each) {sign_in FactoryBot.create(:user)}
     context "with valid params" do
       it "creates a new Program" do
         expect {
-          post :create, params: {:program => FactoryGirl.attributes_for(:program)}
+          post :create, params: {:program => FactoryBot.attributes_for(:program)}
         }.to change(Program, :count).by(1)
       end
 
       it "assigns a newly created program as @program" do
-        post :create, params: {:program => FactoryGirl.attributes_for(:program)}
+        post :create, params: {:program => FactoryBot.attributes_for(:program)}
         expect(assigns(:program)).to be_a(Program)
         expect(assigns(:program)).to be_persisted
       end
 
       it "redirects to the created program" do
-        post :create, params: {:program => FactoryGirl.attributes_for(:program)}
+        post :create, params: {:program => FactoryBot.attributes_for(:program)}
         expect(response).to redirect_to(Program.last)
       end
     end
 
     context "with invalid params" do
-      let (:invalid_attributes) {FactoryGirl.attributes_for(:program).tap {|h| h.delete(:title)}}
+      let (:invalid_attributes) {FactoryBot.attributes_for(:program).tap {|h| h.delete(:title)}}
       it "assigns a newly created but unsaved program as @program" do
         post :create, params: {:program => invalid_attributes}
         expect(assigns(:program)).to be_a_new(Program)
@@ -118,10 +142,10 @@ RSpec.describe ProgramsController, type: :controller do
     let(:new_attributes) {{title: "New Title"}}
 
     it "with wrong login redirects and does not change data" do
-      sign_in FactoryGirl.create(:user)
-      request.env["HTTP_REFERER"] = "where_i_came_from"
+      sign_in FactoryBot.create(:user)
+      request.env["HTTP_REFERER"] = "/where_i_came_from"
       put :update, params: {:id => program.to_param, :program => new_attributes}
-      expect(response).to redirect_to "where_i_came_from"
+      expect(response).to redirect_to "/where_i_came_from"
       program.reload
       new_attributes.each do |k,v|
         expect(program.public_send(k)).to_not eq(v)
@@ -140,18 +164,18 @@ RSpec.describe ProgramsController, type: :controller do
         end
 
         it "assigns the requested program as @program" do
-          put :update, params: {:id => program.to_param, :program => FactoryGirl.attributes_for(:program)}
+          put :update, params: {:id => program.to_param, :program => FactoryBot.attributes_for(:program)}
           expect(assigns(:program)).to eq(program)
         end
 
         it "redirects to the program" do
-          put :update, params: {:id => program.to_param, :program => FactoryGirl.attributes_for(:program)}
+          put :update, params: {:id => program.to_param, :program => FactoryBot.attributes_for(:program)}
           expect(response).to redirect_to(program)
         end
       end
 
       context "with invalid params" do
-        let (:invalid_attributes) {FactoryGirl.attributes_for(:program).merge({title: ''})}
+        let (:invalid_attributes) {FactoryBot.attributes_for(:program).merge({title: ''})}
 
         it "assigns the program as @program" do
           put :update, params: {:id => program.to_param, :program => invalid_attributes}
@@ -162,6 +186,38 @@ RSpec.describe ProgramsController, type: :controller do
           put :update, params: {:id => program.to_param, :program => invalid_attributes}
           expect(response).to render_template("edit")
         end
+
+        it "preserves the existing activities when the update is invalid" do
+          activity_ids = program.activities.pluck(:id)
+          put :update, params: {:id => program.to_param,
+                                :program => invalid_attributes.merge(
+                                  activities_attributes: {"0" => {text: 'replacement activity'}})}
+          expect(response).to render_template("edit")
+          expect(program.activities.reload.pluck(:id)).to match_array(activity_ids)
+        end
+
+        it "preserves the existing activities when an invalid JSON update is rejected" do
+          activity_ids = program.activities.pluck(:id)
+          put :update, params: {:id => program.to_param,
+                                :program => invalid_attributes.merge(
+                                  activities_attributes: {"0" => {text: 'replacement activity'}})},
+                       format: :json
+          expect(response).to have_http_status(:unprocessable_entity)
+          expect(program.activities.reload.pluck(:id)).to match_array(activity_ids)
+        end
+      end
+
+      context "with activity params" do
+        it "replaces the existing activities when the update is valid" do
+          put :update, params: {:id => program.to_param,
+                                :program => {title: 'New Title',
+                                             activities_attributes: {"0" => {text: 'only activity'}}}}
+          expect(response).to redirect_to(program)
+          program.reload
+          expect(program.title).to eq('New Title')
+          expect(program.activities.map(&:text)).to eq(['only activity'])
+          expect(program.activity_integrity?).to be true
+        end
       end
     end
   end
@@ -169,7 +225,7 @@ RSpec.describe ProgramsController, type: :controller do
   describe "DELETE #destroy" do
     before(:each) do
       sign_in program.user;
-      request.env["HTTP_REFERER"] = "where_i_came_from"
+      request.env["HTTP_REFERER"] = "/where_i_came_from"
     end
 
     it "destroys the requested program" do
@@ -180,7 +236,7 @@ RSpec.describe ProgramsController, type: :controller do
 
     it "redirects to the programs list" do
       delete :destroy, params: {:id => program.to_param}
-      expect(response).to redirect_to("where_i_came_from")
+      expect(response).to redirect_to("/where_i_came_from")
     end
   end
 

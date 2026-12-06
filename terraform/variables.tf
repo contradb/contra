@@ -40,6 +40,35 @@ variable "ssh_private_key_path" {
   default = "~/.ssh/contradb-terraform"
 }
 
+variable "rails_master_key_ssm_parameter" {
+  type        = string
+  default     = "/contradb/production/rails_master_key"
+  description = <<EOF
+Name of the SSM Parameter Store SecureString holding the Rails master key.
+The key is no longer baked into the Packer AMI; the instance role is allowed
+to read only this parameter and provisioning writes it to a 0640 env file.
+EOF
+}
+
+variable "ssh_cidr_blocks" {
+  type        = list(string)
+  description = <<EOF
+CIDR blocks allowed to reach SSH (22/tcp). This is required and has no
+default, so a plan cannot silently keep SSH open to the internet. Use the
+administrators' addresses, e.g. ["203.0.113.10/32"], or an empty list to
+disable inbound SSH and use AWS Systems Manager Session Manager instead.
+0.0.0.0/0 and ::/0 are rejected.
+EOF
+
+  validation {
+    condition = alltrue([
+      for cidr in var.ssh_cidr_blocks :
+      cidr != "0.0.0.0/0" && cidr != "::/0"
+    ])
+    error_message = "ssh_cidr_blocks must not contain 0.0.0.0/0 or ::/0; restrict SSH to administrator CIDRs or use SSM Session Manager."
+  }
+}
+
 variable "database_path" {
   type        = string
   default     = null

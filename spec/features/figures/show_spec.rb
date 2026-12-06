@@ -1,8 +1,8 @@
 require 'rails_helper'
 
 describe 'figures show' do
-  let (:box) { FactoryGirl.create(:box_the_gnat_contra) }
-  let (:call) { FactoryGirl.create(:call_me) }
+  let (:box) { FactoryBot.create(:box_the_gnat_contra) }
+  let (:call) { FactoryBot.create(:call_me) }
 
   describe 'usage tab' do
     it 'without dialect' do
@@ -38,16 +38,16 @@ describe 'figures show' do
 
     describe 'aliases' do
       it 'aliases do not include canonical' do
-        see_saw = FactoryGirl.create(:dance_with_a_see_saw)
-        do_si_do = FactoryGirl.create(:dance_with_a_do_si_do)
+        see_saw = FactoryBot.create(:dance_with_a_see_saw)
+        do_si_do = FactoryBot.create(:dance_with_a_do_si_do)
         visit figure_path('see-saw')
         expect(page).to have_css("#with-examples a", text: see_saw.title)
         expect(page).to_not have_css("#with-examples a", text: do_si_do.title)
       end
 
       it 'canonical does not include aliases' do
-        see_saw = FactoryGirl.create(:dance_with_a_see_saw)
-        do_si_do = FactoryGirl.create(:dance_with_a_do_si_do)
+        see_saw = FactoryBot.create(:dance_with_a_see_saw)
+        do_si_do = FactoryBot.create(:dance_with_a_do_si_do)
         visit figure_path('do-si-do')
         expect(page).to have_css("#with-examples a", text: do_si_do.title)
         expect(page).to_not have_css("#with-examples a", text: see_saw.title)

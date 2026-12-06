@@ -23,10 +23,12 @@ const searchExDefaultJson = SearchEx.default().toJson()
 export const AdvancedSearch = ({
   dialect,
   tags, // eslint-disable-line @typescript-eslint/no-unused-vars
+  isAdmin,
 }: {
   dialect: Dialect
   tags: string[]
-}): JSX.Element => {
+  isAdmin: boolean
+}): React.JSX.Element => {
   const [searchDancesJson, setSearchDancesJson] = useState({
     dances: [] as SearchDancesDanceJson[],
     numberSearched: 0,
@@ -88,11 +90,18 @@ export const AdvancedSearch = ({
 
   const breakpoint = useBootstrap3Breakpoint()
 
+  const columnShow = (column: any) => column.meta?.show ?? column.show
   const [hiResVisibleColumns, setHiResVisibleColumns] = useState(
-    columnDefinitions.map(c => c.show && c.show <= Breakpoint.Md)
+    columnDefinitions.map(c => {
+      const show = columnShow(c)
+      return Boolean(show && show <= Breakpoint.Md)
+    })
   )
   const [loResVisibleColumns, setLoResVisibleColumns] = useState(
-    columnDefinitions.map(c => c.show && c.show <= Breakpoint.Xs)
+    columnDefinitions.map(c => {
+      const show = columnShow(c)
+      return Boolean(show && show <= Breakpoint.Xs)
+    })
   )
   const visibleColumns =
     breakpoint < Breakpoint.Md ? loResVisibleColumns : hiResVisibleColumns
@@ -107,6 +116,7 @@ export const AdvancedSearch = ({
       dictionary={dictionary}
       isClear={isFilterClear}
       clear={clearFilter}
+      isAdmin={isAdmin}
     />
   )
   const figuresTab = (
@@ -151,8 +161,8 @@ export const AdvancedSearch = ({
 
 const provideDialect = (
   dialect: Dialect,
-  component: JSX.Element
-): JSX.Element => (
+  component: React.JSX.Element
+): React.JSX.Element => (
   <DialectContext.Provider value={dialect}>{component}</DialectContext.Provider>
 )
 

@@ -5,7 +5,7 @@ RSpec.describe Api::V1::DancesController do
     let (:now) { DateTime.now }
     let (:headers) { { "content_type" => "application/json" } }
     it "returns json of all dances" do
-      dance = FactoryGirl.create(:call_me)
+      dance = FactoryBot.create(:call_me)
       post(api_v1_dances_path, params: {}, headers: headers)
       expect(response).to have_http_status(200)
       expect(JSON.parse(response.body))
@@ -28,11 +28,20 @@ RSpec.describe Api::V1::DancesController do
                  ]})
     end
 
+    it "does not return other users' sketchbook dances to anonymous callers" do
+      public_dance = FactoryBot.create(:dance, publish: :all, title: "Public Dance")
+      sketchbook_dance = FactoryBot.create(:dance, publish: :sketchbook, title: "Sketchbook Dance")
+      post(api_v1_dances_path, params: {}, headers: headers)
+      titles = JSON.parse(response.body)['dances'].map {|dance| dance['title']}
+      expect(titles).to eq([public_dance.title])
+      expect(titles).to_not include(sketchbook_dance.title)
+    end
+
     it 'understands count and offset' do
       pageSize = 4
       pages = 3
       dances = (pages*pageSize).times.map do |i|
-        FactoryGirl.create(:dance, title: "dance-#{i}", created_at: now - i.hours)
+        FactoryBot.create(:dance, title: "dance-#{i}", created_at: now - i.hours)
       end
       pages.times do |pageIndex|
         pageSize.times do |rowIndex|
@@ -51,7 +60,7 @@ RSpec.describe Api::V1::DancesController do
 
     it 'heeds sorting' do
       dances = "caB".chars.each_with_index.map do |char, i|
-        FactoryGirl.create(:dance, title: char*3, created_at: now - i.hours)
+        FactoryBot.create(:dance, title: char*3, created_at: now - i.hours)
       end
       post(api_v1_dances_path, params: {sort_by: 'titleA'}, headers: headers)
       dances_received = JSON.parse(response.body)['dances']
@@ -61,7 +70,7 @@ RSpec.describe Api::V1::DancesController do
     end
 
     it 'heeds filter' do
-      dances = [:box_the_gnat_contra, :dance].map {|name| FactoryGirl.create(name)}
+      dances = [:box_the_gnat_contra, :dance].map {|name| FactoryBot.create(name)}
       box_the_gnat = dances.first
       post(api_v1_dances_path, params: {filter: ['figure', 'box the gnat']}, headers: headers)
       dances_received = JSON.parse(response.body)['dances']
@@ -73,6 +82,41 @@ RSpec.describe Api::V1::DancesController do
         expect(FilterDances).to receive(:filter_dances).with(anything, hash_including(user: user))
         post(api_v1_dances_path, params: {}, headers: headers)
       end
+    end
+
+    it 'caps an oversized count' do
+      expect(FilterDances).to receive(:filter_dances).with(anything, hash_including(count: 100))
+      post(api_v1_dances_path, params: {count: 100_000}, headers: headers)
+    end
+
+    it 'clamps a negative offset to zero' do
+      expect(FilterDances).to receive(:filter_dances).with(anything, hash_including(offset: 0))
+      post(api_v1_dances_path, params: {offset: -5}, headers: headers)
+    end
+
+    it 'falls back to the default count for malformed values' do
+      expect(FilterDances).to receive(:filter_dances).with(anything, hash_including(count: 10))
+      post(api_v1_dances_path, params: {count: 'lots'}, headers: headers)
+    end
+
+    it 'rejects a filter that is not an array' do
+      post(api_v1_dances_path, params: {filter: 'figure'}, headers: headers)
+      expect(response).to have_http_status(:bad_request)
+      expect(JSON.parse(response.body)['error']).to be_present
+    end
+
+    it 'rejects a filter nested too deeply' do
+      filter = ['figure', '*']
+      FilterDances::MAX_FILTER_DEPTH.times { filter = ['no', filter] }
+      post(api_v1_dances_path, params: {filter: filter}, as: :json)
+      expect(response).to have_http_status(:bad_request)
+      expect(JSON.parse(response.body)['error']).to be_present
+    end
+
+    it 'rejects a filter with an overlong term' do
+      filter = ['title', 'x' * (FilterDances::MAX_FILTER_STRING_LENGTH + 1)]
+      post(api_v1_dances_path, params: {filter: filter}, as: :json)
+      expect(response).to have_http_status(:bad_request)
     end
 
     it 'only performs one sql query'
