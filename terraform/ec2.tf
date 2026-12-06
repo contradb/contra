@@ -5,7 +5,12 @@ locals {
   packer_manifest      = jsondecode(file("${path.module}/packer-manifest.json"))
   region_and_ami_id    = local.packer_manifest.builds[length(tolist(local.packer_manifest.builds)) - 1].artifact_id
   ami_id               = regex(":(.+)$", local.region_and_ami_id)[0]
+
+  rails_master_key_parameter_name = "/${trimprefix(var.rails_master_key_ssm_parameter, "/")}"
 }
+
+data "aws_caller_identity" "current" {}
+data "aws_region" "current" {}
 
 resource "aws_instance" "server" {
   ami           = local.ami_id
@@ -16,7 +21,8 @@ resource "aws_instance" "server" {
     aws_security_group.allow_web.id,
     aws_security_group.allow_outbound.id,
   ]
-  subnet_id = aws_subnet.web.id
+  subnet_id            = aws_subnet.web.id
+  iam_instance_profile = aws_iam_instance_profile.server.name
 
   tags = {
     Name = "contradb"
@@ -79,6 +85,7 @@ EOF
       "sudo ln -s /etc/nginx/sites-available/contradb-no-ssl /etc/nginx/sites-enabled/contradb",
       "sudo systemctl reload nginx",
       "umask 022 && cd /home/ubuntu/contra && git fetch && git checkout ${var.branch} && git pull --no-edit",
+      "sudo -u ubuntu -g rails /home/ubuntu/contra/terraform/provisioning/fetch-ssm-parameter '${local.rails_master_key_parameter_name}' RAILS_MASTER_KEY",
       "sudo -g rails /home/ubuntu/contra/terraform/provisioning/rails ${random_password.postgres.result}",
       "sudo -u postgres psql contraprod -c 'GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO contradbd; GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO contradbd;'",
       "sudo install --mode 644 /home/ubuntu/contra/terraform/puma.service /etc/systemd/system/puma.service",
@@ -160,4 +167,48 @@ resource "aws_security_group" "allow_outbound" {
 resource "random_password" "postgres" {
   length  = 26
   special = false
+}
+
+resource "aws_iam_role" "server" {
+  name = "contradb-server-${var.environment_tag}"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Principal = {
+        Service = "ec2.amazonaws.com"
+      }
+      Action = "sts:AssumeRole"
+    }]
+  })
+
+  tags = {
+    Name = "contradb"
+  }
+}
+
+resource "aws_iam_role_policy" "read_rails_master_key" {
+  name = "read-rails-master-key"
+  role = aws_iam_role.server.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Action = [
+        "ssm:GetParameter",
+      ]
+      Resource = "arn:aws:ssm:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:parameter/${trimprefix(local.rails_master_key_parameter_name, "/")}"
+    }]
+  })
+}
+
+resource "aws_iam_instance_profile" "server" {
+  name = "contradb-server-${var.environment_tag}"
+  role = aws_iam_role.server.name
+
+  tags = {
+    Name = "contradb"
+  }
 }

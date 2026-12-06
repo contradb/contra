@@ -47,10 +47,10 @@ See Hashicorp's packer page for instructions. This guide was written against Pac
 
 If you're an offical-pants admin, then you may be able to skip this
 step, since you should have access to our prebuilt amis. Note that if
-there've been a lot of code changes since the last packer build, and
-the code is relatively stable, it might save time to rebuild a new
-packer ami anyway, since the asset compilation may be slowing down ec2
-provisioning, but packer 'bakes in' the latest.
+there've been a lot of OS or package changes since the last packer
+build, it might save time to rebuild a new packer ami. Application code
+is checked out at deploy time and assets are precompiled then, so a
+routine code change does not need a new image.
 
 ```
 cd contra/terraform
@@ -64,6 +64,45 @@ read the `ami` field from `packer-manifest.json`.
 Hobbyists will not want to _merge_ changes to `packer-manifest.json`
 to upstream in github. We're saving that file for the canonical
 installation of contradb.com.
+
+## Rails master key (SSM Parameter Store)
+
+The Packer image no longer contains `config/master.key`. Terraform gives the
+instance an IAM role that can read exactly one SSM parameter (default
+`/contradb/production/rails_master_key`, override with
+`-var=rails_master_key_ssm_parameter=...`), and provisioning fetches it into
+`/home/ubuntu/rails-env.d/ssm-RAILS_MASTER_KEY` (mode 0640, owner
+`ubuntu:rails`). Puma loads that file through `bin/with-provisioned-env`.
+
+Before the first `terraform apply`, create the parameter as a `SecureString`.
+Do not paste the key into a command line or terminal history:
+
+```
+aws ssm put-parameter \
+  --name /contradb/production/rails_master_key \
+  --type SecureString \
+  --value "file://${HOME}/contra/config/master.key"
+```
+
+If the parameter does not exist the deployment fails before Rails starts.
+The Packer build no longer precompiles assets (that step would need the key);
+`provisioning/rails` precompiles them at deploy time, after fetching the key
+from SSM.
+To rotate the key:
+
+1. Generate a new key and re-encrypt `config/credentials.yml.enc` with it
+   (`bin/rails credentials:edit` with the old key, then re-create the file with
+   the new key and the same contents). Rotate `secret_key_base` and the SMTP
+   credentials at the same time; that invalidates existing sessions.
+2. `aws ssm put-parameter --overwrite` the new value as above.
+3. On the instance, re-run
+   `sudo -u ubuntu -g rails /home/ubuntu/contra/terraform/provisioning/fetch-ssm-parameter /contradb/production/rails_master_key RAILS_MASTER_KEY`
+   and `sudo systemctl restart puma`.
+
+AMIs built before this change still contain the old key. Rebuild the AMI,
+terminate instances launched from the old one, and rotate the key and
+credentials rather than assuming the old image is safe. Terraform state and
+Packer manifests must also be treated as sensitive.
 
 ## Decide if you want a domain name.
 
