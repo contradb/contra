@@ -9,7 +9,13 @@
         <ol>
           <% @program.activities_sorted.each_with_index do |activity,index| %>
             <li>
-              <%= activity.dance.blank? ? '' : link_to(content_tag(:span, activity.dance.title, class: "activity-toc-dance-title") + " by " + activity.dance.choreographer.name, anchor: activity_anchor_id(index)) %>
+              <%= if activity.dance.blank?
+                    ''
+                  elsif activity.dance.readable?(user: current_user)
+                    link_to(content_tag(:span, activity.dance.title, class: "activity-toc-dance-title") + " by " + activity.dance.choreographer.name, anchor: activity_anchor_id(index))
+                  else
+                    content_tag(:span, 'A private dance', class: "activity-toc-dance-title")
+                  end %>
               <%= activity.text.blank? ? '' : link_to(renderMarkdownInlineNoLinks(activity.text), anchor: activity_anchor_id(index)) %>
             </li>
           <% end %>
@@ -45,13 +51,15 @@
 
   <% @program.activities_sorted.each_with_index do |activity,index| %>
     <%= content_tag('div', id: activity_anchor_id(index), class: "activity-breakdown") do %>
-      <%= if activity.dance 
+      <%= if activity.dance && activity.dance.readable?(user: current_user)
           then content_tag(:h2, (link_to activity.dance.title, activity.dance), class: "activity-breakdown-dance-title")
+          elsif activity.dance
+          then content_tag(:h2, "A private dance", class: "activity-breakdown-dance-title")
           elsif activity.text.present?
           then content_tag(:h2, renderMarkdown(activity.text), class: "activity-breakdown-text")
           else content_tag(:h2, "~ ~ ~", class: "activity-breakdown-empty-activity")
           end %>
-      <%= if activity.dance
+      <%= if activity.dance&.readable?(user: current_user)
           then 
             authorspan = content_tag(:b, (link_to activity.dance.choreographer.name, activity.dance.choreographer))
             content_tag(:p, "by: ".html_safe + authorspan)
