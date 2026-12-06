@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe DutsController, type: :controller do
   let(:user) { FactoryBot.create(:user) }
-  let(:dance) { FactoryBot.create(:dance) }
+  let(:dance) { FactoryBot.create(:dance, publish: :all) }
   let(:tag) { FactoryBot.create(:tag) }
 
   describe 'POST #toggle' do
@@ -48,6 +48,48 @@ RSpec.describe DutsController, type: :controller do
       it 'returns unprocessable when unchecking a tag that is not there' do
         post :toggle, params: {dance_id: dance.id, tag_id: tag.id}
         expect(response).to have_http_status(:unprocessable_entity)
+      end
+
+      it "refuses to tag another user's private dance" do
+        private_dance = FactoryBot.create(:dance, publish: :off)
+        expect {
+          post :toggle, params: {dance_id: private_dance.id, tag_id: tag.id, checked: 'on'}
+        }.to_not change(Dut, :count)
+        expect(response).to have_http_status(:not_found)
+      end
+
+      it "refuses to untag another user's private dance" do
+        private_dance = FactoryBot.create(:dance, publish: :off)
+        FactoryBot.create(:dut, dance: private_dance, tag: tag, user: user)
+        expect {
+          post :toggle, params: {dance_id: private_dance.id, tag_id: tag.id}
+        }.to_not change(Dut, :count)
+        expect(response).to have_http_status(:not_found)
+      end
+
+      it 'lets the owner tag their own private dance' do
+        private_dance = FactoryBot.create(:dance, publish: :off, user: user)
+        expect {
+          post :toggle, params: {dance_id: private_dance.id, tag_id: tag.id, checked: 'on'}
+        }.to change(Dut, :count).by(1)
+        expect(response).to have_http_status(:ok)
+      end
+
+      it 'lets admins tag a private dance' do
+        sign_in FactoryBot.create(:user, admin: true)
+        private_dance = FactoryBot.create(:dance, publish: :off)
+        expect {
+          post :toggle, params: {dance_id: private_dance.id, tag_id: tag.id, checked: 'on'}
+        }.to change(Dut, :count).by(1)
+        expect(response).to have_http_status(:ok)
+      end
+
+      it "lets any logged-in user apply the community 'verified' tag to a readable dance" do
+        verified = FactoryBot.create(:tag, :verified)
+        expect {
+          post :toggle, params: {dance_id: dance.id, tag_id: verified.id, checked: 'on'}
+        }.to change(Dut, :count).by(1)
+        expect(response).to have_http_status(:ok)
       end
     end
   end
