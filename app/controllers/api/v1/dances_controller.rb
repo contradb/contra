@@ -6,11 +6,16 @@ class Api::V1::DancesController < ApplicationController
   MAX_COUNT = 100
   MAX_OFFSET = 1_000_000
 
+  # This endpoint is read-only: it searches dances and never mutates state, so
+  # a CSRF token would not protect anything. The session cookie is SameSite=Lax
+  # (config/initializers/session_store.rb), so browsers do not attach it to a
+  # cross-site POST. Revisit this if the API ever gains a write action.
+  #
   # small security risk: dialetcs are snoopable with this
   skip_before_action :verify_authenticity_token
 
-  # Rate limiting (e.g. rack-attack) is not enabled on this Rails 5.2 branch;
-  # the count cap and filter guards below bound the work a single request can do.
+  # Rate limiting is handled by config/initializers/rack_attack.rb; the count
+  # cap and filter guards below bound the work a single request can do.
   def index
     json = FilterDances.filter_dances(filter,
                                       count: count,
