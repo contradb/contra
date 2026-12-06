@@ -1,9 +1,5 @@
 import "libfigure/libfigure" // registers every figure and alias for goodBeatsWithContext()
-import {
-  figureBeats,
-  goodBeatsWithContext,
-  sumBeats,
-} from "libfigure/define-figure"
+import { figureBeats, goodBeatsWithContext } from "libfigure/define-figure"
 import type { DanceFigure } from "./model"
 
 // The beats menu has duplicate entries on purpose; that is what the Angular
@@ -22,10 +18,11 @@ export function classesForFigureA1B2(
   const isOpen = openIndices.indexOf(index) >= 0
   const startClasses =
     isTop && indexStartsNewA1B2(figures, index) ? ["new-a1b2"] : []
+  // Close the table under the final figure, whether or not the dance adds up
+  // to a square 16. A dance that stops partway through a B1/B2 still needs the
+  // same bottom rule as one that ends on a phrase boundary.
   const endClasses =
-    indexEndsDanceSquarely(figures, index) && !(isOpen && isTop)
-      ? ["last-a1b2"]
-      : []
+    index === figures.length - 1 && !(isOpen && isTop) ? ["last-a1b2"] : []
   return startClasses.concat(endClasses).join(" ")
 }
 
@@ -66,13 +63,6 @@ export function indexStartsNewA1B2(
   }
   const beatStartIsSquare = beatStart % 16 === 0
   return beatStartIsSquare && figureBeats(figures[index]) > 0
-}
-
-export function indexEndsDanceSquarely(
-  figures: DanceFigure[],
-  index: number
-): boolean {
-  return index === figures.length - 1 && sumBeats(figures) % 16 === 0
 }
 
 export function menuMoveLabel(from: number, to: number): string {

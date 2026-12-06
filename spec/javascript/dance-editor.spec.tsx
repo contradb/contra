@@ -3,7 +3,6 @@ import { goodBeatsWithContext } from "libfigure/define-figure"
 import {
   classesForFigureA1B2,
   classesForFigureBeats,
-  indexEndsDanceSquarely,
   indexStartsNewA1B2,
   menuMoveLabel,
   normalizeChooserValue,
@@ -42,15 +41,15 @@ describe("figure layout", () => {
     expect(classesForFigureA1B2(figures, 7, [7], false)).toBe("last-a1b2")
   })
 
-  test("dance end is only marked when the total is a square 16", () => {
-    expect(indexEndsDanceSquarely([standStill(), standStill()], 1)).toBe(true)
-    expect(
-      indexEndsDanceSquarely(
-        [standStill(), { move: "balance the ring", parameter_values: [4] }],
-        1
-      )
-    ).toBe(false)
-    expect(indexEndsDanceSquarely([standStill()], 0)).toBe(false)
+  test("the final figure closes the table even when the dance is not square", () => {
+    const figures = [
+      standStill(),
+      { move: "balance the ring", parameter_values: [4] },
+    ]
+    expect(classesForFigureA1B2(figures, 1, [], true)).toBe("last-a1b2")
+    expect(classesForFigureA1B2(figures, 0, [], true)).not.toContain(
+      "last-a1b2"
+    )
   })
 
   test("zero beat figures do not start a new A1/B2", () => {
