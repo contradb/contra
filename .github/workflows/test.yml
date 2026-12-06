@@ -1,8 +1,17 @@
 name: Test
 
-on: [push]
+on: [push, pull_request]
 
+# The workflow only needs to read the repository. Do not hand write tokens to
+# pull requests from forks.
+permissions:
+  contents: read
 
+# The Ruby 2.6 / Rails 5.2 / Node 14 stack is end-of-life. Newer GitHub runner
+# images no longer ship OpenSSL 1.1, so installing Ruby 2.6.6 may fail; the
+# permanent fix is the framework upgrade. The scanners below are advisory
+# (continue-on-error) until the existing dependency backlog is cleared, after
+# which continue-on-error should be removed so findings block merges.
 
 jobs:
   build:
@@ -20,10 +29,10 @@ jobs:
           POSTGRES_PASSWORD: "ci-only-not-a-secret"
 
     steps:
-      - uses: actions/checkout@v1
+      - uses: actions/checkout@v4
 
       - name: cache yarn install
-        uses: actions/cache@v2
+        uses: actions/cache@v4
         id: cache-yarn-install
         with:
           path: node_modules
@@ -38,7 +47,11 @@ jobs:
       - name: jest tests
         run: yarn test
 
-      - uses: actions/setup-ruby@v1
+      - name: yarn audit
+        run: yarn audit --level high
+        continue-on-error: true
+
+      - uses: ruby/setup-ruby@v1
         with:
           ruby-version: 2.6.6
 
@@ -49,7 +62,7 @@ jobs:
         run: gem install bundler
 
       - name: cache bundle-install
-        uses: actions/cache@v2
+        uses: actions/cache@v4
         id: cache-bundle-install
         with:
           path: vendor/bundle
@@ -61,6 +74,20 @@ jobs:
         run: |
           bundle config path vendor/bundle
           bundle install --jobs 4 --retry 3
+
+      - name: install security scanners
+        run: |
+          gem install bundler-audit -v 0.9.1 --no-document
+          gem install brakeman -v 5.4.1 --no-document
+        continue-on-error: true
+
+      - name: bundler-audit
+        run: bundle audit check --update
+        continue-on-error: true
+
+      - name: brakeman
+        run: brakeman -q --no-pager
+        continue-on-error: true
 
       - name: initialize database
         env:
