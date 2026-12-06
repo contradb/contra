@@ -18,6 +18,12 @@ resource "aws_instance" "server" {
   ]
   subnet_id = aws_subnet.web.id
 
+  # Require IMDSv2 (no IMDSv1 fallback).
+  metadata_options {
+    http_endpoint = "enabled"
+    http_tokens   = "required"
+  }
+
   tags = {
     Name = "contradb"
   }
@@ -28,14 +34,16 @@ resource "aws_instance" "server" {
 data "template_file" "nginx_site_config_no_ssl" {
   template = file("${path.module}/nginx-no-ssl.tpl")
   vars = {
-    domain_name = null == var.domain_name ? "" : var.domain_name
+    domain_name       = null == var.domain_name ? "" : var.domain_name
+    domain_name_regex = replace(null == var.domain_name ? "" : var.domain_name, ".", "\\.")
   }
 }
 
 data "template_file" "nginx_site_config_certbot" {
   template = file("${path.module}/nginx-certbot.tpl")
   vars = {
-    domain_name = null == var.domain_name ? "" : var.domain_name
+    domain_name       = null == var.domain_name ? "" : var.domain_name
+    domain_name_regex = replace(null == var.domain_name ? "" : var.domain_name, ".", "\\.")
   }
 }
 
