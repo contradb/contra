@@ -49,4 +49,19 @@ describe Choreographer do
       expect(choreographer.website_url).to eq("http://www.foo.com")
     end
   end
+
+  describe "the unknown choreographer" do
+    it "cannot be destroyed" do
+      # Advance the id sequence before forcing the sentinel id, so later
+      # inserts cannot collide with the explicit id below.
+      FactoryGirl.create(:choreographer).delete
+      unknown = Choreographer.create!(id: 1, name: 'unknown')
+      dance = FactoryGirl.create(:dance, choreographer: unknown)
+
+      expect(unknown.destroy).to eq(false)
+      expect(unknown.errors.full_messages.to_sentence).to match(/unknown choreographer cannot be destroyed/i)
+      expect(Choreographer.exists?(1)).to eq(true)
+      expect(dance.reload.choreographer_id).to eq(1)
+    end
+  end
 end
