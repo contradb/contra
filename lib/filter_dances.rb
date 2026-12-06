@@ -20,7 +20,7 @@ module FilterDances
     query = Dance
               .includes(:choreographer, :user, :duts, :tags)
               .references(:choreographer, :user, :duts, :tags)
-              .searchable_by(user, sketchbook: true)
+              .searchable_by(user)
               .order(*SortParser.parse(sort_by))
     number_searched = 0
     number_matching = 0
