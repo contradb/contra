@@ -173,6 +173,38 @@ RSpec.describe ProgramsController, type: :controller do
           put :update, params: {:id => program.to_param, :program => invalid_attributes}
           expect(response).to render_template("edit")
         end
+
+        it "preserves the existing activities when the update is invalid" do
+          activity_ids = program.activities.pluck(:id)
+          put :update, params: {:id => program.to_param,
+                                :program => invalid_attributes.merge(
+                                  activities_attributes: {"0" => {text: 'replacement activity'}})}
+          expect(response).to render_template("edit")
+          expect(program.activities.reload.pluck(:id)).to match_array(activity_ids)
+        end
+
+        it "preserves the existing activities when an invalid JSON update is rejected" do
+          activity_ids = program.activities.pluck(:id)
+          put :update, params: {:id => program.to_param,
+                                :program => invalid_attributes.merge(
+                                  activities_attributes: {"0" => {text: 'replacement activity'}})},
+                       format: :json
+          expect(response).to have_http_status(:unprocessable_entity)
+          expect(program.activities.reload.pluck(:id)).to match_array(activity_ids)
+        end
+      end
+
+      context "with activity params" do
+        it "replaces the existing activities when the update is valid" do
+          put :update, params: {:id => program.to_param,
+                                :program => {title: 'New Title',
+                                             activities_attributes: {"0" => {text: 'only activity'}}}}
+          expect(response).to redirect_to(program)
+          program.reload
+          expect(program.title).to eq('New Title')
+          expect(program.activities.map(&:text)).to eq(['only activity'])
+          expect(program.activity_integrity?).to be true
+        end
       end
     end
   end
