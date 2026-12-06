@@ -5,7 +5,7 @@ RSpec.describe Api::V1::DancesController do
     let (:now) { DateTime.now }
     let (:headers) { { "content_type" => "application/json" } }
     it "returns json of all dances" do
-      dance = FactoryGirl.create(:call_me)
+      dance = FactoryBot.create(:call_me)
       post(api_v1_dances_path, params: {}, headers: headers)
       expect(response).to have_http_status(200)
       expect(JSON.parse(response.body))
@@ -32,7 +32,7 @@ RSpec.describe Api::V1::DancesController do
       pageSize = 4
       pages = 3
       dances = (pages*pageSize).times.map do |i|
-        FactoryGirl.create(:dance, title: "dance-#{i}", created_at: now - i.hours)
+        FactoryBot.create(:dance, title: "dance-#{i}", created_at: now - i.hours)
       end
       pages.times do |pageIndex|
         pageSize.times do |rowIndex|
@@ -51,7 +51,7 @@ RSpec.describe Api::V1::DancesController do
 
     it 'heeds sorting' do
       dances = "caB".chars.each_with_index.map do |char, i|
-        FactoryGirl.create(:dance, title: char*3, created_at: now - i.hours)
+        FactoryBot.create(:dance, title: char*3, created_at: now - i.hours)
       end
       post(api_v1_dances_path, params: {sort_by: 'titleA'}, headers: headers)
       dances_received = JSON.parse(response.body)['dances']
@@ -61,7 +61,7 @@ RSpec.describe Api::V1::DancesController do
     end
 
     it 'heeds filter' do
-      dances = [:box_the_gnat_contra, :dance].map {|name| FactoryGirl.create(name)}
+      dances = [:box_the_gnat_contra, :dance].map {|name| FactoryBot.create(name)}
       box_the_gnat = dances.first
       post(api_v1_dances_path, params: {filter: ['figure', 'box the gnat']}, headers: headers)
       dances_received = JSON.parse(response.body)['dances']

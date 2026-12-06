@@ -4,11 +4,11 @@ require 'rails_helper'
 
 RSpec.describe "dances/show", type: :view do
   let (:dance) {
-    FactoryGirl.build(:dance,
+    FactoryBot.build(:dance,
                       :title => "Clever Pun",
                       :start_type => "Complicated Formation",
-                      :choreographer => FactoryGirl.build_stubbed(:choreographer, name: "Becky Hill"),
-                      :user => FactoryGirl.build_stubbed(:user, id: 123),
+                      :choreographer => FactoryBot.build_stubbed(:choreographer, name: "Becky Hill"),
+                      :user => FactoryBot.build_stubbed(:user, id: 123),
                       :preamble => "Some Premable Text www.slashdot.org mumble mumble _italic_ mumble preamble gyre ladles preamble",
                       :figures_json => '[{"parameter_values":["partners","balance",16],"move":"swing", "note":"the quick brown fox <script>alert(\'no dialog pops up\');</script>"}, {"parameter_values":["ladles",true,540,8],"move":"allemande","note":"figure note gyre gentlespoons allemande figure note"}]',
 
@@ -19,7 +19,7 @@ RSpec.describe "dances/show", type: :view do
   before(:each) do
     assign(:dance, dance)
     assign(:dialect, JSLibFigure.default_dialect)
-    assign(:tags, [:verified].map {|factory_name| FactoryGirl.build(:tag, factory_name)})
+    assign(:tags, [:verified].map {|factory_name| FactoryBot.build(:tag, factory_name)})
   end
 
   # was false positive bugs because there were double-spaces in html
