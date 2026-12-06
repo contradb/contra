@@ -14,6 +14,9 @@ type Props = {
   className?: string
   placeholder?: string
   autoFocus?: boolean
+  // jQuery UI's autoFocus: highlight the first match when the menu opens.
+  // The dance editor's old autocomplete enabled it for both header fields.
+  autoFocusFirst?: boolean
   minLength?: number
   skin?: "jquery-ui" | "angucomplete"
   ariaLabel?: string
@@ -55,6 +58,7 @@ export function Autocomplete({
   autoFocus,
   minLength = 0,
   skin = "jquery-ui",
+  autoFocusFirst = skin === "jquery-ui",
   ariaLabel,
   maxLength,
   onSelect,
@@ -65,7 +69,8 @@ export function Autocomplete({
   const normalized = React.useMemo(() => normalize(options), [options])
 
   const matches = React.useMemo(() => {
-    const query = value.trim().toLowerCase()
+    // jQuery UI matches the raw term, whitespace included.
+    const query = value.toLowerCase()
     if (value.length < minLength) return []
     if (!query) return normalized
     return normalized.filter((option) =>
@@ -75,6 +80,11 @@ export function Autocomplete({
 
   const show = open && matches.length > 0
   const listId = `${id}-menu`
+
+  // jQuery UI re-highlights the first item each time the menu is rebuilt.
+  React.useEffect(() => {
+    if (show && autoFocusFirst) setActiveIndex(0)
+  }, [show, autoFocusFirst, matches])
 
   const select = (option: AutocompleteOption) => {
     onChange(option.value)
@@ -86,20 +96,38 @@ export function Autocomplete({
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "ArrowDown") {
       event.preventDefault()
-      setOpen(true)
-      setActiveIndex((index) => Math.min(index + 1, matches.length - 1))
+      if (!show) {
+        setOpen(true)
+        if (autoFocusFirst) setActiveIndex(0)
+        return
+      }
+      // jQuery UI clears the highlight past the last item instead of wrapping.
+      setActiveIndex((index) => (index >= matches.length - 1 ? -1 : index + 1))
     } else if (event.key === "ArrowUp") {
       event.preventDefault()
-      setOpen(true)
-      setActiveIndex((index) => Math.max(index - 1, 0))
+      if (!show) {
+        setOpen(true)
+        if (autoFocusFirst) setActiveIndex(0)
+        return
+      }
+      setActiveIndex((index) =>
+        index < 0 ? matches.length - 1 : index === 0 ? -1 : index - 1
+      )
     } else if (event.key === "Enter" && show && activeIndex >= 0) {
       event.preventDefault()
       select(matches[activeIndex])
     } else if (event.key === "Escape") {
+      event.preventDefault()
       setOpen(false)
       setActiveIndex(-1)
     } else if (event.key === "Tab") {
-      setOpen(false)
+      // jQuery UI commits the highlighted item before the focus moves on.
+      if (show && activeIndex >= 0) {
+        select(matches[activeIndex])
+      } else {
+        setOpen(false)
+        setActiveIndex(-1)
+      }
     }
   }
 
@@ -136,7 +164,14 @@ export function Autocomplete({
       <ul
         id={listId}
         className="ui-autocomplete ui-front ui-menu ui-widget ui-widget-content"
-        style={{ display: show ? "block" : "none" }}
+        style={{
+          display: show ? "block" : "none",
+          // jQuery UI positions its menu under the input and at least as wide.
+          top: "100%",
+          left: 0,
+          width: "max-content",
+          minWidth: "100%",
+        }}
         role="listbox"
       >
         {matches.map((option, index) => (
@@ -194,9 +229,6 @@ export function Autocomplete({
           onChange(event.target.value)
           setOpen(event.target.value.length >= minLength)
           setActiveIndex(-1)
-        }}
-        onFocus={() => {
-          if (value.length >= minLength) setOpen(true)
         }}
         onKeyDown={handleKeyDown}
       />
