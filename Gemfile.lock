@@ -158,6 +158,8 @@ GEM
     puma (5.1.1)
       nio4r (~> 2.0)
     rack (2.2.3)
+    rack-attack (6.8.0)
+      rack (>= 1.0, < 4)
     rack-proxy (0.6.5)
       rack
     rack-test (1.1.0)
@@ -299,6 +301,7 @@ DEPENDENCIES
   pry-doc
   pry-stack_explorer (~> 0.4.9.3)
   puma
+  rack-attack (~> 6.8)
   rails (~> 5.2.0)
   rails-assets-angucomplete-alt!
   rails-controller-testing
