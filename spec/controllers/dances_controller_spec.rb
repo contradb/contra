@@ -58,6 +58,29 @@ RSpec.describe DancesController, type: :controller do
       editor_dialect = JSLibFigure.dialect_with_text_translated(subject.current_user.dialect)
       expect(assigns(:dialect_json)).to eq(editor_dialect.to_json)
     end
+
+    describe "copying a dance" do
+      let(:other_user) { FactoryGirl.create(:user) }
+
+      it "does not disclose another user's private dance" do
+        private_dance = FactoryGirl.create(:dance, user: other_user, publish: :off)
+        expect {
+          get :new, params: {copy_dance_id: private_dance.to_param}
+        }.to raise_error(ActiveRecord::RecordNotFound)
+      end
+
+      it "allows copying another user's published dance" do
+        dance = FactoryGirl.create(:dance, user: other_user, publish: :all)
+        get :new, params: {copy_dance_id: dance.to_param}
+        expect(assigns(:dance).title).to eq("#{dance.title} variation")
+      end
+
+      it "allows copying the current user's own private dance" do
+        dance = FactoryGirl.create(:dance, user: subject.current_user, publish: :off)
+        get :new, params: {copy_dance_id: dance.to_param}
+        expect(assigns(:dance).title).to eq("#{dance.title} variation")
+      end
+    end
   end
 
   describe "GET #edit" do

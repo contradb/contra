@@ -16,7 +16,7 @@ class DancesController < ApplicationController
   end
 
   def new
-    copy_dance = params[:copy_dance_id] && Dance.find(params[:copy_dance_id])
+    copy_dance = params[:copy_dance_id] && Dance.readable_by(current_user).find(params[:copy_dance_id])
     @dance = copy_dance ? Dance.new(copy_dance.attributes.except(%w(id created_at updated_at)).merge(title: "#{copy_dance.title} variation")) : Dance.new(title: 'New Dance')
     @copied_title = copy_dance.title if copy_dance
     @dance.set_text_to_dialect(dialect)
