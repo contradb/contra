@@ -2,6 +2,11 @@ require 'filter_dances'
 require 'sort_parser'
 
 class Api::V1::DancesController < ApplicationController
+  # This endpoint is read-only: it searches dances and never mutates state, so
+  # a CSRF token would not protect anything. The session cookie is SameSite=Lax
+  # (config/initializers/session_store.rb), so browsers do not attach it to a
+  # cross-site POST. Revisit this if the API ever gains a write action.
+  #
   # small security risk: dialetcs are snoopable with this
   skip_before_action :verify_authenticity_token
 
