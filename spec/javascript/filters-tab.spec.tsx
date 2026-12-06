@@ -56,13 +56,13 @@ describe("FiltersTab signed_in cookie", () => {
 
     const { getByLabelText } = renderTab(false)
 
-    expect(getByLabelText(/verified by me/)).not.toBeDisabled()
+    expect(getByLabelText("verified by me")).not.toBeDisabled()
   })
 
   it("disables signed-in filters when the cookie is absent", () => {
     const { getByLabelText } = renderTab(false)
 
-    expect(getByLabelText(/verified by me/)).toBeDisabled()
+    expect(getByLabelText("verified by me")).toBeDisabled()
   })
 
   it("uses the server-rendered admin flag instead of the cookie value", () => {
