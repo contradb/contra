@@ -21,6 +21,8 @@ module Contra
     # the framework and any gems in your application.
 
     config.domain = ENV.fetch('CONTRADB_DOMAIN', 'localhost')
-    config.action_mailer.default_url_options ||= {host: config.domain}
+    # Links in email must never use cleartext http: a password-reset token sent
+    # over http can be captured before force_ssl redirects the request.
+    config.action_mailer.default_url_options ||= {host: config.domain, protocol: 'https'}
   end
 end

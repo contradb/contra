@@ -1,7 +1,9 @@
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
   config.domain = ENV.fetch('CONTRADB_DOMAIN') unless ENV['BUILDING_PACKER_IMAGE']
-  config.action_mailer.default_url_options = {host: config.domain}
+  # Password-reset and other mailer links must be https; production redirects
+  # http to https, but a token sent in the first http request is already exposed.
+  config.action_mailer.default_url_options = {host: config.domain, protocol: 'https'}
   
   # Code is not reloaded between requests.
   config.enable_reloading = false
