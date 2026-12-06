@@ -7,7 +7,7 @@ export const ConstantNumericExEditorExtras = ({
 }: {
   searchEx: ConstantNumericEx
   setSearchEx: (se: SearchEx) => void
-}): JSX.Element => {
+}): React.JSX.Element => {
   const onChange = (e: ChangeEvent<HTMLInputElement>): void =>
     setSearchEx(
       searchEx.shallowCopy({

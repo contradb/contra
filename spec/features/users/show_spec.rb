@@ -1,10 +1,10 @@
 require 'rails_helper'
 
 describe "user show" do
-  let (:user) { FactoryGirl.create(:user) }
+  let (:user) { FactoryBot.create(:user) }
   let (:dances) do 
     [:off, :sketchbook, :all].reduce({}) {|dances, publishyness|
-      dances.merge({publishyness => FactoryGirl.create(:dance, publish: publishyness, user: user, title: "dance-#{publishyness}.")})
+      dances.merge({publishyness => FactoryBot.create(:dance, publish: publishyness, user: user, title: "dance-#{publishyness}.")})
     }
   end
 

@@ -8,7 +8,7 @@ export const ClearTabButton = ({
   name: string
   clear: () => void
   isClear: boolean
-}): JSX.Element => (
+}): React.JSX.Element => (
   <button
     className="btn btn-default clear-button"
     onClick={clear}
