@@ -17,11 +17,12 @@ class UsersController < ApplicationController
   end
 
   def update_preferences
-    user = User.find(params[:user_id])
-    if user.update(update_preferences_params)
-      redirect_to root_path(user), notice: 'Preferences updated.'
+    # Only the signed-in user's own preferences can be changed. The user id in
+    # the path is ignored so one account cannot modify another.
+    if current_user.update(update_preferences_params)
+      redirect_to root_path, notice: 'Preferences updated.'
     else
-      render :update
+      redirect_to root_path, alert: 'Preferences could not be updated.'
     end
   end
 
@@ -33,6 +34,6 @@ class UsersController < ApplicationController
 
   # Never trust parameters from the scary internet, only allow the white list through.
   def update_preferences_params
-    params.require(:user).permit(:id, :moderation, :news_email)
+    params.require(:user).permit(:moderation, :news_email)
   end
 end
