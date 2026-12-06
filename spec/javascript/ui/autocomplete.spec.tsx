@@ -62,4 +62,102 @@ describe("Autocomplete", () => {
     fireEvent.keyDown(input, { key: "Enter" })
     expect(changes).toEqual(["Alice"])
   })
+
+  it("opens the jQuery UI menu under the input and autofocuses the first option", () => {
+    render(
+      <Harness
+        id="choreographer"
+        value=""
+        onChange={() => {}}
+        options={["Alice", "Bob"]}
+      />
+    )
+
+    const input = document.getElementById("choreographer") as HTMLInputElement
+    const menu = document.getElementById("choreographer-menu") as HTMLElement
+    fireEvent.focus(input)
+    expect(menu.style.display).toBe("none")
+
+    fireEvent.keyDown(input, { key: "ArrowDown" })
+    expect(menu.style.display).toBe("block")
+    expect(menu).toHaveStyle({
+      top: "100%",
+      left: "0px",
+      width: "max-content",
+      minWidth: "100%",
+    })
+    expect(screen.getAllByRole("option")[0]).toHaveAttribute(
+      "aria-selected",
+      "true"
+    )
+  })
+
+  it("moves the jQuery UI highlight and clears it at either end", () => {
+    render(
+      <Harness
+        id="choreographer"
+        value=""
+        onChange={() => {}}
+        options={["Alice", "Bob"]}
+      />
+    )
+
+    const input = document.getElementById("choreographer") as HTMLInputElement
+    const active = () =>
+      document.querySelector(".ui-menu-item-wrapper.ui-state-active")
+        ?.textContent ?? null
+
+    fireEvent.focus(input)
+    fireEvent.keyDown(input, { key: "ArrowDown" })
+    expect(active()).toBe("Alice")
+    fireEvent.keyDown(input, { key: "ArrowDown" })
+    expect(active()).toBe("Bob")
+    fireEvent.keyDown(input, { key: "ArrowDown" })
+    expect(active()).toBeNull()
+    fireEvent.keyDown(input, { key: "ArrowDown" })
+    expect(active()).toBe("Alice")
+    fireEvent.keyDown(input, { key: "ArrowUp" })
+    expect(active()).toBeNull()
+    fireEvent.keyDown(input, { key: "ArrowUp" })
+    expect(active()).toBe("Bob")
+  })
+
+  it("selects the highlighted option when tabbing away", () => {
+    const changes: string[] = []
+    render(
+      <Harness
+        id="choreographer"
+        value=""
+        onChange={(value) => changes.push(value)}
+        options={["Alice", "Bob"]}
+      />
+    )
+
+    const input = document.getElementById("choreographer") as HTMLInputElement
+    fireEvent.focus(input)
+    fireEvent.keyDown(input, { key: "ArrowDown" })
+    fireEvent.keyDown(input, { key: "Tab" })
+    expect(changes).toEqual(["Alice"])
+    expect(
+      (document.getElementById("choreographer-menu") as HTMLElement).style
+        .display
+    ).toBe("none")
+  })
+
+  it("filters on the raw term, matching jQuery UI", () => {
+    render(
+      <Harness
+        id="choreographer"
+        value=""
+        onChange={() => {}}
+        options={["Alice", "Bob Smith"]}
+      />
+    )
+
+    const input = document.getElementById("choreographer") as HTMLInputElement
+    fireEvent.change(input, { target: { value: " " } })
+    expect(
+      screen.getAllByRole("option").map((option) => option.textContent)
+    ).toEqual(["Bob Smith"])
+  })
 })
