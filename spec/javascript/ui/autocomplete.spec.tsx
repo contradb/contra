@@ -75,21 +75,33 @@ describe("Autocomplete", () => {
 
     const input = document.getElementById("choreographer") as HTMLInputElement
     const menu = document.getElementById("choreographer-menu") as HTMLElement
+    jest.spyOn(input, "getBoundingClientRect").mockReturnValue({
+      top: 100,
+      bottom: 134,
+      left: 24,
+      width: 300,
+    } as unknown as DOMRect)
+
     fireEvent.focus(input)
     expect(menu.style.display).toBe("none")
 
     fireEvent.keyDown(input, { key: "ArrowDown" })
     expect(menu.style.display).toBe("block")
+    expect(menu.parentElement).toBe(document.body)
     expect(menu).toHaveStyle({
-      top: "100%",
-      left: "0px",
+      position: "fixed",
+      top: "134px",
+      left: "24px",
       width: "max-content",
-      minWidth: "100%",
+      minWidth: "300px",
+      zIndex: "2000",
     })
     expect(screen.getAllByRole("option")[0]).toHaveAttribute(
       "aria-selected",
       "true"
     )
+
+    jest.restoreAllMocks()
   })
 
   it("moves the jQuery UI highlight and clears it at either end", () => {
