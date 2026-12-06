@@ -34,6 +34,9 @@ export const FigureSearchExEditorExtras = ({
         <td>
           <EllipsisToggle
             checked={searchEx.ellipsis}
+            // "any figure" has no parameter editors, so this control has
+            // nothing to toggle until a specific figure is chosen.
+            disabled={moveIsAsterisk || formalParameters.length === 0}
             setChecked={(checked: boolean) =>
               setSearchEx(searchEx.shallowCopy({ ellipsis: checked }))
             }
@@ -392,16 +395,22 @@ const moveTermsAndSubstitutionsForSelectMenu: (
 
 export const EllipsisToggle = ({
   checked,
+  disabled = false,
   setChecked,
 }: {
   checked: boolean
+  disabled?: boolean
   setChecked: (checked: boolean) => void
 }): React.JSX.Element => {
   const classes =
     "search-ex-toggle-parameters btn " +
-    (checked ? "btn-primary" : "btn-default")
+    (checked && !disabled ? "btn-primary" : "btn-default")
   return (
-    <button className={classes} onClick={() => setChecked(!checked)}>
+    <button
+      className={classes}
+      disabled={disabled}
+      onClick={() => setChecked(!checked)}
+    >
       <span className="glyphicon glyphicon-list" />
     </button>
   )
