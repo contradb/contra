@@ -8,6 +8,18 @@ end
 module ApplicationHelper
   MARKDOWN_OPTS = {escape_html: true, safe_links_only: true, hard_wrap: true}
   RENDER_OPTS = {autolink: true,  strikethrough: true}
+  # renderMarkdownHtmlOk has to let some HTML through because the lingo-line
+  # highlighter (JSLibFigure.lingo_lines_markdown) emits <u> and <s>, and
+  # Redcarpet emits the rest of these tags for normal Markdown. Anything that
+  # can run script or restyle the page (script/style/iframe/object/form tags,
+  # on* handlers, javascript: URLs, class/style attributes) is stripped, so a
+  # stored note or preamble cannot attack the people who read it.
+  MARKDOWN_HTML_ALLOWED_TAGS = %w[
+    a b blockquote br code del div em h1 h2 h3 h4 h5 h6 hr i img ins kbd li
+    mark ol p pre q s samp small span strike strong sub sup table tbody td
+    tfoot th thead time tr tt u ul var
+  ].freeze
+  MARKDOWN_HTML_ALLOWED_ATTRIBUTES = %w[alt href src title].freeze
   @@markdown =
     Redcarpet::Markdown.new(Redcarpet::Render::HTML.new(MARKDOWN_OPTS), RENDER_OPTS)
   @@markdown_html_ok =
@@ -21,7 +33,10 @@ module ApplicationHelper
   end
 
   def renderMarkdownHtmlOk(txt)
-    ("<div class='contra-markdown-block'>"+@@markdown_html_ok.render(txt)+"</div>").html_safe
+    safe_html = sanitize(@@markdown_html_ok.render(txt),
+                         tags: MARKDOWN_HTML_ALLOWED_TAGS,
+                         attributes: MARKDOWN_HTML_ALLOWED_ATTRIBUTES)
+    content_tag(:div, safe_html, class: 'contra-markdown-block')
   end
 
   def renderMarkdownInline(txt)
