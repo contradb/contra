@@ -1,4 +1,5 @@
 import * as React from "react"
+import { createPortal } from "react-dom"
 
 export type AutocompleteOption = {
   label: string
@@ -65,7 +66,13 @@ export function Autocomplete({
 }: Props) {
   const [open, setOpen] = React.useState(false)
   const [activeIndex, setActiveIndex] = React.useState(-1)
+  const [menuPosition, setMenuPosition] = React.useState({
+    top: 0,
+    left: 0,
+    width: 0,
+  })
   const wrapperRef = React.useRef<HTMLDivElement>(null)
+  const inputRef = React.useRef<HTMLInputElement>(null)
   const normalized = React.useMemo(() => normalize(options), [options])
 
   const matches = React.useMemo(() => {
@@ -85,6 +92,32 @@ export function Autocomplete({
   React.useEffect(() => {
     if (show && autoFocusFirst) setActiveIndex(0)
   }, [show, autoFocusFirst, matches])
+
+  // jQuery UI moves its menu to the body, outside any parent stacking context,
+  // so it stays above later fields and dropdown menus. Do the same and keep the
+  // fixed position in sync while the page scrolls or resizes.
+  React.useLayoutEffect(() => {
+    if (skin !== "jquery-ui" || !show) return
+
+    const updatePosition = () => {
+      const input = inputRef.current
+      if (!input) return
+      const rect = input.getBoundingClientRect()
+      setMenuPosition({
+        top: rect.bottom,
+        left: rect.left,
+        width: rect.width,
+      })
+    }
+
+    updatePosition()
+    window.addEventListener("resize", updatePosition)
+    window.addEventListener("scroll", updatePosition, true)
+    return () => {
+      window.removeEventListener("resize", updatePosition)
+      window.removeEventListener("scroll", updatePosition, true)
+    }
+  }, [skin, show])
 
   const select = (option: AutocompleteOption) => {
     onChange(option.value)
@@ -166,13 +199,17 @@ export function Autocomplete({
         className="ui-autocomplete ui-front ui-menu ui-widget ui-widget-content"
         style={{
           display: show ? "block" : "none",
-          // jQuery UI positions its menu under the input and at least as wide.
-          top: "100%",
-          left: 0,
+          // Fixed to the viewport through a portal so no ancestor's stacking
+          // context can paint another element over the dropdown.
+          position: "fixed",
+          top: menuPosition.top,
+          left: menuPosition.left,
           width: "max-content",
-          minWidth: "100%",
+          minWidth: menuPosition.width,
+          zIndex: 2000,
         }}
         role="listbox"
+        onMouseDown={(event) => event.preventDefault()}
       >
         {matches.map((option, index) => (
           <li
@@ -196,6 +233,11 @@ export function Autocomplete({
       </ul>
     )
 
+  const renderedList =
+    skin === "jquery-ui" && typeof document !== "undefined"
+      ? createPortal(list, document.body)
+      : list
+
   return (
     <div
       ref={wrapperRef}
@@ -209,6 +251,7 @@ export function Autocomplete({
       }}
     >
       <input
+        ref={inputRef}
         id={id}
         name={name}
         type="text"
@@ -232,7 +275,7 @@ export function Autocomplete({
         }}
         onKeyDown={handleKeyDown}
       />
-      {list}
+      {renderedList}
     </div>
   )
 }
