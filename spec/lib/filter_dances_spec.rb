@@ -55,16 +55,26 @@ describe FilterDances do
     end
 
     describe "only finds dances searchable to the provided user" do
-      it 'with user unspecified, it displays only public & sketchbook dances' do
+      it 'with user unspecified, it displays only published (:all) dances' do
         dances = [ :off, :sketchbook, :all ].map {|publish| FactoryGirl.create(:dance, publish: publish)}
         filter_results = FilterDances.filter_dances(['figure', '*'], dialect: dialect)[:dances]
-        expect(filter_results.map{|d| d['id']}).to contain_exactly(*dances.drop(1).map(&:id))
+        expect(filter_results.map{|d| d['id']}).to contain_exactly(dances.last.id)
       end
 
       it "with user, displays all that users' dances" do
         dances = [ :off, :sketchbook, :all ].map {|publish| FactoryGirl.create(:dance, publish: publish, user: user)}
         filter_results = FilterDances.filter_dances(['figure', '*'], dialect: dialect, user: user)[:dances]
         expect(filter_results.map{|d| d['id']}).to contain_exactly(*dances.map(&:id))
+      end
+
+      it "with user, does not display another user's sketchbook dance" do
+        other_user = FactoryGirl.create(:user)
+        other_all = FactoryGirl.create(:dance, publish: :all, user: other_user)
+        other_sketchbook = FactoryGirl.create(:dance, publish: :sketchbook, user: other_user)
+        own_dances = [ :off, :sketchbook, :all ].map {|publish| FactoryGirl.create(:dance, publish: publish, user: user)}
+        filter_results = FilterDances.filter_dances(['figure', '*'], dialect: dialect, user: user)[:dances]
+        expect(filter_results.map{|d| d['id']}).to contain_exactly(other_all.id, *own_dances.map(&:id))
+        expect(filter_results.map{|d| d['id']}).to_not include(other_sketchbook.id)
       end
     end
 
@@ -314,6 +324,41 @@ describe FilterDances do
         filtered = FilterDances.filter_dances(filter, dialect: dialect, user: user)
         expect(titles(filtered)).to contain_exactly(*dances.select {|d| d.user_id == user.id}.map(&:title))
       end
+    end
+  end
+
+  describe 'filter size and depth limits' do
+    it 'accepts a normal filter' do
+      expect { FilterDances.validate_filter!(['and', ['figure', '*'], ['formation', 'improper']]) }
+        .not_to raise_error
+    end
+
+    it 'rejects a filter that is not an array' do
+      expect { FilterDances.validate_filter!({'figure' => '*'}) }
+        .to raise_error(FilterDances::InvalidFilter)
+    end
+
+    it 'rejects filters nested too deeply' do
+      filter = ['figure', '*']
+      FilterDances::MAX_FILTER_DEPTH.times { filter = ['and', filter] }
+      expect { FilterDances.validate_filter!(filter) }.to raise_error(FilterDances::InvalidFilter)
+    end
+
+    it 'rejects filters with too many nodes' do
+      filter = ['or'] + Array.new(FilterDances::MAX_FILTER_NODES) { ['figure', '*'] }
+      expect { FilterDances.validate_filter!(filter) }.to raise_error(FilterDances::InvalidFilter)
+    end
+
+    it 'rejects an overlong string term' do
+      filter = ['title', 'x' * (FilterDances::MAX_FILTER_STRING_LENGTH + 1)]
+      expect { FilterDances.validate_filter!(filter) }.to raise_error(FilterDances::InvalidFilter)
+    end
+
+    it 'refuses to run a too-deep filter through filter_dances' do
+      filter = ['figure', '*']
+      FilterDances::MAX_FILTER_DEPTH.times { filter = ['no', filter] }
+      expect { FilterDances.filter_dances(filter, dialect: JSLibFigure.default_dialect) }
+        .to raise_error(FilterDances::InvalidFilter)
     end
   end
 

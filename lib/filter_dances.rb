@@ -5,6 +5,15 @@ require 'sort_parser'
 
 module FilterDances
 
+  # Limits on client-supplied filters. The API is public and each filter can
+  # recurse and touch every searchable dance, so a tiny body must not be able to
+  # create unbounded work.
+  MAX_FILTER_DEPTH = 12
+  MAX_FILTER_NODES = 200
+  MAX_FILTER_STRING_LENGTH = 512
+
+  class InvalidFilter < StandardError; end
+
   FilterEnv = Struct.new(:user, # may be null
                          :dialect,
                          keyword_init: true)
@@ -16,11 +25,11 @@ module FilterDances
                          offset: 0,
                          sort_by: "",
                          user: nil)
-    filter.is_a?(Array) or raise "filter must be an array, but got #{filter.inspect} of class #{filter.class}"
+    validate_filter!(filter)
     query = Dance
               .includes(:choreographer, :user, :duts, :tags)
               .references(:choreographer, :user, :duts, :tags)
-              .searchable_by(user, sketchbook: true)
+              .searchable_by(user)
               .order(*SortParser.parse(sort_by))
     number_searched = 0
     number_matching = 0
@@ -44,6 +53,35 @@ module FilterDances
       dances: filter_results
     }
   end
+
+  # Raises FilterDances::InvalidFilter for input that is too large or has the
+  # wrong shape. Callers that face the public API should turn that into a 400.
+  def self.validate_filter!(filter)
+    unless filter.is_a?(Array)
+      raise InvalidFilter, "filter must be an array, but got #{filter.class}"
+    end
+    counter = {nodes: 0}
+    validate_filter_node!(filter, 1, counter)
+    filter
+  end
+
+  def self.validate_filter_node!(node, depth, counter)
+    raise InvalidFilter, 'filter is nested too deeply' if depth > MAX_FILTER_DEPTH
+    counter[:nodes] += 1
+    raise InvalidFilter, 'filter is too large' if counter[:nodes] > MAX_FILTER_NODES
+
+    case node
+    when Array
+      node.each {|child| validate_filter_node!(child, depth + 1, counter)}
+    when String
+      raise InvalidFilter, 'filter contains an overlong term' if node.length > MAX_FILTER_STRING_LENGTH
+    when Numeric, TrueClass, FalseClass, NilClass
+      # valid scalar
+    else
+      raise InvalidFilter, "filter contains an unsupported #{node.class} value"
+    end
+  end
+  private_class_method :validate_filter_node!
 
   def self.matching_figures_html(matching_figures, dance, dialect)
     matching_indicies = SearchMatch.flatten_set_to_index_a(matching_figures)

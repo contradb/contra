@@ -80,11 +80,25 @@ Okay, I had to go install yarn to get this to work, then run `yarn install --che
 
 Database configuration is pretty simple and should be handled by
 migrations. Creating a Postgres user is [handled in the wiki](https://github.com/contradb/contra/wiki/Postgres-for-contradb-dev).
+The development/test database password comes from
+`CONTRADB_DATABASE_PASSWORD`; if it is unset, `config/database.yml` falls back
+to the historical local value so an existing checkout keeps working. Override
+it in your shell or CI rather than editing the file:
+
+```
+export CONTRADB_DATABASE_PASSWORD=your-local-password
+```
+
+This value is not a production secret. The production block sets its own
+password separately (see [terraform/README.md](terraform/README.md)).
+
 If you've come this far, maybe it's time to contact the project for a db replica so you can test against real data, but if you want to create your own empty DB:
 
 1. run `rake db:seed` to create the special choreographer 'Unknown'
-2. The first user you create through the website has super special
-   powers.
+2. To create the first administrator, set `ADMIN_BOOTSTRAP_TOKEN` in the
+   environment and submit the same value as `admin_bootstrap_token` with the
+   first registration. Without that token, a public sign-up is never made an
+   admin.
 
 ### Configure rspec
 

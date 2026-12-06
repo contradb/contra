@@ -2,6 +2,8 @@ require 'rails_helper'
 
 RSpec.describe DancesController, type: :controller do
 
+  let!(:existing_choreographer) { FactoryGirl.create(:choreographer, name: 'Albacore Tuner') }
+
   # This should return the minimal set of attributes required to create a valid
   # Dance. As you add validations to Dance, be sure to
   # adjust the attributes here as well.
@@ -20,6 +22,65 @@ RSpec.describe DancesController, type: :controller do
      user: FactoryGirl.create(:user),
      choreographer_name: 'no'}
   }
+
+  describe "#figure_query_param" do
+    def params_with_figure_query
+      ActionController::Parameters.new(
+        "figureQuery" => {
+          "faux_array" => true,
+          "0" => "and",
+          "1" => {"faux_array" => true, "0" => "figure", "1" => "swing"},
+          "2" => {"faux_array" => true, "0" => "figure", "1" => "circle"}
+        },
+        "dance" => {"publish" => "off"}
+      )
+    end
+
+    it "permits the nested figure query but not the rest of params" do
+      controller.params = params_with_figure_query
+      figure_query = controller.send(:figure_query_param)
+
+      expect(figure_query).to be_a(ActionController::Parameters)
+      expect(figure_query).to be_permitted
+      expect(figure_query.to_h).to eq(
+        "faux_array" => true,
+        "0" => "and",
+        "1" => {"faux_array" => true, "0" => "figure", "1" => "swing"},
+        "2" => {"faux_array" => true, "0" => "figure", "1" => "circle"}
+      )
+      expect(controller.params["dance"]).to_not be_permitted
+      expect(controller.params.permitted?).to be false
+    end
+  end
+
+  describe "POST #index" do
+    def datatable_params(figure_query)
+      {
+        format: :json,
+        draw: "1",
+        start: "0",
+        length: "10",
+        columns: {
+          "0" => {data: "title", name: "title", searchable: "true",
+                   orderable: "true", search: {value: "", regex: "false"}}
+        },
+        figureQuery: figure_query
+      }
+    end
+
+    it "still filters the datatable with a figureQuery parameter" do
+      swing_dance = FactoryGirl.create(:dance_with_a_swing, publish: :all)
+      circle_dance = FactoryGirl.create(:dance_with_a_circle_right, publish: :all)
+
+      post :index, params: datatable_params({"faux_array" => true,
+                                             "0" => "figure",
+                                             "1" => "swing"})
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(swing_dance.title)
+      expect(response.body).to_not include(circle_dance.title)
+    end
+  end
 
   describe "GET #show" do
     it "assigns the requested dance as @dance" do
@@ -57,6 +118,29 @@ RSpec.describe DancesController, type: :controller do
       expect(assigns(:dialect_json)).to be_a(String)
       editor_dialect = JSLibFigure.dialect_with_text_translated(subject.current_user.dialect)
       expect(assigns(:dialect_json)).to eq(editor_dialect.to_json)
+    end
+
+    describe "copying a dance" do
+      let(:other_user) { FactoryGirl.create(:user) }
+
+      it "does not disclose another user's private dance" do
+        private_dance = FactoryGirl.create(:dance, user: other_user, publish: :off)
+        expect {
+          get :new, params: {copy_dance_id: private_dance.to_param}
+        }.to raise_error(ActiveRecord::RecordNotFound)
+      end
+
+      it "allows copying another user's published dance" do
+        dance = FactoryGirl.create(:dance, user: other_user, publish: :all)
+        get :new, params: {copy_dance_id: dance.to_param}
+        expect(assigns(:dance).title).to eq("#{dance.title} variation")
+      end
+
+      it "allows copying the current user's own private dance" do
+        dance = FactoryGirl.create(:dance, user: subject.current_user, publish: :off)
+        get :new, params: {copy_dance_id: dance.to_param}
+        expect(assigns(:dance).title).to eq("#{dance.title} variation")
+      end
     end
   end
 
@@ -167,6 +251,31 @@ RSpec.describe DancesController, type: :controller do
 
       it "does not save a dance" do
         expect {post :create, params: {:dance => invalid_attributes}}.to change(Dance, :count).by(0)
+      end
+    end
+
+    context "with a choreographer that does not exist" do
+      let(:new_choreographer_name) { 'Brand New Caller' }
+
+      it "does not create a choreographer for a non-admin" do
+        expect {
+          post :create, params: {:dance => valid_attributes.merge(choreographer_name: new_choreographer_name)}
+        }.to_not change(Choreographer, :count)
+
+        expect(assigns(:dance)).to be_a_new(Dance)
+        expect(assigns(:dance).errors[:choreographer_name]).to be_present
+        expect(response).to render_template("new")
+      end
+
+      it "lets an admin create the choreographer from the dance form" do
+        @request.env["devise.mapping"] = Devise.mappings[:user]
+        sign_in FactoryGirl.create(:user, admin: true)
+
+        expect {
+          post :create, params: {:dance => valid_attributes.merge(choreographer_name: new_choreographer_name)}
+        }.to change(Choreographer, :count).by(1)
+
+        expect(Dance.last.choreographer.name).to eq(new_choreographer_name)
       end
     end
   end

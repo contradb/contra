@@ -26,7 +26,7 @@ class DancesController < ApplicationController
   end
 
   def new
-    copy_dance = params[:copy_dance_id] && Dance.find(params[:copy_dance_id])
+    copy_dance = params[:copy_dance_id] && Dance.readable_by(current_user).find(params[:copy_dance_id])
     @dance = copy_dance ? Dance.new(copy_dance.attributes.except(%w(id created_at updated_at)).merge(title: "#{copy_dance.title} variation")) : Dance.new(title: 'New Dance')
     @copied_title = copy_dance.title if copy_dance
     @dance.set_text_to_dialect(dialect)
@@ -41,20 +41,28 @@ class DancesController < ApplicationController
   end
 
   def create
-    @dance = Dance.new(canonical_params(dance_params_with_real_choreographer(intern_choreographer)))
+    choreographer = intern_choreographer
+    @dance = Dance.new(canonical_params(dance_params_with_real_choreographer(choreographer)))
     @dance.user_id = current_user.id
-    if @dance.save
+    if choreographer.nil?
+      reject_unknown_choreographer(:new)
+    elsif @dance.save
       redirect_to @dance, notice: 'Dance was successfully created.'
     else
+      @choreographer = choreographer
       @dance.set_text_to_dialect(dialect)
       render :new
     end
   end
 
   def update
-    if @dance.update(canonical_params(dance_params_with_real_choreographer(intern_choreographer)))
+    choreographer = intern_choreographer
+    if choreographer.nil?
+      reject_unknown_choreographer(:edit)
+    elsif @dance.update(canonical_params(dance_params_with_real_choreographer(choreographer)))
       redirect_to @dance, notice: 'Dance was successfully updated.'
     else
+      @choreographer = choreographer
       @dance.set_text_to_dialect(dialect)
       render :edit
     end
@@ -67,7 +75,7 @@ class DancesController < ApplicationController
       format.json { head :no_content }
       format.html do
         coming_from_dance_view = /.*\/dances\/.+/ =~ request.referrer
-        url = coming_from_dance_view ? user : request.referrer
+        url = coming_from_dance_view ? user : safe_referer_path(root_path)
         redirect_to url, notice: 'Dance was successfully destroyed.'
       end
     end
@@ -109,8 +117,10 @@ class DancesController < ApplicationController
     end
 
     def figure_query_param
-      # params.permit(:draw, :columns, :order, :start, :length, :search, :format, excludeMoves: [], figureQuery: [])
-      params.permit!['figureQuery']
+      # Only the figure filter is read from this request. Permit that subtree
+      # alone (the datatable sends the filter as nested hashes with numeric
+      # keys) instead of permitting the whole params object.
+      params.slice(:figureQuery).permit(figureQuery: {})[:figureQuery]
     end
 
     def dance_params_with_real_choreographer(c)
@@ -118,7 +128,19 @@ class DancesController < ApplicationController
     end
 
     def intern_choreographer
-      Choreographer.find_or_create_by(name: dance_params["choreographer_name"])
+      name = dance_params["choreographer_name"]
+      choreographer = Choreographer.find_by(name: name)
+      # Only admins may add new choreographers. Everyone else must choose an
+      # existing name from the form's autocomplete.
+      choreographer ||= Choreographer.find_or_create_by(name: name) if current_user&.admin?
+      choreographer
+    end
+
+    def reject_unknown_choreographer(template)
+      @choreographer = Choreographer.new(name: dance_params["choreographer_name"])
+      @dance.errors.add(:choreographer_name, 'must be an existing choreographer')
+      @dance.set_text_to_dialect(dialect)
+      render template
     end
 
     # consider a move to a Dance class method?

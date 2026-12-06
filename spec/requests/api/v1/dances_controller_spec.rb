@@ -28,6 +28,15 @@ RSpec.describe Api::V1::DancesController do
                  ]})
     end
 
+    it "does not return other users' sketchbook dances to anonymous callers" do
+      public_dance = FactoryGirl.create(:dance, publish: :all, title: "Public Dance")
+      sketchbook_dance = FactoryGirl.create(:dance, publish: :sketchbook, title: "Sketchbook Dance")
+      post(api_v1_dances_path, params: {}, headers: headers)
+      titles = JSON.parse(response.body)['dances'].map {|dance| dance['title']}
+      expect(titles).to eq([public_dance.title])
+      expect(titles).to_not include(sketchbook_dance.title)
+    end
+
     it 'understands count and offset' do
       pageSize = 4
       pages = 3
@@ -73,6 +82,41 @@ RSpec.describe Api::V1::DancesController do
         expect(FilterDances).to receive(:filter_dances).with(anything, hash_including(user: user))
         post(api_v1_dances_path, params: {}, headers: headers)
       end
+    end
+
+    it 'caps an oversized count' do
+      expect(FilterDances).to receive(:filter_dances).with(anything, hash_including(count: 100))
+      post(api_v1_dances_path, params: {count: 100_000}, headers: headers)
+    end
+
+    it 'clamps a negative offset to zero' do
+      expect(FilterDances).to receive(:filter_dances).with(anything, hash_including(offset: 0))
+      post(api_v1_dances_path, params: {offset: -5}, headers: headers)
+    end
+
+    it 'falls back to the default count for malformed values' do
+      expect(FilterDances).to receive(:filter_dances).with(anything, hash_including(count: 10))
+      post(api_v1_dances_path, params: {count: 'lots'}, headers: headers)
+    end
+
+    it 'rejects a filter that is not an array' do
+      post(api_v1_dances_path, params: {filter: 'figure'}, headers: headers)
+      expect(response).to have_http_status(:bad_request)
+      expect(JSON.parse(response.body)['error']).to be_present
+    end
+
+    it 'rejects a filter nested too deeply' do
+      filter = ['figure', '*']
+      FilterDances::MAX_FILTER_DEPTH.times { filter = ['no', filter] }
+      post(api_v1_dances_path, params: {filter: filter}, as: :json)
+      expect(response).to have_http_status(:bad_request)
+      expect(JSON.parse(response.body)['error']).to be_present
+    end
+
+    it 'rejects a filter with an overlong term' do
+      filter = ['title', 'x' * (FilterDances::MAX_FILTER_STRING_LENGTH + 1)]
+      post(api_v1_dances_path, params: {filter: filter}, as: :json)
+      expect(response).to have_http_status(:bad_request)
     end
 
     it 'only performs one sql query'

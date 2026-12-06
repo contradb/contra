@@ -9,7 +9,7 @@ class FiguresController < ApplicationController
 
   def show
     @term = JSLibFigure.deslugify_move(params[:id])
-    raise "#{params[:id].inspect} is not a move" unless @term
+    return head :not_found unless @term
     @dialect = dialect
     substitution = JSLibFigure.move_substitution(@term, @dialect)
     @move_titleize = titleize_move(substitution)

@@ -1,8 +1,9 @@
 class User < ApplicationRecord
   # Include default devise modules. Others available are:
-  # :confirmable, :lockable, :timeoutable and :omniauthable
+  # :confirmable and :omniauthable
   devise :database_authenticatable, :registerable,
-         :recoverable, :rememberable, :trackable, :validatable
+         :recoverable, :rememberable, :trackable, :validatable,
+         :lockable, :timeoutable
   has_many :dances, dependent: :destroy
   has_many :programs, -> { order Arel.sql("lower(title)") }, dependent: :destroy
   has_many :idioms, dependent: :destroy, class_name: 'Idiom::Idiom'

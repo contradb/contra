@@ -23,9 +23,11 @@ const searchExDefaultJson = SearchEx.default().toJson()
 export const AdvancedSearch = ({
   dialect,
   tags, // eslint-disable-line @typescript-eslint/no-unused-vars
+  isAdmin,
 }: {
   dialect: Dialect
   tags: string[]
+  isAdmin: boolean
 }): JSX.Element => {
   const [searchDancesJson, setSearchDancesJson] = useState({
     dances: [] as SearchDancesDanceJson[],
@@ -99,6 +101,7 @@ export const AdvancedSearch = ({
       dictionary={dictionary}
       isClear={isFilterClear}
       clear={clearFilter}
+      isAdmin={isAdmin}
     />
   )
   const figuresTab = (

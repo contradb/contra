@@ -47,10 +47,10 @@ See Hashicorp's packer page for instructions. This guide was written against Pac
 
 If you're an offical-pants admin, then you may be able to skip this
 step, since you should have access to our prebuilt amis. Note that if
-there've been a lot of code changes since the last packer build, and
-the code is relatively stable, it might save time to rebuild a new
-packer ami anyway, since the asset compilation may be slowing down ec2
-provisioning, but packer 'bakes in' the latest.
+there've been a lot of OS or package changes since the last packer
+build, it might save time to rebuild a new packer ami. Application code
+is checked out at deploy time and assets are precompiled then, so a
+routine code change does not need a new image.
 
 ```
 cd contra/terraform
@@ -64,6 +64,83 @@ read the `ami` field from `packer-manifest.json`.
 Hobbyists will not want to _merge_ changes to `packer-manifest.json`
 to upstream in github. We're saving that file for the canonical
 installation of contradb.com.
+
+## Rails master key (SSM Parameter Store)
+
+The Packer image no longer contains `config/master.key`. Terraform gives the
+instance an IAM role that can read exactly one SSM parameter (default
+`/contradb/production/rails_master_key`, override with
+`-var=rails_master_key_ssm_parameter=...`), and provisioning fetches it into
+`/home/ubuntu/rails-env.d/ssm-RAILS_MASTER_KEY` (mode 0640, owner
+`ubuntu:rails`). Puma loads that file through `bin/with-provisioned-env`.
+
+Before the first `terraform apply`, create the parameter as a `SecureString`.
+Do not paste the key into a command line or terminal history:
+
+```
+aws ssm put-parameter \
+  --name /contradb/production/rails_master_key \
+  --type SecureString \
+  --value "file://${HOME}/contra/config/master.key"
+```
+
+If the parameter does not exist the deployment fails before Rails starts.
+The Packer build no longer precompiles assets (that step would need the key);
+`provisioning/rails` precompiles them at deploy time, after fetching the key
+from SSM.
+To rotate the key:
+
+1. Generate a new key and re-encrypt `config/credentials.yml.enc` with it
+   (`bin/rails credentials:edit` with the old key, then re-create the file with
+   the new key and the same contents). Rotate `secret_key_base` and the SMTP
+   credentials at the same time; that invalidates existing sessions.
+2. `aws ssm put-parameter --overwrite` the new value as above.
+3. On the instance, re-run
+   `sudo -u ubuntu -g rails /home/ubuntu/contra/terraform/provisioning/fetch-ssm-parameter /contradb/production/rails_master_key RAILS_MASTER_KEY`
+   and `sudo systemctl restart puma`.
+
+AMIs built before this change still contain the old key. Rebuild the AMI,
+terminate instances launched from the old one, and rotate the key and
+credentials rather than assuming the old image is safe. Terraform state and
+Packer manifests must also be treated as sensitive.
+
+## Database password and Terraform state
+
+The production PostgreSQL password is generated on the instance by
+`terraform/provisioning/database-password` (called from
+`provisioning/rails`) and written to
+`/home/ubuntu/rails-env.d/database-password` with mode 0640, owner
+`ubuntu:rails`. `config/database.yml` reads it from
+`CONTRADB_DATABASE_PASSWORD`, so the value is not stored in the repository, in
+Terraform configuration, in `remote-exec` output, or in Terraform state.
+Provisioning applies the password to the `contradbd` and `ubuntu` roles over
+stdin; it is never a command-line argument, so it does not appear in the
+process list.
+
+To rotate the password on a running instance:
+
+```
+sudo /home/ubuntu/contra/terraform/provisioning/database-password --rotate
+sudo systemctl restart puma
+```
+
+The script generates a new password, alters both roles, and replaces the env
+file atomically. Any external client that used the old password must be
+updated; Postgres is not exposed publicly.
+
+On an instance built by the old provisioning script, `config/database.yml` was
+edited in place with `sed`, so it is a locally modified tracked file. Before
+deploying this change there, run `git checkout -- config/database.yml` on the
+instance (the old value is no longer needed) and then let provisioning rotate
+the password.
+
+Terraform state still deserves protection: state written before this change
+may contain the old generated password, and future resources may carry other
+sensitive values. Keep the state bucket private, enable default SSE-KMS (or
+SSE-S3) encryption and versioning, restrict `s3:GetObject`/`s3:PutObject` on
+the bucket to the deploy role, and never commit `.tfstate` or plan files
+(they are ignored). If an old state file is exposed, rotate the database
+password (above) as well as the Rails master key.
 
 ## Decide if you want a domain name.
 
@@ -117,11 +194,18 @@ terraform init
 ## Terraform it up
 
 ```
-terraform plan -var=domain_name=example.com -out=the.tfplan
+terraform plan -var=domain_name=example.com -var='ssh_cidr_blocks=["203.0.113.10/32"]' -out=the.tfplan
 terraform apply the.tfplan
 ```
 
-Obviously replace `example.com` with your domain. If you don't want a domain, omit the whole `-var=...` argument.
+Obviously replace `example.com` with your domain and the CIDR with the public
+address of the machine you administer from. If you don't want a domain, omit
+the `-var=domain_name=...` argument.
+
+`ssh_cidr_blocks` is required and has no default. It must not contain
+`0.0.0.0/0` or `::/0`. Pass `-var='ssh_cidr_blocks=[]'` to create no inbound
+SSH rule at all and connect through AWS Systems Manager Session Manager
+instead (the preferred option; see below).
 
 Consider adding the flag `-var="environment_tag=production"` -- see the documentation for that variable for details.
 
@@ -130,13 +214,28 @@ Consider adding the flag `-var-file=staging.tfvars` if you want a 2nd environmen
 For prod, Dave, the plan command you'll want is probably:
 
 ```
-terraform plan -var=domain_name=contradb.com -var="environment_tag=production" -out=the.tfplan
+terraform plan -var=domain_name=contradb.com -var='ssh_cidr_blocks=["203.0.113.10/32"]' -var="environment_tag=production" -out=the.tfplan
 ```
 
 When you run terraform apply, you'll get a bunch of outputs from
 Terraform. Note them, you'll need them later.
 
-## Test ssh
+## Connect to the server
+
+The preferred way to reach the instance is AWS Systems Manager Session Manager,
+which needs no inbound port. That requires the SSM Agent on the instance and an
+instance profile granting it (for example) `AmazonSSMManagedInstanceCore`.
+Start a session from the AWS console or with:
+
+```
+aws ssm start-session --target <instance-id>
+```
+
+If you passed `ssh_cidr_blocks=[]`, inbound SSH is disabled and Session Manager
+is the only option.
+
+For direct SSH, add your own address to `ssh_cidr_blocks` when planning and
+connect with the keypair:
 
 ```
 ssh -i ~/.ssh/contradb-terraform ubuntu@ec2-52-3-67-40.compute-1.amazonaws.com
@@ -148,6 +247,10 @@ Where the placeholder `ec2-52-3-67-40.compute-1.amazonaws.com` is
 replaced with the `domain` output from terraform. Accept the
 unfamiliar fingerprint and _welcome to your sever!_ Type `exit` to
 quit.
+
+Do not open port 22 to `0.0.0.0/0`; the variable validation rejects it. If SSH
+must be reachable from changing addresses, prefer Session Manager or a bastion
+over a broad CIDR.
 
 ## No-DNS: Finish config
 

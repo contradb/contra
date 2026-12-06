@@ -1,7 +1,9 @@
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
   config.domain = ENV.fetch('CONTRADB_DOMAIN') unless ENV['BUILDING_PACKER_IMAGE']
-  config.action_mailer.default_url_options = {host: config.domain}
+  # Password-reset and other mailer links must be https; production redirects
+  # http to https, but a token sent in the first http request is already exposed.
+  config.action_mailer.default_url_options = {host: config.domain, protocol: 'https'}
   
   # Code is not reloaded between requests.
   config.cache_classes = true
@@ -53,6 +55,10 @@ Rails.application.configure do
   # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
   # TODO fix to CONTRA_DOMAIN CONTRADB_DOMAIN being set should make this true:
   config.force_ssl = true
+
+  # Rails 5.2 predates `config.action_controller.action_on_open_redirect`
+  # (Rails 7.0), so it cannot be enabled here. ApplicationController validates
+  # every Referer / stored return path with `same_origin_path` instead.
   
   # Use the lowest log level to ensure availability of diagnostic information
   # when problems arise.
