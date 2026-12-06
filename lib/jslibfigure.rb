@@ -127,11 +127,23 @@ module JSLibFigure
   end
 
   def self.deslugify_move(slug)
+    # Only accept the slug alphabet produced by slugify_move (plus the literal
+    # spaces some figure links use). This keeps client input out of the regexp
+    # below: slugs are punctuation-free, and other input simply does not name a
+    # move.
+    return nil unless slug.is_a?(String)
+    slug = slug.downcase
+    return nil unless slug =~ /\A[a-z0-9 -]+\z/
+
     # sorry for the regexp
     # split..join takes the string apart, and allows punctuation between any character, and puts it back together
     # split(_,-1) tacks a null string on the end of the split
     # unshift '' tacks a null string on the beginning of the split
-    regexp = /\A#{slug.gsub('-and-', ' & ').gsub('-',' ').split('',-1).tap {|s| s.unshift ''}.join("[^a-z0-9]*")}\z/i
+    pattern = slug.gsub('-and-', ' & ').gsub('-',' ').split('',-1).
+              tap {|s| s.unshift ''}.
+              map {|c| Regexp.escape(c)}.
+              join("[^a-z0-9]*")
+    regexp = /\A#{pattern}\z/i
     moves.find {|move| regexp =~ move}
   end
 
