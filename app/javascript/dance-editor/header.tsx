@@ -65,6 +65,7 @@ export function DanceHeader({
           placeholder="Choreographer"
           minLength={0}
           skin="jquery-ui"
+          autoFocusFirst
         />
       </div>
       <div onFocus={() => setShowFormationOptions(true)}>
@@ -78,6 +79,7 @@ export function DanceHeader({
           placeholder="Formation"
           minLength={0}
           skin="jquery-ui"
+          autoFocusFirst
         />
       </div>
     </section>
