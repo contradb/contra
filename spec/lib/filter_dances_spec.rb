@@ -327,6 +327,41 @@ describe FilterDances do
     end
   end
 
+  describe 'filter size and depth limits' do
+    it 'accepts a normal filter' do
+      expect { FilterDances.validate_filter!(['and', ['figure', '*'], ['formation', 'improper']]) }
+        .not_to raise_error
+    end
+
+    it 'rejects a filter that is not an array' do
+      expect { FilterDances.validate_filter!({'figure' => '*'}) }
+        .to raise_error(FilterDances::InvalidFilter)
+    end
+
+    it 'rejects filters nested too deeply' do
+      filter = ['figure', '*']
+      FilterDances::MAX_FILTER_DEPTH.times { filter = ['and', filter] }
+      expect { FilterDances.validate_filter!(filter) }.to raise_error(FilterDances::InvalidFilter)
+    end
+
+    it 'rejects filters with too many nodes' do
+      filter = ['or'] + Array.new(FilterDances::MAX_FILTER_NODES) { ['figure', '*'] }
+      expect { FilterDances.validate_filter!(filter) }.to raise_error(FilterDances::InvalidFilter)
+    end
+
+    it 'rejects an overlong string term' do
+      filter = ['title', 'x' * (FilterDances::MAX_FILTER_STRING_LENGTH + 1)]
+      expect { FilterDances.validate_filter!(filter) }.to raise_error(FilterDances::InvalidFilter)
+    end
+
+    it 'refuses to run a too-deep filter through filter_dances' do
+      filter = ['figure', '*']
+      FilterDances::MAX_FILTER_DEPTH.times { filter = ['no', filter] }
+      expect { FilterDances.filter_dances(filter, dialect: JSLibFigure.default_dialect) }
+        .to raise_error(FilterDances::InvalidFilter)
+    end
+  end
+
   it 'filter_result_to_json' do
     dance = FactoryGirl.build(:dance, hook: "gentlespoons to the left")
     dialect = JSLibFigure.test_dialect
