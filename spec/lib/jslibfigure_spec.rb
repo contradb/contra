@@ -112,6 +112,25 @@ RSpec.describe JSLibFigure do
       expect(JSLibFigure.deslugify_move('box-the-gnat')).to eq('box the gnat')
     end
 
+    it 'deslugify_move returns nil for malformed or unknown slugs instead of raising' do
+      ['(', ')', '[', 'box-the-gnat(', 'box(.*)gnat', 'a b', 'flibbergibit', ''].each do |slug|
+        expect(JSLibFigure.deslugify_move(slug)).to be_nil
+      end
+    end
+
+    it 'deslugify_move returns nil for a non-string' do
+      expect(JSLibFigure.deslugify_move(nil)).to be_nil
+      expect(JSLibFigure.deslugify_move(['box-the-gnat'])).to be_nil
+    end
+
+    it 'deslugify_move is case insensitive' do
+      expect(JSLibFigure.deslugify_move('BOX-THE-GNAT')).to eq('box the gnat')
+    end
+
+    it 'deslugify_move accepts the space-separated slug used by some figure links' do
+      expect(JSLibFigure.deslugify_move('see saw')).to eq('see saw')
+    end
+
     JSLibFigure.moves.each do |move|
       it "#{move.inspect} >> slugify_move >> deslugify_move == #{move.inspect}" do
         expect(JSLibFigure.deslugify_move(JSLibFigure.slugify_move(move))).to eq(move)
