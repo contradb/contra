@@ -90,7 +90,7 @@ class ProgramsController < ApplicationController
     @program.destroy
     respond_to do |format|
       coming_from_program_view = /.*\/programs\/.+/ =~ request.referrer
-      url = coming_from_program_view ? user : request.referrer
+      url = coming_from_program_view ? user : safe_referer_path(root_path)
       format.html {redirect_to url, notice: 'Program was successfully destroyed.' }
       format.json { head :no_content }
     end

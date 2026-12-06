@@ -53,6 +53,10 @@ Rails.application.configure do
   # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
   # TODO fix to CONTRA_DOMAIN CONTRADB_DOMAIN being set should make this true:
   config.force_ssl = true
+
+  # Rails refuses cross-host redirects by default. ApplicationController also
+  # validates every Referer / stored return path with `same_origin_path`, so a
+  # link from another site cannot choose where the user lands.
   
   # Use the lowest log level to ensure availability of diagnostic information
   # when problems arise.

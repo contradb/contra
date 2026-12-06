@@ -65,7 +65,7 @@ class DancesController < ApplicationController
       format.json { head :no_content }
       format.html do
         coming_from_dance_view = /.*\/dances\/.+/ =~ request.referrer
-        url = coming_from_dance_view ? user : request.referrer
+        url = coming_from_dance_view ? user : safe_referer_path(root_path)
         redirect_to url, notice: 'Dance was successfully destroyed.'
       end
     end
