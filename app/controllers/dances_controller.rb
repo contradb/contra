@@ -109,8 +109,10 @@ class DancesController < ApplicationController
     end
 
     def figure_query_param
-      # params.permit(:draw, :columns, :order, :start, :length, :search, :format, excludeMoves: [], figureQuery: [])
-      params.permit!['figureQuery']
+      # Only the figure filter is read from this request. Permit that subtree
+      # alone (the datatable sends the filter as nested hashes with numeric
+      # keys) instead of permitting the whole params object.
+      params.slice(:figureQuery).permit(figureQuery: {})[:figureQuery]
     end
 
     def dance_params_with_real_choreographer(c)
