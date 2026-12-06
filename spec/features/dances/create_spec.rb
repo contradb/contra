@@ -5,7 +5,7 @@ require 'support/scrutinize_layout'
 describe 'Creating dances', js: true do
   include DancesHelper
 
-  let!(:cary_ravitz) { FactoryGirl.create(:choreographer, name: 'Cary Ravitz') }
+  let!(:cary_ravitz) { FactoryBot.create(:choreographer, name: 'Cary Ravitz') }
 
   it 'creates a new dance with non-javascript data' do
     with_login do

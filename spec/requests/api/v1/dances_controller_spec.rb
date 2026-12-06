@@ -29,8 +29,8 @@ RSpec.describe Api::V1::DancesController do
     end
 
     it "does not return other users' sketchbook dances to anonymous callers" do
-      public_dance = FactoryGirl.create(:dance, publish: :all)
-      sketchbook_dance = FactoryGirl.create(:dance, publish: :sketchbook)
+      public_dance = FactoryBot.create(:dance, publish: :all)
+      sketchbook_dance = FactoryBot.create(:dance, publish: :sketchbook)
       post(api_v1_dances_path, params: {}, headers: headers)
       titles = JSON.parse(response.body)['dances'].map {|dance| dance['title']}
       expect(titles).to eq([public_dance.title])

@@ -62,9 +62,9 @@ RSpec.describe ProgramsController, type: :controller do
     end
 
     it "includes the current user's own sketchbook dances but not other users' sketchbook dances" do
-      user = FactoryGirl.create(:user)
+      user = FactoryBot.create(:user)
       sign_in user
-      own_sketchbook = FactoryGirl.create(:dance, publish: :sketchbook, user: user)
+      own_sketchbook = FactoryBot.create(:dance, publish: :sketchbook, user: user)
       get :new, params: {}
       json = JSON.parse(assigns(:dance_autocomplete_hash_json))
       titles = json.map {|d| d['title']}

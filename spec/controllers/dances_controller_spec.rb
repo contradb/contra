@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe DancesController, type: :controller do
 
-  let!(:existing_choreographer) { FactoryGirl.create(:choreographer, name: 'Albacore Tuner') }
+  let!(:existing_choreographer) { FactoryBot.create(:choreographer, name: 'Albacore Tuner') }
 
   # This should return the minimal set of attributes required to create a valid
   # Dance. As you add validations to Dance, be sure to
@@ -62,23 +62,23 @@ RSpec.describe DancesController, type: :controller do
     end
 
     describe "copying a dance" do
-      let(:other_user) { FactoryGirl.create(:user) }
+      let(:other_user) { FactoryBot.create(:user) }
 
       it "does not disclose another user's private dance" do
-        private_dance = FactoryGirl.create(:dance, user: other_user, publish: :off)
+        private_dance = FactoryBot.create(:dance, user: other_user, publish: :off)
         expect {
           get :new, params: {copy_dance_id: private_dance.to_param}
         }.to raise_error(ActiveRecord::RecordNotFound)
       end
 
       it "allows copying another user's published dance" do
-        dance = FactoryGirl.create(:dance, user: other_user, publish: :all)
+        dance = FactoryBot.create(:dance, user: other_user, publish: :all)
         get :new, params: {copy_dance_id: dance.to_param}
         expect(assigns(:dance).title).to eq("#{dance.title} variation")
       end
 
       it "allows copying the current user's own private dance" do
-        dance = FactoryGirl.create(:dance, user: subject.current_user, publish: :off)
+        dance = FactoryBot.create(:dance, user: subject.current_user, publish: :off)
         get :new, params: {copy_dance_id: dance.to_param}
         expect(assigns(:dance).title).to eq("#{dance.title} variation")
       end
@@ -210,7 +210,7 @@ RSpec.describe DancesController, type: :controller do
 
       it "lets an admin create the choreographer from the dance form" do
         @request.env["devise.mapping"] = Devise.mappings[:user]
-        sign_in FactoryGirl.create(:user, admin: true)
+        sign_in FactoryBot.create(:user, admin: true)
 
         expect {
           post :create, params: {:dance => valid_attributes.merge(choreographer_name: new_choreographer_name)}

@@ -60,8 +60,8 @@ RSpec.describe UsersController, type: :controller do
   end
 
   describe "PUT #update_preferences" do
-    let!(:victim) { FactoryGirl.create(:user, moderation: :owner, news_email: true) }
-    let!(:attacker) { FactoryGirl.create(:user, moderation: :collaborative, news_email: true) }
+    let!(:victim) { FactoryBot.create(:user, moderation: :owner, news_email: true) }
+    let!(:attacker) { FactoryBot.create(:user, moderation: :collaborative, news_email: true) }
 
     it "only updates the signed-in user, not the user id in the path" do
       sign_in attacker
