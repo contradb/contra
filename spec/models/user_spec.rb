@@ -1,6 +1,16 @@
 require 'rails_helper'
 
 describe User do
+  describe 'devise modules' do
+    it 'locks the account after repeated failed sign-ins' do
+      expect(User.devise_modules).to include(:lockable)
+    end
+
+    it 'expires sessions after a period of inactivity' do
+      expect(User.devise_modules).to include(:timeoutable)
+    end
+  end
+
   describe 'validation' do
     it 'works' do
       expect(FactoryBot.build(:user)).to be_valid

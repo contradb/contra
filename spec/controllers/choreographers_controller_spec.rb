@@ -213,7 +213,7 @@ RSpec.describe ChoreographersController, type: :controller do
     before(:each) do
       # `id 1` is reserved for the unknown choreographer. Advance the sequence
       # so the choreographers created by these examples get a higher id.
-      FactoryGirl.create(:choreographer).delete
+      FactoryBot.create(:choreographer).delete
     end
 
     it "destroys the requested choreographer" do

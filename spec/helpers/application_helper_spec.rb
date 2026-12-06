@@ -13,12 +13,12 @@ describe DancesHelper, type: :helper do
   describe 'guess_title_text' do
     it 'prefers @titlebar' do
       helper.instance_variable_set(:@titlebar, 'Custom Title')
-      helper.instance_variable_set(:@dance, FactoryGirl.build(:dance, title: 'Other'))
+      helper.instance_variable_set(:@dance, FactoryBot.build(:dance, title: 'Other'))
       expect(helper.guess_title_text('dances')).to eq('Custom Title | Dance | Contra')
     end
 
     it 'uses the singularized controller instance variable' do
-      helper.instance_variable_set(:@dance, FactoryGirl.build(:dance, title: 'My Dance'))
+      helper.instance_variable_set(:@dance, FactoryBot.build(:dance, title: 'My Dance'))
       expect(helper.guess_title_text('dances')).to eq('My Dance | Dance | Contra')
     end
 

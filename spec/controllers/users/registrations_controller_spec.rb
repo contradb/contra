@@ -57,7 +57,7 @@ RSpec.describe Users::RegistrationsController, type: :controller do
       end
 
       it "does not promote a registrant once an administrator exists" do
-        FactoryGirl.create(:user, admin: true)
+        FactoryBot.create(:user, admin: true)
 
         post :create, params: sign_up_params('later@example.com').
           merge(admin_bootstrap_token: 'deployment-bootstrap-token')

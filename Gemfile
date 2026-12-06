@@ -63,6 +63,9 @@ gem 'sprockets-rails'
 
 gem 'devise'
 
+# Throttle login, password-reset and registration attempts (F-08).
+gem 'rack-attack', '~> 6.8'
+
 gem 'redcarpet'
 
 gem 'rails-controller-testing'
