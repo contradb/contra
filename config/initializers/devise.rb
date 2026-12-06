@@ -261,12 +261,20 @@ Devise.setup do |config|
   #   manager.intercept_401 = false
   #   manager.default_strategies(scope: :user).unshift :some_external_strategy
 
-    # This cookie is used from react to figure out if the user is logged in or not.
-    # I couldn't figure out how to test this from a controller | request spec, so
-    # it's tested indirectly by the react feature that uses it:
-    # "'verified by me' and 'not verified by me' checkboxes are disabled when not logged in"
+    # This cookie is only a UI hint for React: it says "someone is signed in".
+    # It must never be used for authorization (the server checks current_user),
+    # and it must not carry the user's role. Signing it means a visitor cannot
+    # change the hint by writing `signed_in=admin`. Admin-only controls are
+    # driven by the server-rendered `current-user-json` block instead.
+    #
+    # Tested by spec/requests/signed_in_cookie_spec.rb and the React feature
+    # specs for the "verified by me" and "private" filters.
     Warden::Manager.after_set_user do |user,auth,opts|
-      auth.cookies[:signed_in] = user.admin? ? 'admin' : 'user'
+      auth.cookies.signed[:signed_in] = {
+        value: true,
+        same_site: :lax,
+        secure: Rails.env.production?
+      }
     end
 
     Warden::Manager.before_logout do |user,auth,opts|

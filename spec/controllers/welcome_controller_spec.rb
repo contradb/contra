@@ -27,4 +27,23 @@ RSpec.describe WelcomeController, type: :controller do
       expect(assigns(:dialect_json)).to eq(JSLibFigure.default_dialect.to_json)
     end
   end
+
+  describe "GET #search" do
+    it "tells the search UI that an anonymous visitor is not an admin" do
+      get :search, params: {}
+      expect(assigns(:current_user_is_admin)).to eq(false)
+    end
+
+    it "tells the search UI that an ordinary user is not an admin" do
+      sign_in FactoryGirl.create(:user)
+      get :search, params: {}
+      expect(assigns(:current_user_is_admin)).to eq(false)
+    end
+
+    it "tells the search UI that an admin is an admin" do
+      sign_in FactoryGirl.create(:user, admin: true)
+      get :search, params: {}
+      expect(assigns(:current_user_is_admin)).to eq(true)
+    end
+  end
 end
