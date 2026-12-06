@@ -59,7 +59,7 @@ sudo -u ubuntu -g rails sed -i '1s|^|. /home/ubuntu/rails-env.sh\n\n|' /home/ubu
 sudo -u ubuntu -g rails bash -c "echo 'for f in /home/ubuntu/rails-env.d/*; do  . \$f ; done' > /home/ubuntu/rails-env.sh"
 sudo -u ubuntu -g rails chmod 755 /home/ubuntu/rails-env.sh
 
-sudo -u ubuntu -g rails git clone 'https://github.com/contradb/contra.git' --branch $BRANCH /home/ubuntu/contra
+sudo -u ubuntu -g rails git clone 'https://github.com/contradb/contra.git' --branch "$BRANCH" /home/ubuntu/contra
 
 sudo -u ubuntu -g rails mkdir /home/ubuntu/contra/tmp
 sudo chgrp rails  /home/ubuntu/contra/log

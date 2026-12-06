@@ -8,8 +8,8 @@ resource "aws_vpc" "contra_vpc" {
 }
 
 resource "aws_eip" "web_ip" {
+  # The AWS provider made EIPs VPC-only and removed this argument (v5).
   instance = aws_instance.server.id
-  vpc      = true
   tags = {
     Name = "contradb"
   }
