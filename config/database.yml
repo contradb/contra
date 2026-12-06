@@ -40,5 +40,10 @@ production:
   # The username can be either ubuntu or contradbd, both same pw
   # but it seems that psql just knows we're authentic by our user id,
   # and doesn't care about the password.
-  password: CONTRADB_PRODUCTION_PASSWORD_GOES_HERE
+  #
+  # The password is generated on the host by
+  # terraform/provisioning/database-password and exported from
+  # /home/ubuntu/rails-env.d/database-password. It is deliberately not stored
+  # in this file or in Terraform state.
+  password: <%= ENV.fetch('CONTRADB_DATABASE_PASSWORD') %>
   database: contraprod
