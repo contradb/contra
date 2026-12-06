@@ -104,6 +104,44 @@ terminate instances launched from the old one, and rotate the key and
 credentials rather than assuming the old image is safe. Terraform state and
 Packer manifests must also be treated as sensitive.
 
+## Database password and Terraform state
+
+The production PostgreSQL password is generated on the instance by
+`terraform/provisioning/database-password` (called from
+`provisioning/rails`) and written to
+`/home/ubuntu/rails-env.d/database-password` with mode 0640, owner
+`ubuntu:rails`. `config/database.yml` reads it from
+`CONTRADB_DATABASE_PASSWORD`, so the value is not stored in the repository, in
+Terraform configuration, in `remote-exec` output, or in Terraform state.
+Provisioning applies the password to the `contradbd` and `ubuntu` roles over
+stdin; it is never a command-line argument, so it does not appear in the
+process list.
+
+To rotate the password on a running instance:
+
+```
+sudo /home/ubuntu/contra/terraform/provisioning/database-password --rotate
+sudo systemctl restart puma
+```
+
+The script generates a new password, alters both roles, and replaces the env
+file atomically. Any external client that used the old password must be
+updated; Postgres is not exposed publicly.
+
+On an instance built by the old provisioning script, `config/database.yml` was
+edited in place with `sed`, so it is a locally modified tracked file. Before
+deploying this change there, run `git checkout -- config/database.yml` on the
+instance (the old value is no longer needed) and then let provisioning rotate
+the password.
+
+Terraform state still deserves protection: state written before this change
+may contain the old generated password, and future resources may carry other
+sensitive values. Keep the state bucket private, enable default SSE-KMS (or
+SSE-S3) encryption and versioning, restrict `s3:GetObject`/`s3:PutObject` on
+the bucket to the deploy role, and never commit `.tfstate` or plan files
+(they are ignored). If an old state file is exposed, rotate the database
+password (above) as well as the Rails master key.
+
 ## Decide if you want a domain name.
 
 If you do want a domain name, you may need to buy one. Later you'll need some extra steps marked "DNS-only"
