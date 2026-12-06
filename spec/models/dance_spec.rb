@@ -172,6 +172,51 @@ RSpec.describe Dance, type: :model do
     expect(dance.notes).to eq('dance-notes almond dance-notes')
   end
 
+  describe 'resource limits' do
+    it 'rejects notes over the maximum length' do
+      dance = FactoryGirl.build(:dance, notes: 'x' * (Dance::NOTES_MAX_LENGTH + 1))
+      expect(dance).not_to be_valid
+      expect(dance.errors[:notes]).to be_present
+    end
+
+    it 'accepts notes at the maximum length' do
+      dance = FactoryGirl.build(:dance, notes: 'x' * Dance::NOTES_MAX_LENGTH)
+      expect(dance).to be_valid
+    end
+
+    it 'rejects a preamble over the maximum length' do
+      dance = FactoryGirl.build(:dance, preamble: 'x' * (Dance::PREAMBLE_MAX_LENGTH + 1))
+      expect(dance).not_to be_valid
+      expect(dance.errors[:preamble]).to be_present
+    end
+
+    it 'rejects a hook over HOOK_MAX_LENGTH' do
+      dance = FactoryGirl.build(:dance, hook: 'x' * (Dance::HOOK_MAX_LENGTH + 1))
+      expect(dance).not_to be_valid
+      expect(dance.errors[:hook]).to be_present
+    end
+
+    it 'rejects more than FIGURES_MAX_COUNT figures' do
+      dance = FactoryGirl.build(:dance)
+      dance.figures = Array.new(Dance::FIGURES_MAX_COUNT + 1) { {'move' => 'swing', 'parameter_values' => []} }
+      expect(dance).not_to be_valid
+      expect(dance.errors[:figures_json]).to be_present
+    end
+
+    it 'accepts FIGURES_MAX_COUNT figures' do
+      dance = FactoryGirl.build(:dance)
+      dance.figures = Array.new(Dance::FIGURES_MAX_COUNT) { {'move' => 'swing', 'parameter_values' => []} }
+      expect(dance).to be_valid
+    end
+
+    it 'rejects invalid figures JSON' do
+      dance = FactoryGirl.build(:dance)
+      dance.figures_json = '[{"move":'
+      expect(dance).not_to be_valid
+      expect(dance.errors[:figures_json]).to be_present
+    end
+  end
+
   describe 'tags' do
     let (:dut) {FactoryBot.create(:dut)}
 

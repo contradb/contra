@@ -94,6 +94,35 @@ describe Program, type: :model do
     end
   end
 
+  describe 'resource limits' do
+    it 'rejects more than MAX_ACTIVITIES activities' do
+      program = FactoryGirl.build(:program)
+      (Program::MAX_ACTIVITIES + 1).times {|i| program.activities.build(index: i, text: "activity #{i}")}
+      expect(program).not_to be_valid
+      expect(program.errors[:activities]).to be_present
+    end
+
+    it 'accepts MAX_ACTIVITIES activities' do
+      program = FactoryGirl.build(:program)
+      Program::MAX_ACTIVITIES.times {|i| program.activities.build(index: i, text: "activity #{i}")}
+      expect(program).to be_valid
+    end
+
+    it 'rejects activity text over TEXT_MAX_LENGTH' do
+      activity = Activity.new(program: FactoryGirl.create(:program), index: 0,
+                              text: 'x' * (Activity::TEXT_MAX_LENGTH + 1))
+      expect(activity).not_to be_valid
+      expect(activity.errors[:text]).to be_present
+    end
+
+    it 'refuses to append activities past the limit' do
+      program = FactoryGirl.create(:program)
+      allow(program.activities).to receive(:count).and_return(Program::MAX_ACTIVITIES)
+      expect { program.append_new_activity(text: 'one too many') }
+        .to raise_error(ActiveRecord::RecordInvalid)
+    end
+  end
+
   it '#destroy also destroys activities but not dances' do
     user = FactoryBot.create(:user)
     dance = FactoryBot.create(:dance, user: user)

@@ -1,10 +1,19 @@
 require 'json'
 
 class Dance < ApplicationRecord
+  NOTES_MAX_LENGTH = 10_000
+  PREAMBLE_MAX_LENGTH = 10_000
+  FIGURES_MAX_COUNT = 200
+  HOOK_MAX_LENGTH = 50
+
   belongs_to :user
   belongs_to :choreographer
   validates :title, length: { in: 3..100 }
   validates :start_type, length: { in: 1..100 }
+  validates :notes, length: { maximum: NOTES_MAX_LENGTH }, allow_nil: true
+  validates :preamble, length: { maximum: PREAMBLE_MAX_LENGTH }, allow_nil: true
+  validates :hook, length: { maximum: HOOK_MAX_LENGTH }, allow_nil: true
+  validate :figures_within_limit
   accepts_nested_attributes_for :choreographer
   has_many :duts, dependent: :destroy
   has_many :tags, through: :duts
@@ -100,7 +109,17 @@ class Dance < ApplicationRecord
     preceders
   end
 
-  HOOK_MAX_LENGTH = 50
+  # Keep an individual dance from turning into an unbounded blob: figures_json
+  # is rendered and searched on every request, and MiniRacer evaluates it under
+  # a single shared isolate.
+  def figures_within_limit
+    parsed = figures
+    if parsed.is_a?(Array) && parsed.length > FIGURES_MAX_COUNT
+      errors.add(:figures_json, "has more than #{FIGURES_MAX_COUNT} figures")
+    end
+  rescue JSON::ParserError, TypeError
+    errors.add(:figures_json, 'is not valid JSON')
+  end
 
   # modify dance text in-place to be in dialect (model shouldn't be saved in this state, it's for setting up forms)
   def set_text_to_dialect(dialect)
