@@ -213,3 +213,19 @@ where:
 ## Test
 
 Visit the site and make sure it works.
+
+## Phase 7: Ubuntu 24.04, PostgreSQL 19, Puma 8
+
+The Packer template now builds from Ubuntu 24.04 (noble), installs PostgreSQL
+19 from PGDG, and the app runs Puma 8. Validate the template with:
+
+```bash
+cd terraform
+packer validate ./packer.json.pkr.hcl
+```
+
+The build needs AWS credentials and uses `t3.medium` for the one-off compile.
+A new AMI does not upgrade an existing database: follow
+[POSTGRES_19.md](POSTGRES_19.md) for the dump/restore, verification and rollback
+procedure. The production cutover still needs the maintenance window and
+production access; it is not part of a normal redeploy.

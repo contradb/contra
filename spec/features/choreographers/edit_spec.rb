@@ -2,7 +2,7 @@ require 'rails_helper'
 
 describe 'Editing choreographer' do
   describe 'auth' do
-    let (:choreographer) {FactoryGirl.create(:choreographer)}
+    let (:choreographer) {FactoryBot.create(:choreographer)}
     # These feature specs were mostly used to tdd out the new
     # definition of authenticate_administrator!. If you delete them,
     # make sure that's still tested.

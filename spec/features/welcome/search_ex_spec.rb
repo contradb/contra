@@ -4,17 +4,17 @@ require 'rails_helper'
 
 describe "SearchExEditors", js: true do
   let (:dances) {
-    dances = [:dance, :box_the_gnat_contra, :call_me].map {|d| FactoryGirl.create(d)}
+    dances = [:dance, :box_the_gnat_contra, :call_me].map {|d| FactoryBot.create(d)}
     tag_all_dances
     dances
   }
 
-  let (:dance) {FactoryGirl.create(:box_the_gnat_contra, created_at: DateTime.now - 10.years, updated_at: DateTime.now - 1.week, publish: :all)}
+  let (:dance) {FactoryBot.create(:box_the_gnat_contra, created_at: DateTime.now - 10.years, updated_at: DateTime.now - 1.week, publish: :all)}
 
   it 'shows only dances visible to current user' do
     with_login do |user|
-      dance2 = FactoryGirl.create(:box_the_gnat_contra, title: "this dance should be visible", publish: :off, user: user)
-      dance3 = FactoryGirl.create(:box_the_gnat_contra, title: "this dance should be invisible", publish: :off)
+      dance2 = FactoryBot.create(:box_the_gnat_contra, title: "this dance should be visible", publish: :off, user: user)
+      dance3 = FactoryBot.create(:box_the_gnat_contra, title: "this dance should be invisible", publish: :off)
       tag_all_dances
       visit search_path
       check('ez-sketchbooks')
@@ -41,7 +41,7 @@ describe "SearchExEditors", js: true do
   end
 
   it "searches for the problematicly named figure \"Rory O'More\" work" do
-    rory = FactoryGirl.create(:dance_with_a_rory_o_more)
+    rory = FactoryBot.create(:dance_with_a_rory_o_more)
     tag_all_dances
     visit search_path
     select "Rory O'More"
@@ -52,7 +52,7 @@ describe "SearchExEditors", js: true do
 
   it "'not' filter works" do
     dance
-    only_a_swing = FactoryGirl.create(:dance_with_a_swing)
+    only_a_swing = FactoryBot.create(:dance_with_a_swing)
     tag_all_dances
     visit search_path
     expect(page).to have_text(only_a_swing.title)
@@ -317,7 +317,7 @@ describe "SearchExEditors", js: true do
 
       it "circle right finds only a dance with circle right" do
         visit search_path
-        right = FactoryGirl.create(:dance_with_a_circle_right)
+        right = FactoryBot.create(:dance_with_a_circle_right)
         dances
         select('circle')
         toggle_figure_search_ex_parameters
@@ -407,7 +407,7 @@ describe "SearchExEditors", js: true do
       it "allemande with ladles finds only 'Box the Gnat'" do
         dances
         visit search_path
-        allemande = FactoryGirl.create(:dance_with_a_gentlespoons_allemande_left_once)
+        allemande = FactoryBot.create(:dance_with_a_gentlespoons_allemande_left_once)
 
         select('allemande')
         toggle_figure_search_ex_parameters
@@ -448,7 +448,7 @@ describe "SearchExEditors", js: true do
       end
 
       it "allemande with allemande left finds only 'Just Allemande'" do
-        allemande = FactoryGirl.create(:dance_with_a_gentlespoons_allemande_left_once)
+        allemande = FactoryBot.create(:dance_with_a_gentlespoons_allemande_left_once)
         dances
         visit search_path
 
@@ -465,7 +465,7 @@ describe "SearchExEditors", js: true do
 
 
       it "allemande once around works" do
-        allemande = FactoryGirl.create(:dance_with_a_gentlespoons_allemande_left_once)
+        allemande = FactoryBot.create(:dance_with_a_gentlespoons_allemande_left_once)
         dances
         visit search_path
 
@@ -482,10 +482,10 @@ describe "SearchExEditors", js: true do
 
 
       it "text input keywords work" do
-        apple = FactoryGirl.create(:dance_with_a_custom, custom_text: 'apple', title: 'just apple')
-        banana = FactoryGirl.create(:dance_with_a_custom, custom_text: 'banana', title: 'just banana')
-        orange = FactoryGirl.create(:dance_with_a_custom, custom_text: 'orange', title: 'just orange')
-        apple_banana = FactoryGirl.create(:dance_with_a_custom, custom_text: 'apple banana', title: 'apple_banana')
+        apple = FactoryBot.create(:dance_with_a_custom, custom_text: 'apple', title: 'just apple')
+        banana = FactoryBot.create(:dance_with_a_custom, custom_text: 'banana', title: 'just banana')
+        orange = FactoryBot.create(:dance_with_a_custom, custom_text: 'orange', title: 'just orange')
+        apple_banana = FactoryBot.create(:dance_with_a_custom, custom_text: 'apple banana', title: 'apple_banana')
 
         dances
         visit search_path
@@ -505,7 +505,7 @@ describe "SearchExEditors", js: true do
       it "wrist grip filter works" do
         dances
         visit search_path
-        grip = FactoryGirl.create(:dance_with_a_wrist_grip_star)
+        grip = FactoryBot.create(:dance_with_a_wrist_grip_star)
 
         select('star')
         toggle_figure_search_ex_parameters
@@ -520,9 +520,9 @@ describe "SearchExEditors", js: true do
       end
 
       it "facing filter works" do
-        fb = FactoryGirl.create(:dance_with_a_down_the_hall, march_facing: 'forward then backward')
-        f = FactoryGirl.create(:dance_with_a_down_the_hall, march_facing: 'forward')
-        b = FactoryGirl.create(:dance_with_a_down_the_hall, march_facing: 'backward')
+        fb = FactoryBot.create(:dance_with_a_down_the_hall, march_facing: 'forward then backward')
+        f = FactoryBot.create(:dance_with_a_down_the_hall, march_facing: 'forward')
+        b = FactoryBot.create(:dance_with_a_down_the_hall, march_facing: 'backward')
         tag_all_dances
         visit search_path
 
@@ -536,10 +536,10 @@ describe "SearchExEditors", js: true do
       end
 
       it "down the hall ender filter works" do
-        ta = FactoryGirl.create(:dance_with_a_down_the_hall, down_the_hall_ender: 'turn-alone', title: 'dth_alone')
-        tc = FactoryGirl.create(:dance_with_a_down_the_hall, down_the_hall_ender: 'turn-couple', title: 'dth_couples')
-        circle = FactoryGirl.create(:dance_with_a_down_the_hall, down_the_hall_ender: 'circle', title: 'dth_circle')
-        unspec = FactoryGirl.create(:dance_with_a_down_the_hall, down_the_hall_ender: '', title: 'dth_unspec')
+        ta = FactoryBot.create(:dance_with_a_down_the_hall, down_the_hall_ender: 'turn-alone', title: 'dth_alone')
+        tc = FactoryBot.create(:dance_with_a_down_the_hall, down_the_hall_ender: 'turn-couple', title: 'dth_couples')
+        circle = FactoryBot.create(:dance_with_a_down_the_hall, down_the_hall_ender: 'circle', title: 'dth_circle')
+        unspec = FactoryBot.create(:dance_with_a_down_the_hall, down_the_hall_ender: '', title: 'dth_unspec')
         tag_all_dances
         visit search_path
 
@@ -555,7 +555,7 @@ describe "SearchExEditors", js: true do
       end
 
       it "half_or_full filter works" do
-        poussette = FactoryGirl.create(:dance_with_a_full_poussette)
+        poussette = FactoryBot.create(:dance_with_a_full_poussette)
         dances
         visit search_path
 
@@ -571,7 +571,7 @@ describe "SearchExEditors", js: true do
       end
 
       it "hey_length filter works" do
-        hey_dances = %w(ladles%%1 half ladles%%2 full).map {|hey_length| FactoryGirl.create(:dance_with_a_hey, hey_length: hey_length)}
+        hey_dances = %w(ladles%%1 half ladles%%2 full).map {|hey_length| FactoryBot.create(:dance_with_a_hey, hey_length: hey_length)}
         hey_lengths = ['less than half',
                        'half',
                        'between half and full',
@@ -597,8 +597,8 @@ describe "SearchExEditors", js: true do
       end
 
       it 'aliases are subsets' do
-        do_si_do = FactoryGirl.create(:dance_with_a_do_si_do)
-        see_saw = FactoryGirl.create(:dance_with_a_see_saw)
+        do_si_do = FactoryBot.create(:dance_with_a_do_si_do)
+        see_saw = FactoryBot.create(:dance_with_a_see_saw)
         tag_all_dances
         visit search_path
         select('see saw')
@@ -621,10 +621,10 @@ describe "SearchExEditors", js: true do
 
   describe 'CompareSearchEx' do
     it 'works' do
-      get_there = FactoryGirl.create(:you_cant_get_there_from_here)
+      get_there = FactoryBot.create(:you_cant_get_there_from_here)
       dances
       all_dances = dances + [get_there]
-      FactoryGirl.create(:dut, dance: get_there, tag: Tag.find_by!(name: 'verified'))
+      FactoryBot.create(:dut, dance: get_there, tag: Tag.find_by!(name: 'verified'))
       visit search_path
       select('compare')
       select('≠')
@@ -672,7 +672,7 @@ describe "SearchExEditors", js: true do
 
     it 'figure filter dancers' do
       expect_any_instance_of(WelcomeController).to receive(:dialect).and_return(JSLibFigure.test_dialect)
-      allemande = FactoryGirl.create(:dance_with_a_gentlespoons_allemande_left_once)
+      allemande = FactoryBot.create(:dance_with_a_gentlespoons_allemande_left_once)
       dances
       visit search_path
 
@@ -769,9 +769,9 @@ describe "SearchExEditors", js: true do
     /\A#{string}\z/
   end
 
-  def tag_all_dances(tag: FactoryGirl.create(:tag, :verified), user: FactoryGirl.create(:user))
+  def tag_all_dances(tag: FactoryBot.create(:tag, :verified), user: FactoryBot.create(:user))
     Dance.all.each do |dance|
-      FactoryGirl.create(:dut, dance: dance, tag: tag, user: user) unless Dut.find_by(dance_id: dance.id, tag_id: tag.id, user_id: user.id)
+      FactoryBot.create(:dut, dance: dance, tag: tag, user: user) unless Dut.find_by(dance_id: dance.id, tag_id: tag.id, user_id: user.id)
     end
   end
 

@@ -76,7 +76,7 @@ describe 'Dialect page', js: true do
 
     it 'no radios are lit when user loads page with unusual dancer idioms' do
       with_login do |user|
-        FactoryGirl.create(:dancer_idiom, user: user, term: 'ladle', substitution: 'ladle chicken')
+        FactoryBot.create(:dancer_idiom, user: user, term: 'ladle', substitution: 'ladle chicken')
         visit '/dialect'
         expect_no_pressed_radios
       end
@@ -202,7 +202,7 @@ describe 'Dialect page', js: true do
 
       it 'works on existing idiom' do
         with_login do |user|
-          idiom = FactoryGirl.create(:move_idiom, user: user, term: 'gate', substitution: 'flip')
+          idiom = FactoryBot.create(:move_idiom, user: user, term: 'gate', substitution: 'flip')
           visit '/dialect'
           show_advanced_options
           expect(page).to have_idiom(idiom)
@@ -227,7 +227,7 @@ describe 'Dialect page', js: true do
 
     it 'reenable stored terms that are deleted' do
       with_login do |user|
-        FactoryGirl.create(:move_idiom, user: user, term: 'gate', substitution: 'flip')
+        FactoryBot.create(:move_idiom, user: user, term: 'gate', substitution: 'flip')
         visit '/dialect'
         show_advanced_options
         expect(page).to have_css('option[value=gate][disabled]')
@@ -257,8 +257,8 @@ describe 'Dialect page', js: true do
 
   it 'Restore Default Dialect button works' do
     with_login do |user|
-      dancer_idiom = FactoryGirl.create(:dancer_idiom, user: user, term: 'gentlespoons', substitution: 'brontosauruses')
-      move_idiom = FactoryGirl.create(:move_idiom, user: user, term: 'allemande', substitution: 'almond')
+      dancer_idiom = FactoryBot.create(:dancer_idiom, user: user, term: 'gentlespoons', substitution: 'brontosauruses')
+      move_idiom = FactoryBot.create(:move_idiom, user: user, term: 'allemande', substitution: 'almond')
 
       expect(user.idioms).to be_present
 
@@ -279,7 +279,7 @@ describe 'Dialect page', js: true do
   describe 'advanced show button' do
     it 'hides and shows idiom editors' do
       with_login do |user|
-        idiom = FactoryGirl.create(:move_idiom, user: user, term: 'slice', substitution: 'yearn')
+        idiom = FactoryBot.create(:move_idiom, user: user, term: 'slice', substitution: 'yearn')
         visit '/dialect'
         expect(page).to_not have_idiom(idiom)
         expect(page).to have_css('.dialect-advanced-toggle-button')
@@ -299,7 +299,7 @@ describe 'Dialect page', js: true do
     it 'shows only when there are many-to-1 dialects' do
       with_login do |user|
         slow_down_velociraptor = 'Slow Down, Velociraptor!'
-        FactoryGirl.create(:dancer_idiom, user: user, term: 'gentlespoons', substitution: 'ladles')
+        FactoryBot.create(:dancer_idiom, user: user, term: 'gentlespoons', substitution: 'ladles')
         visit '/dialect'
         expect(page).to have_css('h1', text: slow_down_velociraptor)
         expect(page).to have_words('fix a few of: ladles → ladles gentlespoons → ladles')
@@ -367,14 +367,14 @@ describe 'Dialect page', js: true do
   end
 
   def make_larks_and_robins_in_db(user)
-    FactoryGirl.create(:dancer_idiom, user: user, term: 'gentlespoon', substitution: 'lark')
-    FactoryGirl.create(:dancer_idiom, user: user, term: 'gentlespoons', substitution: 'larks')
-    FactoryGirl.create(:dancer_idiom, user: user, term: 'first gentlespoon', substitution: 'first lark')
-    FactoryGirl.create(:dancer_idiom, user: user, term: 'second gentlespoon', substitution: 'second lark')
-    FactoryGirl.create(:dancer_idiom, user: user, term: 'ladle', substitution: 'robin')
-    FactoryGirl.create(:dancer_idiom, user: user, term: 'ladles', substitution: 'robins')
-    FactoryGirl.create(:dancer_idiom, user: user, term: 'first ladle', substitution: 'first robin')
-    FactoryGirl.create(:dancer_idiom, user: user, term: 'second ladle', substitution: 'second robin')
+    FactoryBot.create(:dancer_idiom, user: user, term: 'gentlespoon', substitution: 'lark')
+    FactoryBot.create(:dancer_idiom, user: user, term: 'gentlespoons', substitution: 'larks')
+    FactoryBot.create(:dancer_idiom, user: user, term: 'first gentlespoon', substitution: 'first lark')
+    FactoryBot.create(:dancer_idiom, user: user, term: 'second gentlespoon', substitution: 'second lark')
+    FactoryBot.create(:dancer_idiom, user: user, term: 'ladle', substitution: 'robin')
+    FactoryBot.create(:dancer_idiom, user: user, term: 'ladles', substitution: 'robins')
+    FactoryBot.create(:dancer_idiom, user: user, term: 'first ladle', substitution: 'first robin')
+    FactoryBot.create(:dancer_idiom, user: user, term: 'second ladle', substitution: 'second robin')
   end
 
   def expect_ladle_substitution_to_have_glyphicon_ok
