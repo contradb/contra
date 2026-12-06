@@ -49,24 +49,27 @@ module ApplicationHelper
 
 
   def guess_title_text(controller_name)
-    looking_at_name = ActiveSupport::Inflector.singularize controller_name
-    if looking_at_name
-      looking_at = begin
-                     eval("@titlebar || @#{looking_at_name}")
-                   rescue
-                     return "Contra"
-                   end
-      if looking_at.respond_to?(:name) && looking_at.name.present?
-        "#{looking_at.name} | #{looking_at_name.capitalize} | Contra"
-      elsif looking_at.respond_to?(:title) && looking_at.title.present?
-        "#{looking_at.title} | #{looking_at_name.capitalize} | Contra"
-      elsif looking_at.is_a? String
-        "#{looking_at} | #{looking_at_name.capitalize} | Contra"
-      else
-        "#{looking_at_name.capitalize} | Contra"
-      end
-    end ||
-      "#{controller_name.capitalize} | Contra"
+    looking_at_name = ActiveSupport::Inflector.singularize controller_name.to_s
+    return "Contra" if looking_at_name.blank?
+
+    # Read the view's instance variables directly. This used to be
+    # eval("@titlebar || @#{looking_at_name}"), which made controller_name a
+    # code-injection primitive; instance_variable_get cannot execute anything.
+    looking_at = begin
+                   instance_variable_get("@titlebar") ||
+                     instance_variable_get("@#{looking_at_name}")
+                 rescue NameError
+                   return "Contra"
+                 end
+    if looking_at.respond_to?(:name) && looking_at.name.present?
+      "#{looking_at.name} | #{looking_at_name.capitalize} | Contra"
+    elsif looking_at.respond_to?(:title) && looking_at.title.present?
+      "#{looking_at.title} | #{looking_at_name.capitalize} | Contra"
+    elsif looking_at.is_a? String
+      "#{looking_at} | #{looking_at_name.capitalize} | Contra"
+    else
+      "#{looking_at_name.capitalize} | Contra"
+    end
   end
 
   def conditional_classes(test:, thens:, elses: nil, always: nil)

@@ -15,7 +15,10 @@ module JSLibFigure
   end
 
   def self.figure_to_safe_text(figure_ruby_hash, dialect)
-    self.eval("figureToSafeText(#{figure_ruby_hash.to_json},#{dialect.to_json})")
+    # function declarations such as figureToSafeText are global properties, so
+    # MiniRacer can call them directly and JSON-encode the arguments; no
+    # Ruby value is ever interpolated into JavaScript source.
+    context.call('figureToSafeText', figure_ruby_hash, dialect)
   end
 
   def self.beats(figure_ruby_hash)
@@ -247,6 +250,15 @@ module JSLibFigure
   end
 
   private
+  # Prefer `context.call(function_name, *arguments)` for new calls: MiniRacer
+  # JSON-encodes the arguments, so a value can never become JavaScript source.
+  # call() only reaches functions defined as global properties; the libfigure
+  # files define several helpers as top-level `const` arrow functions
+  # (stringInDialect, figureToHtml, ...), which are not global properties, so
+  # those still need eval(). The eval() call sites interpolate static snippets
+  # or values that are already `.to_json`/`.inspect`-escaped, and a few need a
+  # JavaScript expression (e.g. `.toHtml()`) that call() cannot express. Keep
+  # new code out of this list.
   def self.eval(string_of_javascript)
     context.eval(string_of_javascript)
   end
