@@ -2,6 +2,8 @@
 require 'rails_helper'
 
 describe 'Editing dances', js: true do
+  let!(:cary_ravitz) { FactoryGirl.create(:choreographer, name: 'Cary Ravitz') }
+
   it 'displays attributes of an existing dance' do
     with_login do |user|
       dance = FactoryGirl.create(:box_the_gnat_contra, user: user)

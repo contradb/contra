@@ -2,6 +2,8 @@ require 'rails_helper'
 
 RSpec.describe DancesController, type: :controller do
 
+  let!(:existing_choreographer) { FactoryGirl.create(:choreographer, name: 'Albacore Tuner') }
+
   # This should return the minimal set of attributes required to create a valid
   # Dance. As you add validations to Dance, be sure to
   # adjust the attributes here as well.
@@ -167,6 +169,31 @@ RSpec.describe DancesController, type: :controller do
 
       it "does not save a dance" do
         expect {post :create, params: {:dance => invalid_attributes}}.to change(Dance, :count).by(0)
+      end
+    end
+
+    context "with a choreographer that does not exist" do
+      let(:new_choreographer_name) { 'Brand New Caller' }
+
+      it "does not create a choreographer for a non-admin" do
+        expect {
+          post :create, params: {:dance => valid_attributes.merge(choreographer_name: new_choreographer_name)}
+        }.to_not change(Choreographer, :count)
+
+        expect(assigns(:dance)).to be_a_new(Dance)
+        expect(assigns(:dance).errors[:choreographer_name]).to be_present
+        expect(response).to render_template("new")
+      end
+
+      it "lets an admin create the choreographer from the dance form" do
+        @request.env["devise.mapping"] = Devise.mappings[:user]
+        sign_in FactoryGirl.create(:user, admin: true)
+
+        expect {
+          post :create, params: {:dance => valid_attributes.merge(choreographer_name: new_choreographer_name)}
+        }.to change(Choreographer, :count).by(1)
+
+        expect(Dance.last.choreographer.name).to eq(new_choreographer_name)
       end
     end
   end
