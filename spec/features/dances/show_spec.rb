@@ -163,6 +163,18 @@ describe 'Showing dances' do
     expect(page).to_not have_css('b', text: 'bold')
   end
 
+  it "sanitizes raw html in preamble and notes" do
+    payload = %q{<img src="x" onerror="alert('xss')">}
+    dance = FactoryBot.create(:dance,
+                              preamble: payload,
+                              notes: %q{<script>alert('xss')</script><u>box circulate</u>})
+    visit dance_path(dance)
+    expect(page).to_not have_css('img[onerror]')
+    expect(page.body).not_to include('onerror')
+    expect(page.body).not_to include("alert('xss')")
+    expect(page).to have_css('u', text: 'box circulate')
+  end
+
   it "shows lingo lines for hook, preamble, and dance notes" do
     dance = FactoryBot.create(:dance, notes: 'box circulate', preamble: "* first gentlespoon\n* second gentlespoon\n\n> four score and seven years", hook: 'women')
     visit dance_path(dance)
