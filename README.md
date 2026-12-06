@@ -130,8 +130,10 @@ migrations. Creating a Postgres user is [handled in the wiki](https://github.com
 If you've come this far, maybe it's time to contact the project for a db replica so you can test against real data, but if you want to create your own empty DB:
 
 1. run `rake db:seed` to create the special choreographer 'Unknown' and the 'verified' tag.
-2. The first user you create through the website has super special
-   powers.
+2. To create the first administrator, set `ADMIN_BOOTSTRAP_TOKEN` in the
+   environment and submit the same value as `admin_bootstrap_token` with the
+   first registration. Without that token, a public sign-up is never made an
+   admin.
 
 ### Configure rspec
 
