@@ -15,6 +15,7 @@ the Rails code (see [What's left](#whats-left)).
 Use the Node version in `.nvmrc`, then:
 
 ```
+docker start contra-postgres # suggested way to run postgres on desktop
 npm install
 cp .env.example .env.local   # then edit; the comments say what each setting is
 npm run dev -- --port 3001   # Rails keeps port 3000
