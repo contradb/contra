@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "next",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd web && PATH=$HOME/.nvm/versions/node/v24.13.0/bin:$PATH NEXT_TELEMETRY_DISABLED=1 exec npx next dev --port 3001"
+      ],
+      "port": 3001
+    },
+    {
+      "name": "next-built",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd web && PATH=$HOME/.nvm/versions/node/v24.13.0/bin:$PATH NEXT_TELEMETRY_DISABLED=1 exec npx next start --port 3002"
+      ],
+      "port": 3002
+    }
+  ]
+}
