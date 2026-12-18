@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
   // instead; adopting it is a separate project.
   cacheComponents: false,
   poweredByHeader: false,
+  // Build a self-contained server (.next/standalone) that carries only the
+  // node_modules it needs, so a deploy is one tarball and no `npm install`.
+  output: "standalone",
   // The Rails app's yarn.lock in the parent directory is not ours.
   turbopack: { root: path.resolve(__dirname) },
   // Load these with Node's own require instead of bundling them.

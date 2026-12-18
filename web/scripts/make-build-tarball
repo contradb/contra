@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Packs the output of `npm run build` into a tarball that can be unpacked on a
+# server and started with `node server.js`. Run it from web/ after the build.
+#
+#   scripts/make-build-tarball [VERSION]   # VERSION defaults to the git sha
+#
+# Writes dist/contradb-VERSION.tar.gz (and a .sha256 beside it). The
+# tarball holds no settings or secrets: the server supplies those through its
+# environment (see .env.example).
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+version="${1:-$(git rev-parse --short=12 HEAD)}"
+name="contradb-${version}"
+
+[ -f .next/standalone/server.js ] || {
+  echo "no .next/standalone/server.js: run 'npm run build' first" >&2
+  exit 1
+}
+
+stage="$(mktemp -d)"
+trap 'rm -rf "$stage"' EXIT
+
+mkdir "$stage/$name"
+cp -R .next/standalone/. "$stage/$name/"
+# The standalone server doesn't copy these itself.
+mkdir -p "$stage/$name/.next"
+cp -R .next/static "$stage/$name/.next/static"
+cp -R public "$stage/$name/public"
+# Never ship a local settings file, however it got in there.
+find "$stage/$name" -maxdepth 1 -name '.env*' -delete
+echo "$version" > "$stage/$name/VERSION"
+
+mkdir -p dist
+tar -C "$stage" -czf "dist/$name.tar.gz" "$name"
+(cd dist && sha256sum "$name.tar.gz" > "$name.tar.gz.sha256")
+echo "dist/$name.tar.gz"

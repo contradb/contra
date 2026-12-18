@@ -1,0 +1,87 @@
+name: Next.js build
+
+# Builds and tests the Next.js app in web/ and packs it into a tarball for
+# deployment. Nothing here deploys anything. Tag a commit
+# `release-YYYY-MM-DD` (optionally followed by a kebab-case label, e.g.
+# `release-2026-12-18-issue-121`) to also attach the tarball to a GitHub
+# release. Two releases on one day are told apart by their sha.
+
+on:
+  push:
+    branches: [master, nextjs]
+    tags: ["release-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]*"]
+    paths: ["web/**", ".github/workflows/nextjs.yml"]
+  pull_request:
+    paths: ["web/**", ".github/workflows/nextjs.yml"]
+
+concurrency:
+  group: nextjs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: test, build, package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - run: npm ci
+
+      - run: npm run lint
+
+      - run: npx tsc --noEmit
+
+      - run: npm test
+
+      # No DATABASE_URL or other settings: building must not need them, and
+      # the artifact must not contain them.
+      - run: npm run build
+
+      # The sha, or for a release tag the tag's date and label, then the sha:
+      # release-2026-12-18-issue-121 gives 2026-12-18-issue-121-<sha>.
+      - id: version
+        run: |
+          sha="${GITHUB_SHA::12}"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            echo "version=${GITHUB_REF_NAME#release-}-$sha" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=$sha" >> "$GITHUB_OUTPUT"
+          fi
+
+      - run: scripts/make-build-tarball "${{ steps.version.outputs.version }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: contradb-${{ steps.version.outputs.version }}
+          path: web/dist/contradb-*.tar.gz*
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: attach to release
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: contradb-*
+          merge-multiple: true
+
+      - name: create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" contradb-*.tar.gz* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes

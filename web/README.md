@@ -159,8 +159,17 @@ whose owner is missing from the data) and some are deliberate (below).
 
 ## What's left
 
-- Deployment. The Terraform in `../terraform` and the instructions in the
-  wiki are for the Rails app and haven't been touched. Don't deploy this, or
-  point it at production data, without the project owner's say-so.
+- Deployment. The GitHub Action `.github/workflows/nextjs.yml` tests, builds and
+  packs the app into `contradb-<sha>.tar.gz` (an artifact of each run;
+  tag `release-YYYY-MM-DD` plus an optional `-kebab-label` to attach it to a
+  release, and its name then carries the date and label too). Unpack it,
+  set the environment from `.env.example`, and run `node server.js` (`PORT`
+  and `HOSTNAME` choose where it listens) on the Node version in `.nvmrc`.
+  `npm run build` then `scripts/make-build-tarball` makes the same tarball
+  locally.
+
+  Warning: at time of writing, the Terraform in `../terraform` and the wiki
+  are not about deploying this stack. Don't deploy this, or point it at
+  production data, without the project owner's say-so.
 - Replacing the Capybara specs with browser tests that need no Ruby, and
   deleting the Rails and AngularJS code, once this app has taken over.

@@ -42,3 +42,6 @@ next-env.d.ts
 
 # but do keep the template
 !.env.example
+
+# release tarballs (scripts/make-build-tarball)
+/dist/
