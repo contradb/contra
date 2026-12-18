@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   build:
-    name: test, build, package
+    name: build, test, package
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -40,13 +40,10 @@ jobs:
 
       - run: npm run lint
 
-      - run: npx tsc --noEmit
-
-      - run: npm test
-
-      # No DATABASE_URL or other settings: building must not need them, and
-      # the artifact must not contain them.
+      # `next build` also type-checks
       - run: npm run build
+
+      - run: npm tests
 
       # The sha, or for a release tag the tag's date and label, then the sha:
       # release-2026-12-18-issue-121 gives 2026-12-18-issue-121-<sha>.
