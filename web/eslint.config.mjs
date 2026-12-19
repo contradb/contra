@@ -41,6 +41,21 @@ const eslintConfig = defineConfig([
       "@typescript-eslint/no-unused-vars": ["warn", { args: "none" }],
     },
   },
+  {
+    // Settings come from the environment only through getEnv (src/env).
+    files: ["src/**/*.{ts,tsx,js,mts}"],
+    ignores: ["src/env/core.mts"],
+    rules: {
+      "no-restricted-properties": [
+        "error",
+        {
+          object: "process",
+          property: "env",
+          message: 'Read settings with getEnv("NAME") from "@/env", after a defineEnv in src/env/definitions.mts.',
+        },
+      ],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

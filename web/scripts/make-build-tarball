@@ -30,6 +30,11 @@ cp -R .next/static "$stage/$name/.next/static"
 cp -R public "$stage/$name/public"
 # Never ship a local settings file, however it got in there.
 find "$stage/$name" -maxdepth 1 -name '.env*' -delete
+# The check that every setting is present before the server starts. Node runs
+# the TypeScript definitions directly, so they go in at their source paths.
+mkdir -p "$stage/$name/scripts" "$stage/$name/src/env"
+cp scripts/check-env.mjs "$stage/$name/scripts/"
+cp src/env/core.mts src/env/definitions.mts "$stage/$name/src/env/"
 echo "$version" > "$stage/$name/VERSION"
 
 mkdir -p dist

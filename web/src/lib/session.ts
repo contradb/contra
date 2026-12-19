@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { getIronSession } from "iron-session";
 import { eq } from "drizzle-orm";
 import { db, users } from "@/db";
+import { getEnv, getEnvBool } from "@/env";
 import { passwordSalt } from "./passwords";
 
 export type SessionData = {
@@ -17,8 +18,8 @@ export type SessionData = {
 const TWO_WEEKS = 14 * 24 * 60 * 60;
 
 function sessionOptions({ remember = false } = {}) {
-  const password = process.env.SESSION_SECRET;
-  if (!password || password.length < 32) {
+  const password = getEnv("SESSION_SECRET");
+  if (password.length < 32) {
     throw new Error("SESSION_SECRET must be set to at least 32 characters");
   }
   return {
@@ -27,7 +28,7 @@ function sessionOptions({ remember = false } = {}) {
     cookieOptions: {
       httpOnly: true,
       sameSite: "lax" as const,
-      secure: process.env.NODE_ENV === "production",
+      secure: getEnvBool("SESSION_COOKIE_SECURE"),
       // Without "remember me" the cookie lasts until the browser closes.
       maxAge: remember ? TWO_WEEKS : undefined,
     },

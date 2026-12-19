@@ -43,7 +43,7 @@ jobs:
       # `next build` also type-checks
       - run: npm run build
 
-      - run: npm tests
+      - run: npm test
 
       # The sha, or for a release tag the tag's date and label, then the sha:
       # release-2026-12-18-issue-121 gives 2026-12-18-issue-121-<sha>.

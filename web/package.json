@@ -6,8 +6,11 @@
     "node": ">=20.9.0"
   },
   "scripts": {
+    "check-env": "node --env-file-if-exists=.env.local scripts/check-env.mjs",
+    "predev": "npm run check-env",
     "dev": "next dev",
     "build": "next build",
+    "prestart": "npm run check-env",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",

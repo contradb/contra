@@ -1,25 +1,23 @@
 import "server-only";
 import nodemailer from "nodemailer";
+import { getEnv, getEnvBool } from "@/env";
 
 export type Mail = { to: string; subject: string; html: string; text: string };
 
-const from = () => process.env.MAIL_FROM ?? "rails@contradb.com";
-
 /**
- * Send an email. Without SMTP settings, development prints the email to the
- * server's console instead; production refuses to start sending into the void.
+ * Send an email, or with MAIL_TO_CONSOLE, print it to the server's console
+ * (for development).
  */
 export async function sendMail(mail: Mail): Promise<void> {
-  const host = process.env.SMTP_HOST;
-  if (!host) {
-    if (process.env.NODE_ENV === "production") throw new Error("SMTP_HOST must be set to send email");
-    console.log(`\n--- email (not sent: SMTP_HOST is unset) ---\nTo: ${mail.to}\nSubject: ${mail.subject}\n\n${mail.text}\n---\n`);
+  if (getEnvBool("MAIL_TO_CONSOLE")) {
+    console.log(`\n--- email (not sent: MAIL_TO_CONSOLE) ---\nTo: ${mail.to}\nSubject: ${mail.subject}\n\n${mail.text}\n---\n`);
     return;
   }
+  const user = getEnv("SMTP_USER");
   const transport = nodemailer.createTransport({
-    host,
-    port: Number(process.env.SMTP_PORT ?? 587),
-    auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASSWORD } : undefined,
+    host: getEnv("SMTP_HOST"),
+    port: Number(getEnv("SMTP_PORT")),
+    auth: user ? { user, pass: getEnv("SMTP_PASSWORD") } : undefined,
   });
-  await transport.sendMail({ from: from(), ...mail });
+  await transport.sendMail({ from: getEnv("MAIL_FROM"), ...mail });
 }

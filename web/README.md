@@ -29,10 +29,11 @@ direnv's `use node` applies it in here too). Check with `node --version`, then
 `npm install` refuses to run on a Node that is too old.
 
 `DATABASE_URL` is the same database Rails uses (percent-encode the password:
-`+` is `%2B`). The server refuses to start if a required setting is missing.
-Development needs only `DATABASE_URL` and `SESSION_SECRET`; production needs
-them all. Without `SMTP_HOST`, development prints emails (password resets) to
-the server's console.
+`+` is `%2B`). Every setting in `.env.example` is required, in development
+too, and `npm run dev` and `npm start` refuse to run until `npm run
+check-env` is satisfied. Settings you don't use can be empty. With
+`MAIL_TO_CONSOLE=true`, emails (password resets) are printed to the server's
+console instead of sent.
 
 ## How it's put together
 
@@ -74,6 +75,16 @@ the server's console.
   document is an empty shell that the browser fills in, so someone with
   JavaScript off sees nothing. An id too big for the database is a 404, not an
   error (`src/lib/ids.ts`).
+- **Settings** come from the environment, and only through `getEnv("NAME")`
+  (`src/env`). A name must first be registered, with a docstring, by a
+  `defineEnv` in `src/env/definitions.mts`; `getEnv` on anything else kills
+  the process, and ESLint forbids `process.env` outside `src/env/core.mts`.
+  `scripts/check-env.mjs` loads the definitions and refuses to let the server
+  start if the environment lacks any of them. Nothing branches on `NODE_ENV`:
+  a behavior that differs between development and production gets its own
+  setting (`SESSION_COOKIE_SECURE`, `MAIL_TO_CONSOLE`). To add a setting:
+  `defineEnv` it, add it to `.env.example` (a test checks) and to the phony
+  values in `vitest.config.mts`.
 - **Styles** are the Rails app's Sass, in `src/styles`, with Bootstrap 3.
   Bootstrap's JavaScript is not loaded; the few things that needed it
   (dropdowns, the gyre dialog, toggles) are React.
@@ -163,8 +174,9 @@ whose owner is missing from the data) and some are deliberate (below).
   packs the app into `contradb-<sha>.tar.gz` (an artifact of each run;
   tag `release-YYYY-MM-DD` plus an optional `-kebab-label` to attach it to a
   release, and its name then carries the date and label too). Unpack it,
-  set the environment from `.env.example`, and run `node server.js` (`PORT`
-  and `HOSTNAME` choose where it listens) on the Node version in `.nvmrc`.
+  set the environment from `.env.example`, and run
+  `node scripts/check-env.mjs && node server.js` (`PORT` and `HOSTNAME`
+  choose where it listens) on the Node version in `.nvmrc`.
   `npm run build` then `scripts/make-build-tarball` makes the same tarball
   locally.
 
@@ -173,3 +185,8 @@ whose owner is missing from the data) and some are deliberate (below).
   production data, without the project owner's say-so.
 - Replacing the Capybara specs with browser tests that need no Ruby, and
   deleting the Rails and AngularJS code, once this app has taken over.
+
+## Dev Notes
+
+Don't look at NODE_ENV environment variable. If you want different behavior 
+you have to name an environment variable for the changed behavior you want. 
