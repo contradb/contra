@@ -1,17 +1,30 @@
 import "server-only";
-import { drizzle } from "drizzle-orm/node-postgres";
+import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
+import { getEnv } from "@/env";
 import * as schema from "./schema";
 
-function makePool(): Pool {
-  const connectionString = process.env.DATABASE_URL;
-  if (!connectionString) throw new Error("DATABASE_URL is not set");
-  return new Pool({ connectionString, max: 5 });
-}
+type Db = NodePgDatabase<typeof schema>;
 
 // In development, hot reloading re-evaluates this file; keep one pool.
 const globalForDb = globalThis as unknown as { contradbPool?: Pool };
-const pool = (globalForDb.contradbPool ??= makePool());
 
-export const db = drizzle(pool, { schema });
+function makeDb(): Db {
+  const pool = (globalForDb.contradbPool ??= new Pool({ connectionString: getEnv("DATABASE_URL"), max: 5 }));
+  return drizzle(pool, { schema });
+}
+
+let instance: Db | undefined;
+
+/**
+ * The database. It connects lazily, on first use, so that importing this file
+ * (as `next build` does with every page) needs no DATABASE_URL.
+ */
+export const db: Db = new Proxy({} as Db, {
+  get(_target, property) {
+    instance ??= makeDb();
+    const value = Reflect.get(instance, property, instance);
+    return typeof value === "function" ? value.bind(instance) : value;
+  },
+});
 export * from "./schema";
