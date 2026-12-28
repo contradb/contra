@@ -9,5 +9,9 @@ terraform {
   }
 
   # State stays out of git. Pass its location at init time; see README.md.
-  backend "local" {}
+  # This placeholder can't be written to, so forgetting is an error instead of
+  # a second, empty state.
+  backend "local" {
+    path = "/dev/null/state-path-not-set-see-README"
+  }
 }
