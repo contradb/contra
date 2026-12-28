@@ -33,7 +33,12 @@ resource "digitalocean_droplet" "web" {
   ipv6      = false
   tags      = local.tags
 
-  # Shut the OS down cleanly (Postgres included) before deletion.
+  # Resize only CPU and RAM. Growing the disk too would make the resize
+  # permanent, since a disk can't shrink.
+  resize_disk = false
+
+  # Shut the OS down cleanly before deletion. This doesn't protect Postgres:
+  # Terraform detaches the data volume first. See README.md.
   graceful_shutdown = true
 
   lifecycle {
@@ -58,6 +63,22 @@ resource "digitalocean_reserved_ip" "web" {
 resource "digitalocean_reserved_ip_assignment" "web" {
   ip_address = digitalocean_reserved_ip.web.ip_address
   droplet_id = digitalocean_droplet.web.id
+}
+
+# Takes effect once the registrar delegates the domain to DigitalOcean's
+# nameservers; see README.md.
+resource "digitalocean_domain" "web" {
+  name = var.domain_name
+}
+
+resource "digitalocean_record" "web" {
+  for_each = toset(["@", "www"])
+
+  domain = digitalocean_domain.web.id
+  type   = "A"
+  name   = each.key
+  value  = digitalocean_reserved_ip.web.ip_address
+  ttl    = 300
 }
 
 # Cloud firewalls deny whatever no rule allows, outbound included.

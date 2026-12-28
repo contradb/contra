@@ -1,11 +1,11 @@
 output "ip_address" {
-  description = "The site's address (the reserved IP), for the DNS A record."
+  description = "The site's address (the reserved IP)."
   value       = digitalocean_reserved_ip.web.ip_address
 }
 
 output "ssh" {
   description = "How to log in."
-  value       = "ssh ${var.admin_user}@${digitalocean_reserved_ip.web.ip_address}"
+  value       = "ssh -i ${trimsuffix(var.ssh_public_key_path, ".pub")} ${var.admin_user}@${digitalocean_reserved_ip.web.ip_address}"
 }
 
 output "pgdata_device" {

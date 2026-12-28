@@ -1,12 +1,13 @@
 # ContraDB on DigitalOcean
 
 Terraform here *rents* the infrastructure for the Next.js app (`web/`): one
-Droplet, a reserved IPv4 address, a cloud firewall, an SSH key and a block
-volume for the Postgres data. Configuring the Droplet (Node, nginx, TLS,
+Droplet, a reserved IPv4 address, a DNS zone, a cloud firewall, an SSH key and
+a block volume for the Postgres data. Configuring the Droplet (Node, nginx, TLS,
 Postgres, systemd, deploys) is a separate, re-runnable layer, not done by
 Terraform.
 
-The old Rails/AWS setup in `../terraform/` is unrelated.
+The old Rails/AWS setup in `../terraform/` is unrelated, and still serves
+`contradb.com`. This one is a trial run on `contradb.org`.
 
 ## Prerequisites
 
@@ -27,6 +28,9 @@ and back that file up:
 terraform init -backend-config=path=$HOME/priv/contradb/digitalocean.tfstate
 ```
 
+Without `-backend-config`, `init` fails on a placeholder path rather than start
+a second, empty state.
+
 Moving to a remote backend later is `terraform init -migrate-state`.
 
 ## Use
@@ -39,6 +43,13 @@ terraform apply the.tfplan
 Defaults (region, size, image, volume size) are in `variables.tf`; override
 them with `-var` or a `terraform.tfvars` file.
 
+## DNS
+
+At the domain's registrar, set the nameservers to `ns1.digitalocean.com`,
+`ns2.digitalocean.com` and `ns3.digitalocean.com`. That replaces all of the
+domain's existing DNS, so first add any other records it needs (such as MX for
+email) to `main.tf`.
+
 ## What protects the data
 
 - The volume and the reserved IP have Terraform `prevent_destroy`;
@@ -47,5 +58,8 @@ them with `-var` or a `terraform.tfvars` file.
 - A volume attaches to one Droplet at a time. Keep `pg_dump` copies off
   DigitalOcean; volume snapshots are a convenience, not the backup.
 - Changes to cloud-init, the SSH key or the image are ignored for an existing
-  Droplet instead of replacing it. Replace the Droplet only deliberately, with
-  `terraform apply -replace=digitalocean_droplet.web`, and stop Postgres first.
+  Droplet instead of replacing it. Replace the Droplet only deliberately: stop
+  Postgres, unmount the volume, then run
+  `terraform apply -replace=digitalocean_droplet.web`. Terraform detaches the
+  volume before it shuts the Droplet down, so skipping those steps pulls the
+  disk out from under a running database.

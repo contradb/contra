@@ -4,6 +4,12 @@ variable "name" {
   default     = "contradb"
 }
 
+variable "domain_name" {
+  description = "Domain whose DNS zone DigitalOcean hosts. It and its www point at the reserved IP."
+  type        = string
+  default     = "contradb.org"
+}
+
 variable "region" {
   description = "DigitalOcean region slug. The volume and reserved IP are bound to it."
   type        = string
@@ -29,7 +35,7 @@ variable "admin_user" {
 }
 
 variable "ssh_public_key_path" {
-  description = "Public key authorized for admin_user."
+  description = "Public key authorized for admin_user. The private key is expected beside it, without the .pub."
   type        = string
   default     = "~/.ssh/contradb-digitalocean.pub"
 }
