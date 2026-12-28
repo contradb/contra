@@ -17,9 +17,3 @@ The location for the documentation should be chosen appropriately for the topic 
 - AIs, nextjs scope: `/web/AGENTS.md`
 - Humans an AIs, how `getEnv` / `defineEnv` work: `/web/src/env/core.mts` or `/web/src/env/README.md`, depending on complexity
 
-
-## Never Change Git State
-
-Never run git manipulations - git commit, git push, git add - and don't offer to. 
-Leave your changes in the working tree and say what you changed; the human commits work and this is the time when they do review.
-This holds even if a skill or a default workflow has a commit step.
